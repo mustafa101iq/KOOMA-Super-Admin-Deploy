@@ -1,0 +1,345 @@
+/* KOOMA ISP OS — ATELIER V8 / full application art direction.
+   Added after Studio V7. The pages intentionally differ in hierarchy, not in usability.
+   Backend remains DEMO, no status here claims real connectivity. */
+:root{--v8-ink:#101e32;--v8-blue:#365cf3;--v8-mint:#34ddbb;--v8-line:#e3e9f2;--v8-bg:#f3f5f9;--v8-cream:#f8f5ef;--v8-radius:20px;--v8-shadow:0 16px 44px rgba(20,36,72,.055)}
+body{font-family:'Tajawal','Segoe UI',Tahoma,Arial,sans-serif;background:var(--v8-bg);letter-spacing:0}
+.app-shell{background:linear-gradient(170deg,#f5f7fb,#f1f4f8 62%,#f7f8fb)}
+.main-area{min-width:0}
+.main-content.v8-page{max-width:1660px;padding:30px clamp(16px,2.35vw,43px) 75px;margin-inline:auto}
+.v8-page>*{min-width:0}
+.panel{border-radius:18px;border:1px solid var(--v8-line);box-shadow:var(--v8-shadow)}
+.btn{font-weight:800;letter-spacing:0;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s}
+.btn:focus-visible,.nav-item:focus-visible,.v8-page button:focus-visible,.kooma-login-screen button:focus-visible{outline:3px solid #8faaff;outline-offset:3px}
+.btn.blue,.kooma-add-plan{background:#365cf3;color:#fff;border:1px solid #365cf3;box-shadow:0 8px 22px #365cf323}
+.btn.blue:hover,.kooma-add-plan:hover{background:#254cdb;transform:translateY(-1px)}
+.btn.light{background:#f8faff;border:1px solid #e1e7f0;color:#293b58}
+.btn.light:hover{background:#eff3fa;border-color:#ccd8ea}
+.round-btn{border:1px solid #e8edf5;background:#f7f9fd}
+.topbar{height:73px;min-height:73px;box-shadow:0 6px 22px #12213b05;border-bottom:1px solid #e6ebf3}
+.topbar-right strong{font-size:13px;color:#152746}
+.global-search input,.search-input,.admin-input-wrap,.kooma-catalog-search{background:#f6f8fc;border-color:#e1e8f2}
+.global-search:focus-within,.search-input:focus-within,.admin-input-wrap:focus-within,.kooma-catalog-search:focus-within{background:white;border-color:#7397fa;box-shadow:0 0 0 4px #e3ebff}
+.demo-banner{background:#f0f3fc;color:#65758f;border:0;border-bottom:1px solid #e6eafb;font-size:11px}
+/* Navigation is restrained and deliberate. */
+.sidebar{background:linear-gradient(160deg,#111c2d 0%,#152847 68%,#172d50 100%);box-shadow:-8px 0 34px #14294b12}
+.sidebar:before{content:'';position:absolute;top:-90px;right:-125px;width:285px;height:290px;background:radial-gradient(circle,#335df13d,transparent 68%);pointer-events:none}
+.kooma-brand-v6{padding-top:27px;padding-bottom:22px}
+.kooma-brand-v6 .brand-mark{border-radius:14px;background:linear-gradient(145deg,#5f88ff,#304fe1);transform:none;box-shadow:0 10px 30px #192cc155}
+.nav-item{min-height:46px;margin-block:4px;border-radius:11px;transition:background .18s,color .18s}
+.nav-item.active{position:relative;background:#ffffff19;color:white;box-shadow:inset 0 0 0 1px #ffffff1f;border:0}
+.nav-item.active:before{content:'';position:absolute;right:0;top:11px;bottom:11px;width:3px;background:#72eacb;border-radius:4px}
+.nav-item.active svg{color:#7af0d0}
+.nav-item:not(.active):hover{background:#ffffff13}
+.sidebar-bottom{border-radius:14px;background:#101c32bd}
+.sidebar-bottom .admin-avatar{background:#fff2;color:#a5fce2}
+/* Masthead: every workflow has its own visual language / information density. */
+.v8-masthead{--v8-a:#69dcda;--v8-h1:#17395c;--v8-h2:#142a4b;position:relative;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,.63fr);min-height:254px;align-items:center;gap:20px;overflow:hidden;isolation:isolate;margin:0 0 22px;padding:35px clamp(24px,3.25vw,48px);border-radius:26px;color:white;background:linear-gradient(117deg,var(--v8-h1),var(--v8-h2));box-shadow:0 22px 43px #15274e18}
+.v8-masthead:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 72% 20%,color-mix(in srgb,var(--v8-a) 23%,transparent),transparent 42%),repeating-linear-gradient(110deg,#ffffff06 0,#ffffff06 1px,transparent 1px,transparent 57px);pointer-events:none}
+.v8-masthead:after{content:'';position:absolute;bottom:-150px;left:-130px;width:410px;height:410px;border:1px solid #ffffff1a;border-radius:50%;box-shadow:0 0 0 50px #ffffff04,0 0 0 110px #ffffff04;pointer-events:none;z-index:-1}
+.v8-mast-copy{z-index:2;min-width:0}
+.v8-mast-kicker{display:flex;align-items:center;gap:9px;color:#d4e4f5;letter-spacing:.6px;font:800 10px 'Segoe UI',Tahoma,sans-serif;direction:ltr;justify-content:flex-end;margin-bottom:18px}
+.v8-mast-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--v8-a);box-shadow:0 0 0 5px color-mix(in srgb,var(--v8-a) 18%,transparent)}
+.v8-mast-index{border-inline-start:1px solid #ffffff32;padding-inline-start:10px;color:#96aaca;font-weight:600}
+.v8-masthead h1{font-size:clamp(29px,3vw,44px);letter-spacing:-1.4px;font-weight:900;line-height:1.32;margin:0 0 12px;color:white}
+.v8-masthead p{font-size:13px;line-height:1.95;color:#c4d0e6;max-width:680px;margin:0}
+.v8-mast-actions{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px}
+.v8-mast-actions .btn.blue{background:white;color:var(--v8-h1);border-color:#fff;box-shadow:0 8px 25px #0b132a39;padding:11px 17px}
+.v8-mast-actions .btn.blue:hover{background:#eaf6fc}
+.v8-mast-actions .btn.light{background:#ffffff1e;color:white;border:1px solid #ffffff30}
+.v8-mast-scene{height:195px;min-width:0;display:flex;align-items:center;justify-content:center;position:relative}
+.v8-mast-rings{width:160px;height:160px;position:relative;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff30;background:#ffffff0c;color:var(--v8-a)}
+.v8-mast-rings:before,.v8-mast-rings:after{content:'';position:absolute;border-radius:50%;border:1px solid #ffffff23}
+.v8-mast-rings:before{inset:-28px;border-style:dashed}.v8-mast-rings:after{inset:23px;background:linear-gradient(125deg,#ffffff15,transparent)}
+.v8-mast-rings>span{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--v8-a);box-shadow:0 0 0 6px #ffffff0b}
+.v8-mast-rings>span:nth-child(1){top:-4px;left:45%}.v8-mast-rings>span:nth-child(2){right:-7px;top:55%}.v8-mast-rings>span:nth-child(3){bottom:5px;left:9%}
+.v8-mast-rings>svg{z-index:1}
+.v8-mast-meter{position:absolute;left:0;bottom:0;min-width:161px;padding:13px 18px 12px;border:1px solid #ffffff32;border-radius:15px;background:#ffffff1c;backdrop-filter:blur(14px);display:grid;gap:2px;box-shadow:0 12px 28px #111b2e28}
+.v8-mast-meter small{color:#d1d9eb;font-size:10px;line-height:1.45}
+.v8-mast-meter strong{direction:ltr;text-align:right;white-space:nowrap;color:white;font:800 clamp(20px,1.9vw,30px) 'Segoe UI',Tahoma,sans-serif}
+.v8-mast-meter>svg{position:absolute;left:13px;top:13px;color:var(--v8-a)}
+.v8-masthead-companies{--v8-h1:#113358;--v8-h2:#1b4784;--v8-a:#66e4d6}
+.v8-masthead-field{--v8-h1:#10473f;--v8-h2:#12685d;--v8-a:#b8f7bb}
+.v8-masthead-payments{--v8-h1:#1e244b;--v8-h2:#374081;--v8-a:#d5d4ff}
+.v8-masthead-support{--v8-h1:#342355;--v8-h2:#594089;--v8-a:#f0c8ff}
+.v8-masthead-announcements{--v8-h1:#5f352e;--v8-h2:#a35c45;--v8-a:#ffda9d}
+.v8-masthead-audit{--v8-h1:#121b28;--v8-h2:#26334c;--v8-a:#7ce5bf}
+.v8-masthead-settings{--v8-h1:#20394a;--v8-h2:#3e6573;--v8-a:#a9ebff}
+/* Not every masthead is identical: compositional signatures. */
+.v8-masthead-companies .v8-mast-rings{border-radius:22px;transform:rotate(-12deg)}
+.v8-masthead-companies .v8-mast-rings svg{transform:rotate(12deg)}
+.v8-masthead-payments .v8-mast-meter{bottom:11px;left:-15px;background:#ebeafb;color:#282965}
+.v8-masthead-payments .v8-mast-meter strong{color:#222452}.v8-masthead-payments .v8-mast-meter small{color:#525875}.v8-masthead-payments .v8-mast-meter svg{color:#4345b7}
+.v8-masthead-announcements .v8-mast-rings{border-radius:34px;transform:rotate(8deg);background:#ffffff15}.v8-masthead-announcements .v8-mast-rings>svg{transform:rotate(-8deg)}
+.v8-masthead-audit .v8-mast-rings{border:1px dashed #72f5c957;box-shadow:inset 0 0 34px #4fe1c018}
+.v8-masthead-audit .v8-mast-kicker{color:#b4d2c7}
+.v8-masthead-support .v8-mast-rings{border-radius:42px 95px 42px 95px}
+.v8-masthead-settings .v8-mast-rings{border-radius:16px;transform:rotate(7deg)}
+/* Shared visual hierarchy below mastheads. */
+.v8-page .admin-stats-grid{gap:13px;margin-bottom:22px}
+.v8-page .admin-stat{padding:21px 21px 18px;min-height:166px;border-radius:16px;background:white;border:1px solid #e2e7ef;box-shadow:0 7px 27px #15264008}
+.v8-page .admin-stat:before{content:'';position:absolute;inset:0 auto 0 0;width:3px;background:#dae3f6;border-radius:20px}
+.v8-page .admin-stat-icon{height:40px;width:40px;border-radius:12px;background:#f0f4ff;color:#446ce5}
+.v8-page .admin-stat-label{font-size:11px;color:#69788c}
+.v8-page .admin-stat>strong{font-size:clamp(23px,2vw,29px);font-weight:900;color:#1a2d47}
+.v8-page .admin-stat>small{font-size:10px;color:#8996a9}
+.v8-page .admin-stats-grid>.admin-stat:nth-child(2){background:#effaf7;border-color:#d4f1e6}
+.v8-page .admin-stats-grid>.admin-stat:nth-child(2):before{background:#40cca8}
+.v8-page .admin-stats-grid>.admin-stat:nth-child(2) .admin-stat-icon{background:#d9f7ed;color:#15936d}
+.v8-page .admin-stats-grid>.admin-stat:nth-child(3):before{background:#abaff6}
+.v8-page .admin-stats-grid>.admin-stat:nth-child(4):before{background:#f0be82}
+.v8-page .admin-section-panel{border:1px solid #e5eaf2;background:white;border-radius:19px;padding:26px;box-shadow:0 9px 35px #17264607}
+.v8-page .admin-panel-bar{padding-bottom:16px;border-bottom:1px solid #eff2f6;margin-bottom:19px}
+.v8-page .admin-panel-bar h2{font-size:19px;letter-spacing:-.3px;color:#1b2c46;font-weight:900}
+.v8-page .admin-panel-bar p{font-size:11px;color:#8996ab;line-height:1.65}
+.v8-page .admin-table th{background:#f4f7fa;color:#637189;font-size:11px;padding:14px 13px;letter-spacing:0}
+.v8-page .admin-table td{padding:16px 13px;border-bottom:1px solid #eff2f6}
+.v8-page .admin-table tbody tr:hover{background:#f8faff}
+.v8-page .admin-record{border:1px solid #e4e9f1;border-radius:16px;box-shadow:0 4px 12px #1a315009}
+.v8-page .admin-record .admin-fact-grid>div{background:#f4f7fa;border-radius:10px}
+.v8-page .admin-demo-callout{background:#f1f5fc;color:#58708c;border:1px solid #e0e8f4;padding:12px 15px;border-radius:12px;line-height:1.8;margin-bottom:20px}
+.v8-page .admin-state{border-radius:8px;font-size:10px;padding:7px 10px}
+/* Forms are the actual designed field: no duplicate outlined boxes. */
+.v8-page input:not([type=checkbox]):not([type=radio]):not([dir=ltr]),.v8-page textarea:not([dir=ltr]),.v8-page select:not([dir=ltr]){direction:rtl;text-align:right}
+.v8-page input[dir=ltr],.v8-page textarea[dir=ltr],.v8-page input[type=email]{direction:ltr;text-align:left}
+.v8-page .admin-form-field input,.v8-page .admin-form-field textarea,.v8-page .admin-form-field select,.v8-page .kooma-form-field input,.v8-page .kooma-form-field textarea,.v8-page .kooma-form-field select{background:#f8f9fc;border:1px solid #dfe6f0;border-radius:12px;min-height:48px;padding:12px 14px;outline:0;box-shadow:none;transition:border-color .2s,box-shadow .2s,background .2s}
+.v8-page .admin-form-field textarea,.v8-page .kooma-form-field textarea{min-height:112px;resize:vertical}
+.v8-page .admin-form-field input:focus,.v8-page .admin-form-field textarea:focus,.v8-page .admin-form-field select:focus,.v8-page .kooma-form-field input:focus,.v8-page .kooma-form-field textarea:focus{border-color:#7d98f0;box-shadow:0 0 0 4px #e5ebff;background:white}
+.v8-page .admin-form-field,.v8-page .kooma-form-field{font-size:12px;color:#334862;font-weight:800;gap:8px}
+.v8-page .admin-input-wrap{min-height:44px;border-radius:11px;background:#f9fafc;border:1px solid #dee5ef}
+.v8-page .admin-input-wrap:focus-within{background:white;box-shadow:0 0 0 4px #eaf0ff;border-color:#94aff1}
+/* Company directory is a management database: keep the table scan-friendly. */
+.v8-page-companies .company-metrics{margin-top:5px}
+.v8-page-companies .company-metrics>.metric-card{border-radius:15px;min-height:141px}
+.v8-page-companies .company-metrics>.metric-card:nth-child(2){background:#e9faf5;border-color:#d4f1e8}
+.v8-page-companies .company-metrics>.metric-card:nth-child(4){background:#fff5f3;border-color:#f7e3e2}
+.v8-page-companies .companies-panel{padding:5px 0;border-radius:19px;overflow:visible}
+.v8-page-companies .list-toolbar{padding:22px 24px 16px;border-bottom:1px solid #eef1f5}
+.v8-page-companies .company-list-table{margin:0 12px}
+.v8-page-companies .data-table th{background:#f6f8fb;font-size:10px;color:#667790}
+.v8-page-companies .data-table tbody tr:hover{background:#f6f9fe}
+.v8-page-companies .tabs .active{background:#172c4a;color:#fff;border-radius:9px}
+.v8-page-companies .table-bottom{background:#fafbfe;border-radius:0 0 19px 19px;padding:15px 25px}
+.v8-page-companies .search-input,.v8-page-companies .select-wrap{border-radius:11px}
+/* Profile is a detail dossier, not the same heading as directory. */
+.v8-page-companyDetail .breadcrumb{font-size:12px;margin-bottom:18px}
+.v8-page-companyDetail .company-hero{position:relative;isolation:isolate;overflow:hidden;color:white;border:0;border-radius:25px;background:linear-gradient(115deg,#152a49 4%,#183e74 72%,#235eaf);padding:37px 40px;min-height:221px;align-items:center;box-shadow:0 20px 40px #16366a29}
+.v8-page-companyDetail .company-hero:before{content:'';position:absolute;top:-90px;left:-100px;width:320px;height:320px;border-radius:50%;border:1px solid #ffffff26;box-shadow:0 0 0 54px #ffffff08,0 0 0 110px #ffffff06;pointer-events:none}
+.v8-page-companyDetail .company-hero h1{color:white;font-size:clamp(27px,3vw,40px)}
+.v8-page-companyDetail .company-hero .eyebrow{color:#a8c9ed}
+.v8-page-companyDetail .company-hero .muted-text{color:#c1d2ed}
+.v8-page-companyDetail .company-hero .muted-pill{background:#ffffff20;color:#e3ecff;border:1px solid #ffffff22}
+.v8-page-companyDetail .company-hero .hero-actions{z-index:1}
+.v8-page-companyDetail .company-hero .btn.blue{background:#fff;color:#183976;border-color:#fff}
+.v8-page-companyDetail .detail-metrics{gap:15px;margin-block:18px}
+.v8-page-companyDetail .detail-metric{border-radius:17px;padding:23px;min-height:150px}
+.v8-page-companyDetail .detail-metric:first-child{background:#edfaf7;border-color:#d5f1e6}
+.v8-page-companyDetail .detail-grid{gap:16px}
+.v8-page-companyDetail .renewal-panel,.v8-page-companyDetail .network-panel{border-radius:19px;padding:26px}
+/* Field subscriptions: teal, capacity-first, not claimed live online. */
+.v8-page-field .admin-stats-grid>.admin-stat:nth-child(2){background:#e5f6f0}
+.v8-field-capacity{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(180px,1fr) 60px;align-items:center;gap:22px;margin:-2px 0 22px;padding:17px 25px;background:#fff;border:1px solid #deebe7;border-radius:15px;box-shadow:0 6px 24px #113a2a08}
+.v8-field-capacity-copy{display:grid;gap:5px}
+.v8-field-capacity-copy strong{color:#1e564c;font-size:13px}
+.v8-field-capacity-copy span{color:#839e97;font-size:10.5px;line-height:1.6}
+.v8-field-capacity-track{height:10px;background:#e5f0ec;border-radius:50px;overflow:hidden;direction:rtl}
+.v8-field-capacity-track span{display:block;height:100%;background:linear-gradient(90deg,#20b595,#7bdac1);border-radius:50px;transition:width .2s}
+.v8-field-capacity>b{color:#196f61;font:800 22px 'Segoe UI',Tahoma,sans-serif;text-align:center}
+.v8-page-field .admin-record-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.v8-page-field .admin-record{padding:19px;border-radius:17px;background:linear-gradient(180deg,#fff,#fafcfb)}
+.v8-page-field .admin-capacity .progress>div{background:linear-gradient(90deg,#0e9e82,#56d3ae)}
+/* Payments: a formal ledger and strict number hierarchy. */
+.v8-page-payments .admin-stats-grid>.admin-stat:nth-child(2){background:#eae9fc;border-color:#d8d7f6}
+.v8-page-payments .admin-stats-grid>.admin-stat:nth-child(2):before{background:#615ed9}
+.v8-page-payments .admin-stats-grid>.admin-stat:nth-child(2) .admin-stat-icon{background:#dad9f7;color:#514cc8}
+.v8-page-payments .admin-number{font-weight:900;font-size:13px;color:#18274c}
+.v8-page-payments .admin-table tr td:first-child{color:#4e57a7;font-weight:700}
+.v8-page-payments .admin-toolbar>.btn{background:#e9e8fb;color:#4846ae}
+/* Service desk: interactive lane switches and readable ticket queue. */
+.v8-support-lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:20px}
+.v8-support-lanes button{display:flex;align-items:center;justify-content:space-between;text-align:right;gap:7px;min-height:65px;border:1px solid #e4dff0;background:#fff;border-radius:13px;color:#514466;padding:13px 16px;font-size:11.5px;font-weight:800;transition:background .16s,transform .16s}
+.v8-support-lanes button:hover{transform:translateY(-2px);background:#f7f3fc}
+.v8-support-lanes button.selected{background:#332557;border-color:#332557;color:white;box-shadow:0 9px 22px #38265e25}
+.v8-support-lanes button b{min-width:31px;min-height:28px;padding:5px;border-radius:7px;text-align:center;background:#f0eaf8;color:#49336e;font:800 15px 'Segoe UI',Tahoma,sans-serif}
+.v8-support-lanes button.selected b{background:#ffffff20;color:white}
+.v8-page-support .admin-ticket-grid{gap:10px}
+.v8-page-support .admin-ticket{background:#fff;border:1px solid #eae5f2;border-inline-start:3px solid #b5a5d4;padding:19px;border-radius:13px;box-shadow:0 4px 12px #38275807}
+.v8-page-support .admin-ticket:hover{border-color:#c9bce4;background:#fbf9ff}
+.v8-page-support .admin-ticket-icon{background:#f1eafd;color:#6b4b9b;border-radius:11px;width:43px;height:43px}
+.v8-page-support .admin-ticket-main strong{font-size:13px;color:#352a52}
+/* Communication studio: distinctive two-column composition and live writing workspace. */
+.v8-broadcast-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:#fff9f4;border:1px solid #f5e4d5;color:#9a694e;padding:15px 22px;margin-bottom:20px;border-radius:14px;font-size:11px}
+.v8-broadcast-strip>div{display:flex;align-items:center;gap:9px;color:#703c2f;font-weight:900}
+.v8-broadcast-strip strong{color:#8c4c35}.v8-pulse{width:8px;height:8px;border-radius:50%;background:#d49c6d;box-shadow:0 0 0 5px #eebd8b33}
+.v8-page-announcements .admin-editor-grid{grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr);gap:19px}
+.v8-page-announcements .admin-compose{position:relative;border-top:4px solid #c88760;padding:27px;box-shadow:0 18px 35px #8c4d2810}
+.v8-page-announcements .admin-compose .admin-panel-bar>svg{color:#b9764c!important}
+.v8-page-announcements .admin-bulletin{border:1px solid #eee3dc;background:#fffcf9;border-radius:13px;padding:19px;position:relative}
+.v8-page-announcements .admin-bulletin:before{content:'';position:absolute;right:0;top:20px;bottom:20px;width:3px;background:#e5ae88;border-radius:4px}
+.v8-page-announcements .admin-bulletin .admin-record-head strong{color:#6f4437}
+.v8-page-announcements .admin-compose-footer{gap:11px}
+/* Security: audit evidence ledger with subdued forensic highlights. */
+.v8-page-audit .admin-stats-grid>.admin-stat:nth-child(3){background:#fff1f0;border-color:#f8e0df}
+.v8-page-audit .admin-stats-grid>.admin-stat:nth-child(3) .admin-stat-icon{background:#ffe0df;color:#b95457}
+.v8-page-audit .admin-table{font-family:'Segoe UI','Tajawal',Tahoma,Arial,sans-serif}
+.v8-page-audit .admin-table td:first-child{font:700 11px 'Consolas','Segoe UI',monospace;color:#53667b}
+.v8-page-audit .admin-table tbody td{border-bottom:1px dashed #e0e8ed}
+.v8-page-audit .admin-section-panel{border-top:4px solid #273c52}
+.v8-page-audit .admin-state.state-rejected{background:#fae3e3;color:#9b3945}
+/* Settings: layout behaves as a product configuration workspace. */
+.v8-page-settings .admin-settings-grid{grid-template-columns:260px minmax(0,1fr);gap:20px}
+.v8-page-settings .admin-settings-tabs{position:sticky;top:95px;border-radius:17px;padding:12px;background:#eef2f5;border:1px solid #e4eaf0;box-shadow:none}
+.v8-page-settings .admin-settings-tabs button{border-radius:10px;color:#465a6d;padding:17px 16px;min-height:54px;margin-bottom:3px}
+.v8-page-settings .admin-settings-tabs button.active{background:#233b4f;color:#fff;box-shadow:0 7px 18px #233b4f25}
+.v8-page-settings .admin-settings-body{min-height:460px;padding:29px}
+.v8-page-settings .admin-settings-heading{margin-bottom:25px;padding-bottom:19px;color:#42657b}
+.v8-page-settings .admin-settings-heading h2{color:#1a3248;font-size:20px}
+.v8-page-settings .admin-settings-fields{gap:14px 19px}
+.v8-page-settings .admin-switch-row{padding:20px;border-radius:13px;background:#fcfdff}
+.v8-page-settings .admin-switch-row:hover{border-color:#a9bed0}
+.v8-page-settings .admin-switch-row input:checked{background:#2d7f83}
+/* SaaS and Editor; elevate pricing while keeping actual form fields and API shapes. */
+.v8-page-plans .kooma-plans-hero{border-radius:26px;min-height:268px;background:radial-gradient(circle at 75% 32%,#61aae946,transparent 35%),linear-gradient(119deg,#102c48,#1a3967 65%,#27578a);box-shadow:0 22px 44px #1c42632a}
+.v8-page-plans .kooma-plans-hero h1{font-size:clamp(29px,3vw,43px)}
+.v8-page-plans .kooma-plans-summary{gap:14px}
+.v8-page-plans .kooma-catalog-panel{border-radius:20px;background:#fff;box-shadow:0 9px 35px #182c4508}
+.v8-page-plans .kooma-catalog-grid{gap:16px}
+.v8-page-plans .kooma-catalog-card{border:1px solid #e3eaf3;border-radius:19px;padding:24px;box-shadow:0 7px 25px #1b376a0c}
+.v8-page-plans .kooma-catalog-card.featured{background:linear-gradient(160deg,#15375c,#213f73);color:white;border-color:#36578c;box-shadow:0 17px 36px #153c792d}
+.v8-page-plans .kooma-catalog-card.featured .kooma-plan-brand h3,.v8-page-plans .kooma-catalog-card.featured .kooma-catalog-price strong,.v8-page-plans .kooma-catalog-card.featured .kooma-catalog-limits strong{color:white}
+.v8-page-plans .kooma-catalog-card.featured .kooma-catalog-description,.v8-page-plans .kooma-catalog-card.featured .kooma-plan-index,.v8-page-plans .kooma-catalog-card.featured .kooma-catalog-price span,.v8-page-plans .kooma-catalog-card.featured .kooma-catalog-limits span,.v8-page-plans .kooma-catalog-card.featured .kooma-plan-meta{color:#bed0ec}
+.v8-page-plans .kooma-catalog-card.featured .kooma-plan-divider{background:#ffffff30}
+.v8-page-plans .kooma-catalog-card.featured .kooma-mini-icon{background:#ffffff1a;color:#9ff7dd}
+.v8-page-plans .kooma-catalog-card.featured .kooma-plan-edit{background:white;color:#173c68;border-color:#fff}
+.v8-page-plans .kooma-catalog-card.featured .kooma-plan-icon-action{border-color:#ffffff3b;color:#fff;background:#ffffff15}
+.v8-page-plans .kooma-catalog-card.featured .kooma-plan-icon{background:#ffffff19;color:#a4f3dc}
+.v8-page-plans .kooma-catalog-card:not(.featured) .kooma-plan-icon{background:#ebf1ff}
+.v8-page-plans .kooma-edit-section{border-radius:18px;padding:27px}
+.v8-page-plans .kooma-live-plan{border-radius:20px;background:linear-gradient(150deg,#132746,#1c4079);box-shadow:0 16px 35px #1a427235}
+.v8-page-plans .kooma-preview-sticky{top:20px}
+.v8-page-plans .kooma-editor-top{border-radius:17px}
+/* Login: more polished product entry and realistic demo disclosure. */
+.kooma-login-screen{background:#f4f6fa;min-height:100dvh}
+.kooma-login-side{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(circle at 70% 28%,#4cefc327,transparent 27%),linear-gradient(150deg,#0b192b,#18365d 70%,#2656a1)}
+.kooma-login-side:before{content:'';position:absolute;z-index:-1;top:8%;right:-110px;width:395px;height:395px;border:1px solid #c5dcff36;border-radius:50%;box-shadow:0 0 0 50px #ffffff05,0 0 0 100px #ffffff04,0 0 0 155px #ffffff03}
+.kooma-login-side:after{content:'KOOMA   /   ISP OS';position:absolute;bottom:29px;left:27px;font:700 10px 'Segoe UI',sans-serif;color:#ffffff63;letter-spacing:2px}
+.kooma-login-side .login-sphere{background:#ffffff16;border:1px solid #ffffff28;box-shadow:0 18px 40px #0610294b}
+.kooma-login-side>strong{letter-spacing:-1.1px}
+.kooma-login-card{border-radius:24px;box-shadow:0 28px 75px #10213d15;padding:clamp(24px,3.2vw,44px)}
+.kooma-login-brand>span{border-radius:14px;background:#365bf0;box-shadow:0 9px 24px #244ee32e}
+.login-head h1{font-size:clamp(28px,2.9vw,35px);font-weight:900;color:#102744}
+.kooma-login-form .login-control{background:transparent;border:0;box-shadow:none}
+.kooma-login-form .login-real-input{background:#f9fafd;min-height:54px;border:1px solid #dfe7f2;border-radius:12px;direction:rtl;text-align:right}
+.kooma-login-form .login-real-input:focus{background:white;border-color:#577ff1;box-shadow:0 0 0 4px #e6eeff}
+.login-preview-box{border-radius:12px;border:1px dashed #b7c8e4;background:#f5f8fe}
+/* Consistent edit/add/dialog chrome. */
+.modal{border-radius:19px;box-shadow:0 25px 75px #0c1e3b3a}
+.modal-header{background:#fafbfe;border-bottom:1px solid #e7edf3;border-radius:19px 19px 0 0}
+.modal-header h2{color:#1b2c44;font-weight:900}
+.modal-body{background:white}
+.modal .form-grid input,.modal .form-grid select,.modal .form-grid textarea,.kooma-access-field input,.kooma-access-field textarea{border-radius:11px;background:#f7f9fd;border:1px solid #dfe7f2;min-height:45px}
+.modal input:not([dir=ltr]):not([type=email]),.modal select:not([dir=ltr]),.modal textarea:not([dir=ltr]){direction:rtl;text-align:right}
+.modal input[dir=ltr],.modal input[type=email]{direction:ltr;text-align:left}
+.modal-footer{background:#fafbfe;border-top-color:#e8ecf3}
+.kooma-plan-toast,.toast{box-shadow:0 18px 50px #0f213550;border-radius:13px}
+/* Responsive work should be just as considered as desktop. */
+@media(max-width:1280px){
+ .v8-page-field .admin-record-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .v8-page-companies .company-metrics>.metric-card{grid-column:span 6}
+ .v8-page .admin-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .v8-page .admin-stat{min-height:143px}
+}
+@media(max-width:1000px){
+ .main-content.v8-page{padding:21px 19px 95px}
+ .v8-masthead{grid-template-columns:minmax(0,1fr) minmax(180px,.5fr);min-height:232px;padding:29px 28px}
+ .v8-mast-meter{min-width:132px}
+ .v8-mast-rings{height:125px;width:125px}
+ .v8-page-announcements .admin-editor-grid{grid-template-columns:1fr}
+ .v8-page-settings .admin-settings-grid{grid-template-columns:210px 1fr}
+ .v8-page-field .admin-record-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .v8-masthead{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-height:0;padding:27px 24px 23px;border-radius:20px}
+ .v8-mast-kicker{justify-content:flex-end;margin-bottom:12px}
+ .v8-masthead h1{font-size:30px}
+ .v8-masthead p{font-size:12px;line-height:1.85}
+ .v8-mast-scene{height:100px;justify-content:flex-end}
+ .v8-mast-rings{height:80px;width:80px;border-radius:20px;opacity:.65;margin-inline:25px 14px}
+ .v8-mast-rings:before{inset:-16px}.v8-mast-rings>svg{width:35px;height:35px}
+ .v8-mast-meter{bottom:10px;left:auto;right:0;min-width:126px;padding:10px 13px}
+ .v8-mast-meter strong{font-size:21px}.v8-mast-meter small{font-size:9px}
+ .v8-field-capacity{grid-template-columns:1fr 60px;gap:12px;padding:17px}
+ .v8-field-capacity-copy{grid-column:1 / -1}.v8-field-capacity-track{grid-column:1}
+ .v8-page-field .admin-record-grid{grid-template-columns:1fr}
+ .v8-page-settings .admin-settings-grid{grid-template-columns:1fr;gap:12px}
+ .v8-page-settings .admin-settings-tabs{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:7px}
+ .v8-page-settings .admin-settings-tabs button{justify-content:center;flex-direction:column;text-align:center;font-size:10px;padding:10px 4px;min-height:66px;gap:7px}
+ .v8-page-settings .admin-settings-body{min-height:0;padding:20px}
+ .v8-support-lanes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .v8-page-support .admin-ticket{flex-wrap:wrap;gap:10px}
+ .v8-page-support .admin-ticket-meta{width:100%;justify-content:flex-start;flex-wrap:wrap}
+ .v8-page-announcements .admin-compose{padding:19px}
+ .v8-page-companyDetail .company-hero{padding:28px 23px}
+ .v8-page-companies .list-toolbar{padding:15px}
+}
+@media(max-width:640px){
+ .main-content.v8-page{padding:13px 12px calc(98px + env(safe-area-inset-bottom))}
+ .v8-masthead{border-radius:17px;padding:22px 19px;gap:9px;margin-bottom:15px}
+ .v8-mast-index{display:none}
+ .v8-masthead h1{font-size:clamp(23px,6vw,29px);margin-bottom:7px;letter-spacing:-.7px}
+ .v8-masthead p{font-size:11.5px;line-height:1.8}
+ .v8-mast-scene{height:75px}
+ .v8-mast-rings{height:63px;width:63px;margin-right:14px;opacity:.5}
+ .v8-mast-rings:before{inset:-13px}
+ .v8-mast-meter{position:relative;margin-inline-end:auto;min-width:0;max-width:75%;right:auto;left:auto;bottom:auto;border-radius:11px;padding:9px 13px}
+ .v8-mast-meter strong{font-size:19px;white-space:normal;overflow-wrap:anywhere}
+ .v8-mast-meter>svg{width:12px;height:12px}
+ .v8-mast-actions{margin-top:14px}.v8-mast-actions .btn{width:100%;justify-content:center}
+ .v8-page .admin-section-panel{padding:16px 13px;border-radius:14px}
+ .v8-page .admin-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}
+ .v8-page .admin-stat{min-height:132px;padding:13px;border-radius:13px}
+ .v8-page .admin-stat-icon{height:32px;width:32px;margin-bottom:6px}
+ .v8-page .admin-stat>strong{font-size:clamp(17px,4.5vw,22px);overflow-wrap:anywhere}
+ .v8-page .admin-stat-label{font-size:10px}
+ .v8-page .admin-stat>small{font-size:9px}
+ .v8-page .admin-panel-bar{align-items:stretch;flex-direction:column}
+ .v8-page .admin-toolbar{width:100%}
+ .v8-page .admin-toolbar>*{max-width:100%;flex:1}
+ .v8-page .admin-input-wrap{min-width:0}
+ .v8-page-companies .company-metrics>.metric-card{grid-column:span 6}
+ .v8-page-companies .company-metrics>.metric-card:nth-child(n){background:white;color:#172c42;box-shadow:0 3px 18px #233b6e0a}
+ .v8-page-companies .company-metrics>.metric-card:nth-child(2){background:#effbf7}
+ .v8-page-companies .company-metrics>.metric-card:nth-child(4){background:#fff7f5}
+ .v8-page-companies .company-mobile-list{padding:11px}
+ .v8-page-companies .companies-panel{padding:0}
+ .v8-page-companies .table-bottom{padding:13px}
+ .v8-page-companyDetail .company-hero{border-radius:17px;padding:22px 18px;gap:15px}
+ .v8-page-companyDetail .detail-metrics{grid-template-columns:1fr 1fr;gap:9px}
+ .v8-page-companyDetail .detail-metric{padding:14px;min-height:125px}
+ .v8-page-companyDetail .detail-metric:last-child{grid-column:1/-1}
+ .v8-page-companyDetail .renewal-panel,.v8-page-companyDetail .network-panel{padding:17px}
+ .v8-page-field .v8-field-capacity{margin-bottom:12px}
+ .v8-page-payments .admin-number{font-size:12px}
+ .v8-support-lanes button{min-height:53px;padding:11px;font-size:10px}
+ .v8-support-lanes button b{font-size:13px;min-width:28px}
+ .v8-broadcast-strip{font-size:10px;padding:12px}
+ .v8-page-announcements .admin-editor-grid{gap:13px}
+ .v8-page-settings .admin-settings-fields{grid-template-columns:1fr}
+ .v8-page-plans .kooma-plans-hero{border-radius:17px;padding:22px;min-height:0}
+ .v8-page-plans .kooma-plans-hero h1{font-size:26px}
+ .v8-page-plans .kooma-catalog-card{padding:17px;border-radius:15px}
+ .v8-page-plans .kooma-edit-section{padding:17px}
+ .kooma-login-card{border-radius:17px}
+ .modal{border-radius:18px 18px 0 0}
+}
+@media(max-width:375px){
+ .v8-mast-rings{display:none}
+ .v8-mast-scene{height:58px;justify-content:flex-start}
+ .v8-mast-meter{max-width:100%;margin:0}
+ .v8-page-companies .company-metrics>.metric-card{grid-column:span 12}
+ .v8-page .admin-stats-grid{grid-template-columns:1fr 1fr}
+ .v8-page .admin-stat{min-height:115px;padding:10px}
+ .v8-page .admin-stat>strong{font-size:17px}
+ .v8-page .admin-stat>small{font-size:9px}
+ .v8-support-lanes{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){.v8-page button,.v8-page .panel{transition:none!important}}

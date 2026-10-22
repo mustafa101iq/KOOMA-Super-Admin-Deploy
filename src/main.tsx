@@ -1,0 +1,15 @@
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './app/App';
+import './shared/theme/styles.css';
+import './shared/theme/presentation.css';
+import './shared/theme/mobile-v52.css';
+import './shared/theme/polish-v6.css';
+import './shared/theme/studio-v7.css';
+import './shared/theme/atelier-v8.css';
+import './shared/theme/final-v8.1.css';
+import './shared/theme/mobile-refinement-v8.2.css';
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode><App /></React.StrictMode>,
+);

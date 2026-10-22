@@ -1,0 +1,289 @@
+/* KOOMA ISP OS · STUDIO V7 — visual language only.
+   Built as a last-in cascade to preserve V6 functionality and API shapes.
+   Palette: ink navy, electric cobalt, arctic white, signal mint. */
+:root {
+  --blue:#315ef6;
+  --blue-dark:#234bd9;
+  --ink:#192a45;
+  --muted:#75829a;
+  --border:#e5eaf3;
+  --bg:#f3f6fc;
+  --panel:#fff;
+  --soft:#f2f5fd;
+  --k7-navy:#101d35;
+  --k7-ice:#eef4ff;
+  --k7-mint:#49e0c3;
+  --k7-outline:#e0e8f4;
+}
+html {scroll-behavior:smooth}
+body {background:var(--bg);color:var(--ink)}
+.app-shell {background:radial-gradient(ellipse at 15% -20%, #e2eafb 0, transparent 50%),var(--bg)}
+/* Studio navigation — near-black ink creates a clear second plane. */
+.sidebar {width:265px;flex-basis:265px;background:var(--k7-navy);color:#eaf1ff;border:0;box-shadow:-4px 0 27px #1a335113}
+.kooma-brand-v6 {min-height:107px;border-bottom:1px solid #ffffff13;padding:20px 20px 18px;gap:12px}
+.kooma-brand-v6 .brand-mark {width:49px;height:49px;flex-basis:49px;border-radius:16px;background:#376bff;box-shadow:0 10px 22px #132c6499;color:#fff;transform:rotate(-5deg)}
+.kooma-brand-copy .brand-name {color:#fff;font-size:21px;letter-spacing:-.8px}
+.kooma-brand-copy .brand-name span {color:#aac4ff;background:#ffffff16;border:1px solid #ffffff1e;border-radius:5px;padding:4px 6px;font-size:9px;letter-spacing:.25px}
+.kooma-brand-copy small {color:#90a2c2;font-size:11px}
+.sidebar-section {padding:21px 13px 16px;scrollbar-color:#334769 transparent}
+.kooma-sidebar-identity {border:1px solid #38496b;background:#ffffff0d;color:#c9d8f5;border-radius:14px;padding:12px 13px;margin-bottom:28px;font-size:11px}
+.kooma-sidebar-identity small {color:#9db4dd}
+.kooma-id-pulse {background:#52e4c6;box-shadow:0 0 0 4px #4de8c622}
+.kooma-nav-title {color:#6f85ac;letter-spacing:.5px;padding:0 16px 11px;font-size:10px;text-transform:uppercase}
+.kooma-nav-subtitle {border-top:1px solid #ffffff13;padding-top:20px;margin-top:18px}
+.nav-item {min-height:46px;border-radius:12px;color:#b4c2df;font-weight:700;font-size:12.5px;padding:11px 14px;margin-bottom:5px;transition:background .16s,color .16s}
+.nav-item svg {color:#8196c1}
+.nav-item.active {background:#3768fa;color:#fff;box-shadow:0 9px 19px #06143362;border:1px solid #ffffff13}
+.nav-item.active svg {color:white}
+.nav-item:not(.active):hover {transform:none;background:#ffffff12;color:#fff}
+.nav-item:not(.active):hover svg {color:#b3ccff}
+.sidebar-bottom {background:#ffffff0c;border:1px solid #ffffff19;border-radius:15px;margin:11px 12px 16px;padding:12px;box-shadow:none}
+.sidebar-bottom strong {color:#eaf2ff}.sidebar-bottom small {color:#8a9fc1}
+.sidebar-bottom .icon-btn {color:#adbfdd}
+.sidebar-bottom .admin-avatar {background:#345af5;color:white;border-radius:12px}
+/* Dense header, generous work surface. */
+.topbar {height:75px;background:#fffffff4;border-color:#e8edf5;padding:0 30px;box-shadow:0 2px 12px #0c2c6a05;backdrop-filter:blur(12px)}
+.topbar-right strong {font-size:12px;color:#1e3f82}
+.crumb-muted {font-size:11px}
+.global-search {max-width:360px;width:30%}
+.global-search input {border-radius:12px;background:#f4f6fc;border-color:#e7ebf3;min-height:43px;font-size:12px}
+.global-search>svg {right:15px}
+.uptime {background:#ecfbf6;border:1px solid #d9f3e9;color:#307b67;padding:9px 12px;font-size:10.5px}
+.uptime .live-indicator {background:#27c69e}
+.topbar .btn.blue {background:#315ff3;border-radius:11px;min-height:41px}
+.round-btn {border-radius:11px;background:#f2f5fa;width:38px;height:38px}
+.round-btn.user-icon {background:#243c7a}
+.demo-banner {background:#ebf0ff;color:#546a9e;border-color:#dbe6ff;min-height:34px;font-size:11px;font-weight:700}
+.main-content {padding:29px 31px 54px;max-width:1730px}
+/* Cohesive panels with quiet backgrounds: visual contrast comes from composition. */
+.panel {border:1px solid var(--k7-outline);border-radius:19px;box-shadow:0 9px 32px #1a3c7608}
+.panel-heading h2 {font-weight:800;color:#1b2b45;font-size:18px;letter-spacing:-.45px}
+.panel-heading p {font-size:12px;color:#8090a5}
+.page-heading h1,.admin-section-heading h1 {color:#1b2946;font-size:clamp(25px,2.6vw,31px);letter-spacing:-.7px}
+.page-heading p {font-size:13px;line-height:1.8}
+.btn {border-radius:11px;min-height:41px;font-size:12px}
+.btn.blue {background:#315ef6;box-shadow:0 7px 20px #315ef62c}
+.btn.blue:hover {background:#234be0;box-shadow:0 10px 24px #315ef63d}
+.btn.light {background:#f3f6fa;border:1px solid #e6ebf3;color:#3e526e}
+.btn.light:hover {background:#eaf0fc}
+/* The hero is a designed editorial composition, not just another white card. */
+.welcome.panel {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(275px,.85fr);grid-template-areas:'copy art' 'actions art';column-gap:38px;row-gap:30px;min-height:315px;align-items:center;padding:34px 38px;overflow:hidden;position:relative;border:0;background:linear-gradient(112deg,#11203b 0%,#162d56 66%,#20489a 100%);box-shadow:0 20px 44px #173b7831;margin-bottom:22px;color:white;border-radius:25px}
+.welcome:before {content:'';position:absolute;inset:0;background:radial-gradient(circle at 75% 20%, #587eff45,transparent 42%);pointer-events:none}
+.welcome-copy {grid-area:copy;z-index:1;max-width:630px}
+.welcome .eyebrow {color:#a4bffd;font-size:11px;letter-spacing:.3px;margin-bottom:18px}
+.welcome .eyebrow>svg {color:var(--k7-mint)}
+.welcome .online-tag {background:#2fe0b726;color:#8fffe5;border:1px solid #8fffe53b;padding:4px 10px;margin-inline-start:5px}
+.welcome h1 {font-size:clamp(28px,2.7vw,42px);line-height:1.35;color:#fff;letter-spacing:-1px;max-width:670px;margin-bottom:13px}
+.welcome p {font-size:13px;line-height:2;color:#b7c7e8;max-width:600px}
+.welcome-tools {grid-area:actions;z-index:2;display:flex;align-items:center;gap:13px;flex-wrap:wrap;flex-direction:row}
+.welcome .segmented {border:1px solid #ffffff23;background:#ffffff12;border-radius:11px}
+.welcome .segmented button {color:#c4d0ea;font-size:11px}
+.welcome .segmented button.active {background:white;color:#233d73}
+.welcome-btns {display:flex;gap:8px;flex-wrap:wrap}
+.welcome-btns .btn.light {background:#ffffff14;color:#eef4ff;border-color:#ffffff25}
+.welcome-btns .btn.light:hover {background:#ffffff24}
+.welcome-btns .btn.blue {background:#dbe7ff;color:#163a88;box-shadow:0 8px 20px #0518393d}
+.welcome-btns .btn.blue:hover {background:#fff}
+.kooma-control-visual {grid-area:art;position:relative;z-index:1;min-height:253px;align-self:stretch;display:grid;place-items:center;isolation:isolate;overflow:visible}
+.kooma-control-visual:before {content:'';position:absolute;top:50%;left:50%;height:256px;width:256px;transform:translate(-50%,-50%);background:radial-gradient(circle,#4b92ff26,transparent 72%);filter:blur(4px)}
+.kooma-orbit {position:absolute;left:50%;top:50%;border:1px solid #91baff42;border-radius:50%;transform:translate(-50%,-50%)}
+.kooma-orbit.orbit-outer {height:264px;width:264px;border-style:dashed;animation:k7-rotate 65s linear infinite}
+.kooma-orbit.orbit-mid {height:208px;width:208px;border-color:#5a9dff61}
+.kooma-orbit.orbit-inner {height:147px;width:147px;border-color:#8fb3ff37;background:#ffffff04}
+.kooma-orbit-node {width:10px;height:10px;position:absolute;background:#58e9ce;border:3px solid #17365e;box-shadow:0 0 0 4px #52e3cb30,0 0 20px #52e3cb7c;border-radius:50%;z-index:2}
+.node-one {top:13%;left:39%}.node-two {top:59%;left:17%}.node-three {top:28%;right:19%}.node-four {bottom:11%;right:35%}
+.kooma-orbit-center {height:109px;width:109px;border:1px solid #ffffff52;background:linear-gradient(160deg,#315eed,#16418e);box-shadow:0 19px 45px #0a143d9c, inset 0 1px 0 #ffffff55;border-radius:27px;color:white;position:relative;display:flex;justify-content:center;align-items:center;flex-direction:column;gap:2px;transform:rotate(-7deg)}
+.kooma-orbit-center>svg {color:#92ffe3;margin-bottom:6px}
+.kooma-orbit-center strong {font:800 17px Arial,sans-serif;letter-spacing:.1px}.kooma-orbit-center small {font:700 9px Arial,sans-serif;letter-spacing:1.5px;color:#d0e1ff}
+.kooma-art-overline {position:absolute;top:0;left:0;font:700 10px Arial,sans-serif;color:#98afdc;letter-spacing:2px}.kooma-art-overline span {color:#5ae3c7}
+.kooma-art-caption {position:absolute;bottom:0;right:4px;border-radius:22px;border:1px solid #ffffff30;background:#ffffff12;padding:8px 12px;display:flex;align-items:center;gap:8px;color:#dce8ff;font-size:10px}
+.kooma-art-dot {height:6px;width:6px;background:#5deacb;border-radius:50%}
+@keyframes k7-rotate {to{transform:translate(-50%,-50%) rotate(360deg)}}
+/* Asymmetric data rhythm: compact status, strong revenue, detailed panels. */
+.metrics-grid {grid-template-columns:repeat(12,minmax(0,1fr));gap:13px;margin-bottom:23px}
+.metrics-grid>.metric-card {grid-column:span 3;min-height:165px}
+.metrics-grid>.metric-card:nth-child(5) {grid-column:span 4}
+.metrics-grid>.metric-card:nth-child(6) {grid-column:span 2}
+.metrics-grid>.metric-card:nth-child(7) {grid-column:span 4}
+.metrics-grid>.metric-card:nth-child(8) {grid-column:span 2}
+.metric-card {background:#fff;border:1px solid #e6ebf4;border-radius:17px;padding:18px 19px;box-shadow:0 6px 21px #223e6708;position:relative;isolation:isolate}
+.metric-card:before {content:'';position:absolute;right:19px;top:0;height:3px;width:36px;background:#d9e5fe;border-radius:0 0 6px 6px}
+.metrics-grid>.metric-card:nth-child(2) {background:#edfbf7;border-color:#d8f3e9}
+.metrics-grid>.metric-card:nth-child(2):before {background:#3ccea5}
+.metrics-grid>.metric-card:nth-child(7) {background:#132a51;border:1px solid #153b75;box-shadow:0 15px 30px #1b428f25}
+.metrics-grid>.metric-card:nth-child(7):before {background:#5be6ca}
+.metrics-grid>.metric-card:nth-child(7) .metric-head,.metrics-grid>.metric-card:nth-child(7) .metric-description {color:#a9bfdc}
+.metrics-grid>.metric-card:nth-child(7) .metric-value {color:white}
+.metrics-grid>.metric-card:nth-child(7) .metric-description {border-top-color:#ffffff18}
+.metrics-grid>.metric-card:nth-child(7) .icon-box {background:#ffffff14;color:#72efce}
+.metrics-grid>.metric-card:nth-child(7) .metric-chip {background:#56e3bf27;color:#8dffe1}
+.metric-head {color:#697a96;font-size:11.5px}
+.metric-value {font-size:clamp(22px,2.2vw,31px);letter-spacing:-.7px;color:#152541;margin-top:18px;font-weight:800}
+.metric-description {font-size:11px;border-color:#edf1f7;color:#8592a7}
+.icon-box {width:37px;height:37px;flex-basis:37px;border-radius:12px;background:#eaf0ff;color:#315fea}
+.icon-box.green {background:#d8f8e9;color:#087f59}
+.icon-box.red {background:#fff0ed;color:#cf4c4d}
+.metric-card:hover {transform:translateY(-3px);box-shadow:0 15px 35px #1a3d7913}
+.dashboard-grid {gap:18px;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr)}
+.dashboard-grid>.panel {padding:23px 24px;border-radius:20px}
+.chart-panel {background:linear-gradient(180deg,#fff,#fdfdff)}
+.chart-well {background:linear-gradient(180deg,#f8faff,#eef3fb);border:1px solid #e5eaf4;border-radius:15px;height:260px;padding:23px 20px 14px}
+.chart-legend {background:#f0f4fb;border-radius:10px;padding:10px 14px}
+.legend-dot.business {background:#2854b8}.legend-dot.pro {background:#4484ff}.legend-dot.start {background:#33d0b0}
+.chart-well .stack.business {background:#2854b8}.chart-well .stack.pro {background:#4484ff}.chart-well .stack.start {background:#33d0b0}
+.mini-stats {gap:9px}.mini-stats>div {border-radius:12px;background:#f4f7fc;border-color:#ebeff6}
+.expiring-panel .expiry-item,.activity-item {border-color:#e8edf5;border-radius:13px}
+.recent-panel .data-table th {background:#f4f7fd}
+.infra-icon {background:#e1f7f0;color:#00865f}
+/* Plans: one editorial premium card among restrained ordinary cards. */
+.kooma-plans-v6,.kooma-plan-editor {--k6-blue:#315ef6;--k6-ink:#1a2d4c;--k6-muted:#78879c;--k6-line:#e1e7f0}
+.kooma-plans-hero {min-height:244px;padding:39px 40px;border-radius:25px;background:radial-gradient(circle at 78% 0%,#3766c46e,transparent 46%),linear-gradient(122deg,#101e37,#1d3e7c 66%,#234ba1);box-shadow:0 18px 38px #193d7730}
+.kooma-plans-hero:after {content:'';height:325px;width:325px;border-radius:50%;border:1px solid #ffffff1a;position:absolute;top:-110px;left:8%;box-shadow:0 0 0 45px #ffffff08,0 0 0 95px #ffffff06;pointer-events:none}
+.kooma-plans-hero h1 {font-size:clamp(29px,3vw,40px);letter-spacing:-.8px}
+.kooma-plans-hero .kooma-eyebrow {background:#ffffff0d;border-color:#ffffff28}
+.kooma-plans-hero p {color:#bcd0f0}
+.kooma-add-plan {min-height:53px;background:#f8fbff;color:#1c488d;border-radius:13px;box-shadow:0 12px 20px #05122d44}
+.kooma-add-plan:hover {background:#fff}
+.kooma-plans-summary {gap:14px}
+.kooma-catalog-panel {padding:26px;border:1px solid #e3eaf4;border-radius:21px;box-shadow:0 8px 29px #18376408}
+.kooma-catalog-title h2 {font-size:23px;letter-spacing:-.5px}
+.kooma-catalog-search {background:transparent}
+.kooma-catalog-search input {background:#f5f8fc;border-color:#e3eaf4;border-radius:12px}
+.kooma-catalog-card {border-radius:19px;padding:21px;box-shadow:0 9px 27px #143a6e0a;transition:transform .18s,box-shadow .18s}
+.kooma-catalog-card:hover {transform:translateY(-3px);box-shadow:0 17px 35px #123a7b16}
+.kooma-catalog-card.featured {background:linear-gradient(152deg,#122444 0%,#1b3d78 100%);border-color:#1b3e78;box-shadow:0 16px 38px #1b3a7d2e}
+.kooma-catalog-card.featured .kooma-plan-index {color:#8faede}
+.kooma-catalog-card.featured h3,.kooma-catalog-card.featured .kooma-catalog-price strong {color:#fff}
+.kooma-catalog-card.featured .kooma-catalog-description,.kooma-catalog-card.featured .kooma-catalog-price span,.kooma-catalog-card.featured .kooma-catalog-limits,.kooma-catalog-card.featured .kooma-plan-meta {color:#c2d2ea}
+.kooma-catalog-card.featured .kooma-catalog-limits strong {color:#fff}
+.kooma-catalog-card.featured .kooma-plan-icon,.kooma-catalog-card.featured .kooma-mini-icon {background:#ffffff17;color:#9df0dc}
+.kooma-catalog-card.featured .kooma-plan-divider {background:#ffffff26;border-color:#ffffff26}
+.kooma-catalog-card.featured .kooma-plan-edit {background:#eaf1ff;color:#1e458e;border-color:transparent}
+.kooma-catalog-card.featured .kooma-plan-meta {border-top-color:#ffffff22}
+.kooma-catalog-card.featured .kooma-plan-icon-action {background:#ffffff1e;color:white;border-color:#ffffff29}
+.kooma-catalog-card.featured .kooma-plan-status.active {background:#58e6c8;color:#0e4b46}
+.kooma-plan-editor .kooma-edit-section {padding:25px;border-radius:19px;box-shadow:0 7px 30px #11295309}
+.kooma-form-section-head {padding-bottom:20px}
+.kooma-step {width:43px;height:43px;border-radius:13px;background:#eaf0ff;color:#315ef6}
+.kooma-form-section-head h2 {font-size:17px}
+.kooma-form-field>input,.kooma-form-field>textarea,.kooma-amount-input input {background:#f6f9fd;min-height:50px;border:1px solid #dfe7f1;border-radius:12px}
+.kooma-form-field>input:focus,.kooma-form-field>textarea:focus,.kooma-amount-input input:focus {border-color:#4775f5;box-shadow:0 0 0 4px #e4ecff}
+.kooma-live-plan {background:radial-gradient(circle at 80% 3%,#496ee7b3,transparent 52%),linear-gradient(150deg,#10203d,#1d4587);box-shadow:0 21px 46px #143b7e3b;border-radius:23px;padding:27px}
+.kooma-live-emblem {background:#ffffff1c;color:#92ffe4}
+.kooma-preview-label span {color:#20385a}
+.kooma-preview-tip-head {border-radius:12px;background:#edf3ff;color:#2c508b}
+/* Better data-input hierarchy everywhere without bordered input within a border. */
+.form-grid input,.form-grid select,.kooma-access-field input,.kooma-access-field textarea {border-radius:12px!important;background:#f5f8fc!important;border-color:#dfe7f1!important}
+.data-table th {background:#f3f6fc;color:#75839a}
+.data-table tbody tr:hover {background:#f5f8ff}
+.admin-record,.pricing-card,.mobile-company-card {border-radius:18px}
+/* Login has an own visual story, but never obscures form elements. */
+.kooma-login-screen {background:#f1f5fb}
+.kooma-login-side {background:radial-gradient(circle at 50% 25%,#4f75e85c,transparent 52%),linear-gradient(153deg,#0c1a35,#133774 75%,#2857bd)}
+.kooma-login-card {border-radius:25px;box-shadow:0 32px 80px #182c5016}
+.kooma-login-brand>span {background:#315ff6}
+.login-real-input {border-radius:12px;background:#f5f8fc}
+/* Supporting pages: deliberately different density for directory, finance and settings. */
+.page-heading {position:relative;margin-bottom:22px;padding:5px 0 6px;border-bottom:1px solid #e5eaf4}
+.page-heading:before {content:'';position:absolute;bottom:-1px;right:0;width:65px;height:3px;border-radius:3px;background:#335ff4}
+.page-heading>div>p {max-width:760px}
+.page-heading>.btn.blue {min-height:46px;padding-inline:18px}
+.company-metrics.metrics-grid {margin-bottom:22px}
+.companies-panel {overflow:hidden}
+.list-toolbar {background:#fff}
+.list-toolbar .tabs button.active {background:#e7edff;color:#2558e4}
+.search-input input,.select-wrap select,.admin-form-field input,.admin-form-field select {border-radius:11px;background:#f5f8fd;border:1px solid #e0e7f1;color:#243753}
+.search-input input:focus,.select-wrap select:focus,.admin-form-field input:focus,.admin-form-field select:focus {border-color:#6287ef;box-shadow:0 0 0 3px #e4edff;outline:0}
+.company-list-table {border-radius:0}
+.company-list-table .data-table th {background:#f6f8fc;min-height:46px;font-weight:800}
+.company-list-table .data-table td {border-bottom:1px solid #eef2f8}
+.company-list-table .data-table tbody tr:hover {background:#f7faff}
+.progress {background:#e9eef7;border-radius:20px;overflow:hidden}
+.progress>div {background:linear-gradient(90deg,#2c60f0,#54aaff);border-radius:20px}
+.company-hero {border-radius:23px;background:linear-gradient(115deg,#f9fbff,#eaf1fd);padding:28px}
+.company-hero h1 {color:#1b3053;font-size:clamp(26px,2.5vw,36px)}
+.detail-metric {border-radius:17px}
+.admin-settings-grid {gap:17px}
+.admin-settings-tabs {border-radius:18px;padding:12px}
+.admin-settings-tabs button {border-radius:11px;min-height:45px}
+.admin-settings-tabs button.active {background:#eaf0ff;color:#2659dc}
+.admin-section-panel {border-radius:19px;padding:24px}
+.admin-settings-heading {border-bottom:1px solid #e8ecf4;padding-bottom:17px;margin-bottom:19px}
+.admin-switch-row {border-radius:13px}
+.admin-channel-list>div {border-radius:12px}
+.admin-section-panel input:focus-visible,.admin-section-panel select:focus-visible {outline:2px solid #7498f5;outline-offset:1px}
+/* Graceful responsive overrides: keep the V5.2 navigation and cards. */
+@media(max-width:1450px) {
+  .welcome.panel {column-gap:15px;padding:29px 30px}
+  .welcome-tools {gap:9px}
+  .metrics-grid>.metric-card:nth-child(n) {grid-column:span 3}
+  .metric-card {padding:16px}
+}
+@media(max-width:1190px) {
+  .sidebar {width:244px;flex-basis:244px}
+  .topbar {padding-inline:19px}
+  .main-content {padding-inline:20px}
+  .welcome.panel {grid-template-columns:1fr minmax(220px,.65fr)}
+  .welcome .segmented {max-width:100%;overflow-x:auto}
+  .dashboard-grid {grid-template-columns:1fr}
+}
+@media(max-width:900px) {
+  .sidebar {width:min(300px,calc(100vw - 30px));flex-basis:auto}
+  .main-content {padding:18px 17px 28px}
+  .welcome.panel {grid-template-columns:1fr minmax(185px,.62fr);padding:25px}
+  .welcome h1 {font-size:clamp(25px,3.6vw,33px)}
+  .kooma-control-visual {min-height:230px}
+  .kooma-orbit.orbit-outer {height:214px;width:214px}
+  .kooma-orbit.orbit-mid {height:177px;width:177px}
+  .kooma-orbit.orbit-inner {height:123px;width:123px}
+  .metric-card {min-height:147px}
+}
+@media(max-width:640px) {
+  .app-shell {background:#f3f6fc}
+  .main-content {padding:14px 13px calc(100px + env(safe-area-inset-bottom))}
+  .topbar {height:62px;padding:0 13px}
+  .mobile-current-page {color:#193359;font-size:14px}
+  .mobile-bottom-nav {background:#101f3bf5;border-top-color:#ffffff1a;box-shadow:0 -9px 26px #0a265b2d}
+  .mobile-bottom-nav button {color:#8da8d8;border-radius:12px}
+  .mobile-bottom-nav button.active {color:#fff;background:#3868ed}
+  .welcome.panel {display:flex;flex-direction:column;align-items:stretch;gap:21px;min-height:0;padding:25px 20px;border-radius:20px;margin-bottom:17px}
+  .welcome h1 {font-size:27px;line-height:1.34}
+  .welcome p {font-size:12px;line-height:1.8;color:#c0d0e8}
+  .welcome .eyebrow {margin-bottom:14px;gap:6px}
+  .welcome-tools {order:3;display:flex;flex-direction:column;align-items:stretch;gap:12px}
+  .welcome .segmented {align-self:stretch;justify-content:center;max-width:100%}
+  .welcome .segmented button {flex:1;padding:9px 5px;font-size:10px}
+  .welcome-btns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .welcome-btns .btn {font-size:11px;min-height:44px;white-space:normal}
+  .kooma-control-visual {order:2;min-height:154px;align-self:stretch;overflow:hidden;opacity:.97;border-top:1px solid #ffffff1a;border-bottom:1px solid #ffffff1a}
+  .kooma-orbit.orbit-outer {height:167px;width:167px}
+  .kooma-orbit.orbit-mid {height:137px;width:137px}
+  .kooma-orbit.orbit-inner {height:103px;width:103px}
+  .kooma-orbit-center {height:84px;width:84px;border-radius:22px}
+  .kooma-orbit-center svg {width:22px;height:22px;margin-bottom:3px}.kooma-orbit-center strong {font-size:13px}.kooma-orbit-center small {font-size:8px}
+  .kooma-orbit-node {width:7px;height:7px}
+  .kooma-art-overline {top:10px;left:5px;font-size:8px}.kooma-art-caption {bottom:10px;right:5px;font-size:9px;padding:6px 8px}
+  .metrics-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .metrics-grid>.metric-card:nth-child(n) {grid-column:span 1}
+  .metrics-grid>.metric-card:nth-child(7) {grid-column:span 2;min-height:149px}
+  .metric-card {padding:14px 13px;min-height:141px}
+  .metric-card:before {right:13px}
+  .metric-head {font-size:11px}.metric-value {font-size:clamp(21px,6vw,27px);margin-top:11px}
+  .dashboard-grid>.panel {padding:17px 15px;border-radius:18px}
+  .chart-well {height:205px;padding:14px 8px}
+  .kooma-plans-hero {padding:27px 21px;min-height:0;border-radius:20px}
+  .kooma-plans-hero h1 {font-size:30px}
+  .kooma-catalog-panel {padding:17px 13px}
+  .kooma-catalog-card {padding:18px;border-radius:17px}
+  .kooma-plans-summary {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .kooma-plans-summary .metric-card {min-height:123px}
+  .kooma-edit-section {padding:17px}
+  .kooma-live-plan {padding:22px}
+}
+@media(max-width:370px) {
+  .metrics-grid>.metric-card:nth-child(7) {grid-column:span 2}
+  .kooma-plans-summary {grid-template-columns:1fr}
+  .welcome h1 {font-size:24px}
+  .welcome.panel {padding-inline:16px}
+}
+@media(prefers-reduced-motion:reduce) {html {scroll-behavior:auto}.kooma-orbit.orbit-outer {animation:none}.metric-card,.kooma-catalog-card {transition:none}}

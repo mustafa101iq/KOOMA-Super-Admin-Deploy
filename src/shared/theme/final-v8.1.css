@@ -1,0 +1,92 @@
+/* KOOMA V8.1 — Final visual refinement; no backend behavior changes. */
+:root { --kooma-final-radius: 18px; --kooma-final-ring: #8fb1ff; }
+/* Keyboard accessible skip navigation. */
+.kooma-skip-link { position: fixed; top: -90px; right: 18px; z-index: 999; background: #11284a; color: #fff; border-radius: 10px; padding: 12px 18px; font-weight: 800; text-decoration: none; }
+.kooma-skip-link:focus { top: 10px; }
+#kooma-main:focus { outline: none; }
+/* Semantic icon badges: navigation, current context, and headings use the same icon. */
+.kooma-nav-icon { width: 31px; height: 31px; flex: 0 0 31px; display: inline-grid; place-items: center; border-radius: 10px; background: #ffffff08; border: 1px solid #ffffff0b; color: #b7c7e2; transition: color .18s ease, background .18s ease; }
+.nav-item > .kooma-nav-icon svg { color: currentColor; }
+.nav-item.active .kooma-nav-icon { color: #6af1cf; background: #58dec51d; border-color: #75e4d53d; }
+.nav-item:hover .kooma-nav-icon { background: #ffffff17; color: #fff; }
+.nav-item { gap: 10px; padding-block: 8px; }
+.nav-item > span:last-child { min-width: 0; }
+.sidebar .kooma-nav-subtitle { margin-top: 13px; padding-top: 17px; }
+/* Specific icon semantics make menu destinations recognizable at a glance. */
+.kooma-nav-dashboard:not(.active) .kooma-nav-icon { color: #a6c4fb; }
+.kooma-nav-companies:not(.active) .kooma-nav-icon { color: #b3d5ff; }
+.kooma-nav-field:not(.active) .kooma-nav-icon { color: #8ee3c4; }
+.kooma-nav-plans:not(.active) .kooma-nav-icon { color: #a9afff; }
+.kooma-nav-payments:not(.active) .kooma-nav-icon { color: #c0bafa; }
+.kooma-nav-support:not(.active) .kooma-nav-icon { color: #d9bafa; }
+.kooma-nav-announcements:not(.active) .kooma-nav-icon { color: #f1bfaa; }
+.kooma-nav-audit:not(.active) .kooma-nav-icon { color: #a0e5db; }
+.kooma-nav-settings:not(.active) .kooma-nav-icon { color: #bed8e6; }
+.kooma-final-topbar { gap: 16px; }
+.kooma-header-page { display: inline-flex; align-items: center; gap: 11px; min-width: 0; padding: 6px 12px 6px 9px; border-radius: 12px; background: #f0f4fb; border: 1px solid #e4eaf5; }
+.kooma-header-page strong { font-size: 12.5px; font-weight: 900; color: #172d4f; }
+.kooma-header-icon { color: #315efa; background: #e0eafe; border-radius: 9px; display: inline-grid; place-items: center; flex: 0 0 33px; width: 33px; height: 33px; }
+.kooma-header-companies .kooma-header-icon, .kooma-header-companyDetail .kooma-header-icon { background: #e8f1ff; color: #225cab; }
+.kooma-header-field .kooma-header-icon { background: #dff7ee; color: #0b886a; }
+.kooma-header-plans .kooma-header-icon { background: #e7ebff; color: #4657dd; }
+.kooma-header-payments .kooma-header-icon { background: #e8e8ff; color: #5952bd; }
+.kooma-header-support .kooma-header-icon { background: #f2e8ff; color: #8041ae; }
+.kooma-header-announcements .kooma-header-icon { background: #fff0e7; color: #af6246; }
+.kooma-header-audit .kooma-header-icon { background: #e4f6ef; color: #137d64; }
+.kooma-header-settings .kooma-header-icon { background: #e7f1f5; color: #3c7287; }
+.kooma-final-topbar .global-search { border: 1px solid #e6ecf5; border-radius: 13px; background: #f5f8fd; min-height: 43px; padding: 0 12px; }
+.kooma-final-topbar .global-search input { min-height: 39px; width: 100%; border: 0; background: transparent; box-shadow: none; text-align: right; direction: rtl; }
+.kooma-final-topbar .global-search:focus-within { border-color: #9fb8ff; box-shadow: 0 0 0 3px #e5edff; }
+.kooma-final-topbar .round-btn { border: 1px solid #e8ecf4; transition: background .2s, border-color .2s, transform .2s; }
+.kooma-final-topbar .round-btn:hover { transform: translateY(-1px); border-color: #d7dff1; }
+.kooma-final-topbar .round-btn.user-icon { border-color: #243c7a; }
+/* Headline icon styling stays readable across all masthead themes and device sizes. */
+.kooma-page-heading { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.kooma-page-heading > span:last-child { display: inline-block; min-width: 0; overflow-wrap: anywhere; }
+.kooma-heading-icon { display: inline-grid; place-items: center; width: 54px; height: 54px; flex: 0 0 54px; border-radius: 17px; color: #a8fce5; background: #ffffff17; border: 1px solid #ffffff33; box-shadow: inset 0 1px 0 #ffffff1c; }
+.v8-masthead .kooma-heading-icon { color: var(--v8-a); background: color-mix(in srgb, var(--v8-a) 12%, transparent); border-color: color-mix(in srgb, var(--v8-a) 26%, transparent); }
+.kooma-page-heading em { font-style: normal; color: #91eedb; }
+.kooma-plans-hero .kooma-page-heading > span:last-child > em { color: #7cf2d4; }
+.welcome .kooma-page-heading { align-items: flex-start; }
+.welcome .kooma-heading-icon { margin-top: 2px; }
+.v8-masthead .kooma-page-heading { margin-bottom: 14px; }
+.v8-masthead .kooma-page-heading h1 { margin-bottom: 0; }
+.v8-masthead .kooma-page-heading + p { margin-top: 0; }
+.kooma-plans-hero .kooma-page-heading { gap: 15px; }
+.kooma-plans-hero h1.kooma-page-heading > span:last-child { font-family: inherit; font-size: 1em; letter-spacing: inherit; }
+.kooma-plan-editor .kooma-page-heading .kooma-heading-icon, .company-hero .kooma-page-heading .kooma-heading-icon, .kooma-login-card .kooma-page-heading .kooma-heading-icon { width: 46px; height: 46px; flex-basis: 46px; border-radius: 14px; color: #2f61d9; background: #e9f0ff; border: 1px solid #d4e1ff; box-shadow: none; }
+.company-hero .kooma-page-heading .kooma-heading-icon { color: #0f7b74; background: #def8f0; border-color: #c6ede4; }
+.kooma-plan-editor .kooma-page-heading, .company-hero .kooma-page-heading, .kooma-login-card .kooma-page-heading { margin-block: 10px; }
+.kooma-plan-editor .kooma-page-heading { color: #172a47; }
+.kooma-login-card .kooma-page-heading { gap: 11px; }
+/* Buttons, form fields, status and content cards share one subtle finishing system. */
+.v8-page .panel, .v8-page .v8-masthead, .v8-page .kooma-catalog-card { transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+.v8-page :where(input,textarea,select):focus-visible, .kooma-login-screen :where(input,textarea,select):focus-visible { outline: 2px solid #88aaff; outline-offset: 1px; }
+.v8-page :where(input,textarea,select):not([dir='ltr']), .kooma-login-screen :where(input,textarea,select):not([dir='ltr']) { text-align: right; direction: rtl; }
+.v8-page :where(input,textarea,select)[dir='ltr'], .kooma-login-screen :where(input,textarea,select)[dir='ltr'] { text-align: left; direction: ltr; }
+.v8-page .panel-heading > div > h2 { line-height: 1.5; }
+.v8-page .metric-card .icon-box, .v8-page .admin-stat-icon { transition: transform .2s ease; }
+@media (hover:hover) and (pointer:fine) { .v8-page .metric-card:hover .icon-box, .v8-page .admin-stat:hover .admin-stat-icon { transform: rotate(-6deg) scale(1.06); } }
+.v8-page :where(.admin-record,.data-table,.kooma-catalog-card) svg { flex-shrink: 0; }
+.kooma-final-topbar button:focus-visible, .mobile-bottom-nav button:focus-visible { outline: 2px solid #6595fc; outline-offset: 3px; }
+/* Mobile: show current page name AND its matching icon, not a cropped breadcrumb. */
+@media(max-width:900px) { .kooma-header-page { padding: 4px 8px; gap: 6px; } .kooma-header-page strong { font-size: 11px; } .kooma-final-topbar { gap: 9px; } }
+@media(max-width:640px) {
+ .kooma-final-topbar { padding-inline: 12px; }
+ .kooma-mobile-page { display: inline-flex; align-items: center; gap: 7px; margin-inline-end: auto; min-width: 0; max-width: min(47vw, 220px); }
+ .kooma-mobile-page .kooma-header-icon { height: 31px; width: 31px; flex-basis: 31px; border-radius: 10px; }
+ .kooma-mobile-page-label { min-width: 0; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 900; font-size: 12px; }
+ .kooma-page-heading { gap: 9px; align-items: flex-start; }
+ .kooma-heading-icon { width: 39px; height: 39px; flex-basis: 39px; border-radius: 12px; }
+ .kooma-heading-icon svg { width: 20px; height: 20px; }
+ .v8-masthead .kooma-page-heading { margin-bottom: 10px; }
+ .v8-masthead .kooma-page-heading > span:last-child { flex: 1; }
+ .welcome .kooma-page-heading { align-items: flex-start; }
+ .kooma-plans-hero .kooma-page-heading { align-items: flex-start; gap: 10px; }
+ .kooma-plan-editor .kooma-page-heading .kooma-heading-icon, .company-hero .kooma-page-heading .kooma-heading-icon, .kooma-login-card .kooma-page-heading .kooma-heading-icon { width: 40px; height: 40px; flex-basis: 40px; }
+ .nav-item { gap: 11px; }
+ .kooma-nav-icon { width: 33px; height: 33px; flex-basis: 33px; }
+ .mobile-bottom-nav button.active svg { color: #315ef6; }
+}
+@media(max-width:375px) { .kooma-mobile-page { max-width: 43vw; } .kooma-mobile-page-label { font-size: 11px; } .kooma-final-topbar { gap: 6px; } }
+@media(prefers-reduced-motion:reduce) { .v8-page .panel, .v8-page .v8-masthead, .v8-page .kooma-catalog-card, .kooma-nav-icon { transition: none!important; } }

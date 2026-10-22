@@ -1,0 +1,189 @@
+/* KOOMA V5.2 — Mobile Experience Pass.
+   Applied last: desktop layouts, content, API contracts and demo behavior stay intact. */
+.mobile-bottom-nav,
+.mobile-current-page,
+.recent-companies-mobile,
+.pricing-features-mobile { display: none; }
+
+@media (max-width: 640px) {
+  :root { --kooma-mobile-line: #e9edf5; }
+  html { overflow-x: clip; }
+  body { min-width: 320px; }
+  .app-shell { width: 100%; overflow-x: clip; }
+  .main-area { min-width: 0; width: 100%; }
+  .main-content { padding: 14px 13px calc(96px + env(safe-area-inset-bottom)); }
+  .main-content > * { min-width: 0; }
+  .panel { border-radius: 16px; }
+
+  /* Compact toolbar: navigation below, search appears on demand. */
+  .topbar { height: 62px; min-height: 62px; padding: 0 13px; gap: 8px; }
+  .topbar-right { display: none; }
+  .mobile-current-page { display: block; margin-inline-end: auto; font-size: 14px; font-weight: 800; line-height: 1.3; color: #192c4b; min-width: 0; max-width: 42vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mobile-search-toggle { order: 2; border-radius: 11px; background: #eef3fc; color: #1a5fcf; }
+  .topbar-left { order: 3; gap: 7px; margin-inline-start: 0; }
+  .topbar-left .notification-anchor { display: block; }
+  .topbar-left > .round-btn { display: none; }
+  .topbar .round-btn { width: 40px; height: 40px; }
+  .topbar .global-search.mobile-expanded { top: calc(100% + 5px); inset-inline: 12px; }
+  .demo-banner { padding: 9px 13px; font-size: 11px; line-height: 1.6; justify-content: flex-start; }
+  .demo-banner svg { flex: 0 0 auto; }
+
+  /* Primary destinations reachable with one thumb; 'More' opens existing drawer. */
+  .mobile-bottom-nav {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: fixed; inset-inline: 0; bottom: 0; z-index: 42;
+    background: #fffffffa; border-top: 1px solid #dfe6f2;
+    box-shadow: 0 -9px 25px #1629500b;
+    min-height: 65px; padding: 7px 5px calc(7px + env(safe-area-inset-bottom));
+    backdrop-filter: blur(12px);
+  }
+  .mobile-bottom-nav button {
+    color: #758198; background: transparent; border: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; min-height: 51px; min-width: 0; border-radius: 11px;
+    font-size: 10.5px; font-weight: 700;
+  }
+  .mobile-bottom-nav button span { white-space: nowrap; }
+  .mobile-bottom-nav button.active { color: #0e59d6; background: #edf4ff; }
+  .mobile-bottom-nav button.active svg { stroke-width: 2.5; }
+  .mobile-bottom-nav button:focus-visible { outline: 2px solid #4c8cf2; outline-offset: -2px; }
+  .sidebar { width: min(292px, calc(100vw - 30px)); max-width: calc(100vw - 30px); flex-basis: auto; box-shadow: -12px 0 36px #132f5040; }
+  .sidebar .nav-item { font-size: 13.5px; }
+
+  /* Main landing: tighter sections and a balanced two-column KPI scan. */
+  .welcome { margin-bottom: 14px; padding: 17px; gap: 15px; border: 1px solid #dfebfa; }
+  .welcome h1 { font-size: 21px; line-height: 1.5; margin-bottom: 5px; }
+  .welcome p { color: #6d7c93; font-size: 12px; line-height: 1.75; }
+  .welcome .eyebrow { font-size: 11px; line-height: 1.6; }
+  .welcome-tools { gap: 12px; }
+  .welcome-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .welcome-btns .btn { font-size: 11px; white-space: normal; line-height: 1.4; min-height: 43px; }
+  .metrics-grid, .billing-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .metric-card { padding: 13px 12px; min-height: 144px; overflow: visible; gap: 0; }
+  .metric-head { gap: 7px; font-size: 11.5px; line-height: 1.45; align-items: flex-start; }
+  .metric-head > span:first-child { max-width: none; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .icon-box { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 8px; }
+  .metric-value { font-size: clamp(19px, 5vw, 24px); margin: 8px 0 4px; letter-spacing: -.3px; overflow-wrap: anywhere; }
+  .metric-foot { margin-top: 4px; }
+  .metric-chip { padding: 4px 7px; font-size: 10px; white-space: normal; line-height: 1.35; }
+  .metric-description { padding-top: 7px; font-size: 10.5px; margin-top: auto; }
+  .dashboard-grid { gap: 14px; }
+  .dashboard-grid > .panel { padding: 16px 13px; }
+  .panel-heading h2 { font-size: 16px; line-height: 1.5; }
+  .chart-well { height: 215px; }
+  .mini-stats { grid-template-columns: 1fr; gap: 7px; }
+  .mini-stats > div { min-height: 48px; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 7px; padding: 8px 10px; text-align: right; }
+  .mini-stats strong { font-size: 15px; margin: 0; }
+  .mini-stats small { font-size: 10px; white-space: normal; text-align: left; }
+  .expiry-item, .activity-item { padding: 11px; }
+  .expiry-actions { gap: 10px; }
+  .infrastructure { align-items: flex-start; }
+
+  /* Dashboard recent companies: replace horizontally scrolling table. */
+  .recent-panel .table-scroll { display: none; }
+  .recent-companies-mobile { display: grid; gap: 0; margin-top: 3px; }
+  .recent-company-item { display:flex; align-items:center; width:100%; text-align:right; gap:10px; min-height:66px; padding:10px 1px; border:0; border-bottom:1px solid var(--kooma-mobile-line); background:transparent; }
+  .recent-company-item:last-child { border-bottom: 0; }
+  .recent-company-avatar { display:grid; place-items:center; width:37px; height:37px; flex:0 0 37px; background:#e7f0ff; border-radius:11px; color:#165dcd; font-size:15px; font-weight:800; }
+  .recent-company-main { flex:1; min-width:0; }
+  .recent-company-main strong, .recent-company-main small { display:block; overflow-wrap:anywhere; }
+  .recent-company-main strong { font-size:13px; color:#1b2b46; }
+  .recent-company-main small { margin-top:5px; font-size:11px; color:#6e7c90; }
+  .recent-company-item .status { font-size:10px; padding:4px 7px; }
+  .recent-company-arrow { color:#7c8ba5; flex:0 0 16px; }
+
+  /* Tenant directory: horizontal chips + progressive disclosure. */
+  .page-heading { margin: 7px 0 16px; }
+  .page-heading h1, .admin-section-heading h1 { font-size: 21px; }
+  .page-heading p { font-size: 12px; line-height: 1.7; }
+  .companies-panel { border: 0; box-shadow: none; background: transparent; overflow: visible; }
+  .companies-panel .list-toolbar { padding: 12px; margin-bottom: 10px; border: 1px solid #e4eaf4; border-radius: 15px; background: white; }
+  .toolbar-filters { display: grid; grid-template-columns: 1fr; gap: 8px; width: 100%; }
+  .list-toolbar .tabs { width: 100%; display: flex; gap: 7px; overflow-x: auto; overflow-y: hidden; padding: 3px 0 7px; background: transparent; scrollbar-width: none; scroll-snap-type: x proximity; justify-content: flex-start; }
+  .list-toolbar .tabs::-webkit-scrollbar { display: none; }
+  .list-toolbar .tabs button { min-width: max-content; padding: 9px 14px; min-height: 39px; background: #f2f5fa; border: 1px solid #e7edf6; border-radius: 22px; color: #5b6b81; font-size: 12px; scroll-snap-align: start; }
+  .list-toolbar .tabs button.active { background: #e7f0ff; border-color: #b8d0ff; color: #165bd0; box-shadow: none; }
+  .company-mobile-list { display: grid; gap: 11px; padding: 0; }
+  .mobile-company-card { border: 1px solid #e4ebf5; box-shadow: 0 2px 12px #193b6c08; border-radius: 15px; padding: 15px; }
+  .mobile-company-top { padding-bottom: 12px; gap: 8px; }
+  .mobile-company-brand { gap: 9px; }
+  .mobile-company-brand strong { font-size: 14px; line-height: 1.4; }
+  .mobile-company-brand small { font-size: 10.5px; }
+  .mobile-company-avatar { width: 40px; height: 40px; min-width: 40px; }
+  .mobile-company-top .status { font-size: 10px; padding: 5px 7px; }
+  .mobile-company-keyline { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; padding: 12px 0; }
+  .mobile-company-keyline > div { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .mobile-company-keyline span { color: #74849a; font-size: 11px; }
+  .mobile-company-keyline strong { font-size: 12.5px; color: #243951; font-weight: 800; }
+  .mobile-company-keyline strong[dir="ltr"] { text-align: right; }
+  .mobile-company-usage { background: #f2f7ff; border: 1px solid #e1ecff; padding: 12px 11px; margin-bottom: 7px; }
+  .mobile-company-usage > div:first-child { align-items: center; }
+  .mobile-company-usage .progress { height: 7px; }
+  .mobile-company-more { border-bottom: 1px solid #edf0f6; margin-bottom: 12px; }
+  .mobile-company-more summary { min-height: 40px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; list-style: none; color:#1c60ca; font-size:12px; font-weight:800; }
+  .mobile-company-more summary::-webkit-details-marker { display:none; }
+  .mobile-company-more summary svg { transition: transform .2s; }
+  .mobile-company-more[open] summary svg { transform: rotate(-90deg); }
+  .mobile-company-facts { padding: 6px 0 14px; gap: 8px; }
+  .mobile-company-facts > div { padding: 9px 10px; border: 1px solid #edf1f7; background: #f8fafe; }
+  .mobile-company-facts strong { font-size: 12px; }
+  .kooma-company-action-controls.mobile { gap: 8px; }
+  .kooma-company-action-controls.mobile > .mobile-company-action { min-height: 43px; }
+  .table-bottom { padding: 14px 2px; border-top: none; font-size: 11px; }
+  .empty-state { border:1px dashed #cad7e9; background:#fff; border-radius:15px; }
+
+  /* Compact SaaS plan cards; hide only the feature list until requested. */
+  .pricing-grid { gap: 12px; }
+  .pricing-card { padding: 18px 15px 14px; gap: 10px; min-height: 0; }
+  .pricing-card h3 { font-size: 17px; }
+  .pricing-category { font-size: 11px; }
+  .price-box { padding: 11px; }
+  .price-box strong { font-size: 23px; }
+  .price-limits { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .price-limits p { margin: 0; font-size: 11px; line-height: 1.6; }
+  .pricing-features-title, .pricing-features-desktop { display: none !important; }
+  .pricing-features-mobile { display: block; border-block: 1px solid #e7ecf5; }
+  .pricing-features-mobile summary { min-height: 43px; padding: 12px 3px; color:#1a60d9; cursor:pointer; font-size:12px; font-weight:800; }
+  .pricing-features-mobile ul { margin: 2px 0 14px; }
+  .pricing-card > .btn { margin-top: 3px; min-height: 43px; }
+
+  /* Auxiliary modules should read like mobile forms/records. */
+  .admin-section-panel { padding: 14px 12px; }
+  .admin-panel-bar { gap: 11px; }
+  .admin-toolbar { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .admin-input-wrap { min-width: 0; width: 100%; min-height: 45px; }
+  .admin-toolbar select { min-width: 0; width: 100%; min-height: 43px; }
+  .admin-record-grid { grid-template-columns: 1fr; gap: 10px; }
+  .admin-record { padding: 13px; border-radius: 13px; }
+  .admin-fact-grid { gap: 6px; }
+  .admin-fact-grid > div { padding: 8px 10px; }
+  .admin-stat { min-height: 121px; padding: 12px; }
+  .admin-stat-icon { height: 30px; width: 30px; margin-bottom: 5px; }
+  .admin-stat > strong { font-size: 22px; margin: 5px 0; }
+  .admin-stat-label { font-size: 11.5px; }
+  .admin-settings-tabs { display: flex; flex-wrap: nowrap; gap: 7px; padding: 6px; overflow-x: auto; scrollbar-width: thin; }
+  .admin-settings-tabs button { flex: 0 0 auto; min-width: max-content; min-height: 42px; padding: 9px 13px; border-radius: 9px; }
+  .admin-settings-body { min-height: 0; }
+  .admin-switch-row { padding: 13px; }
+
+  /* Touch forms remain full-width and scroll naturally. */
+  .modal { max-height: min(92dvh, 900px); }
+  .modal-header, .modal-footer { gap: 9px; }
+  .modal-footer { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .form-grid input, .form-grid select, .admin-form-field input, .admin-form-field textarea, .admin-form-field select { min-height: 44px; font-size: 14px; }
+  .toast { bottom: calc(79px + env(safe-area-inset-bottom)); z-index: 100; }
+  .kooma-action-list { z-index: 110; }
+}
+
+@media (max-width: 359px) {
+  .metrics-grid, .billing-metrics { grid-template-columns: 1fr; }
+  .metric-card { min-height: 111px; }
+  .welcome-btns, .price-limits { grid-template-columns: 1fr; }
+  .mobile-bottom-nav button { font-size: 9.5px; }
+  .mobile-current-page { max-width: 35vw; }
+  .admin-stats-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-company-more summary svg { transition: none; }
+}

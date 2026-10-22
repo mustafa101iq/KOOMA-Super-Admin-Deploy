@@ -1,0 +1,132 @@
+/* KOOMA V5.1 — presentation-only refinements.
+   Maintains the same brand, pages, information, pricing and functionality.
+   This file is imported last, so these rules are easy to review or revert.
+*/
+
+:root {
+  --kooma-copy: #344258;
+  --kooma-caption: #65738a;
+  --kooma-hairline: #e8edf4;
+  --kooma-soft-wash: #f8faff;
+}
+
+/* 1. Readable hierarchy, not a redesign. */
+.main-content { line-height: 1.5; }
+.main-content .panel { border-color: var(--kooma-hairline); }
+.page-heading, .admin-section-heading { margin-bottom: 20px; }
+.page-heading h1, .admin-section-heading h1 { font-size: clamp(21px, 1.65vw, 25px); letter-spacing: -.15px; line-height: 1.45; }
+.page-heading p, .admin-section-heading p { color: var(--kooma-caption); font-size: 12.5px; line-height: 1.75; max-width: 680px; }
+.panel-heading { gap: 12px; margin-bottom: 16px; }
+.panel-heading h2, .admin-panel-bar h2 { font-size: 17px; line-height: 1.5; color: #182640; }
+.panel-heading p, .admin-panel-bar p { font-size: 12px; line-height: 1.65; color: var(--kooma-caption); }
+.admin-section-panel { padding: clamp(15px, 1.6vw, 22px); }
+.admin-panel-bar { align-items: flex-start; flex-wrap: wrap; padding-bottom: 13px; border-bottom: 1px solid #eef1f6; }
+.admin-panel-bar > div:first-child { min-width: 0; }
+
+/* 2. Summaries: scan the number first, then the context. */
+.metric-card, .admin-stat { transition: border-color .18s ease, box-shadow .18s ease; }
+.metric-card:hover, .admin-stat:hover { border-color: #dce5f5; box-shadow: 0 4px 14px #1d3d7209; }
+.metric-head { font-size: 12px; color: #59687d; line-height: 1.65; }
+.metric-value { font-size: clamp(25px, 2vw, 29px); color: #17243d; line-height: 1.3; margin-block: 10px 6px; }
+.metric-chip { font-size: 10.5px; line-height: 1.4; }
+.metric-description { color: var(--kooma-caption); font-size: 11px; line-height: 1.5; }
+.admin-stat { gap: 2px; min-height: 148px; }
+.admin-stat-label { font-size: 12.5px; color: #5e6d83; }
+.admin-stat > strong { font-size: 26px; line-height: 1.35; color: #17243d; }
+.admin-stat > small { font-size: 11px; line-height: 1.55; color: var(--kooma-caption); }
+
+/* 3. Tables: separate the main value and secondary metadata. */
+.data-table th, .admin-table th { background: #f5f7fb; font-size: 11px; color: #53647d; font-weight: 800; }
+.data-table td, .admin-table td { border-bottom-color: #edf1f7; color: var(--kooma-copy); line-height: 1.7; }
+.data-table tbody tr:hover, .admin-table tbody tr:hover { background: #f8fbff; }
+.data-table tbody tr:focus-within, .admin-table tbody tr:focus-within { background: #f5f9ff; }
+.data-table td strong, .admin-table td strong { color: #1c2943; font-size: 12px; font-weight: 800; }
+.data-table td small, .admin-table td small { color: var(--kooma-caption); font-size: 11px; line-height: 1.5; }
+.admin-number, .usage-numbers { font-variant-numeric: tabular-nums; color: #194eab; font-weight: 800; }
+.admin-table-muted, .table-bottom { color: var(--kooma-caption); }
+.table-bottom { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; line-height: 1.6; }
+.table-bottom strong { color: #22344d; }
+.clear-filters { border: 1px solid #d5e4ff; color: #145ada; background: #f2f7ff; padding: 7px 11px; border-radius: 8px; font-size: 11px; font-weight: 800; }
+.clear-filters:hover { background: #e8f1ff; }
+
+/* 4. Tenant cards: company identity > status > plan > granular facts. */
+.mobile-company-card, .admin-record { border-color: #e6ebf4; box-shadow: 0 2px 8px #182f5205; }
+.mobile-company-card:hover, .admin-record:hover { border-color: #d5e2f6; }
+.mobile-company-brand strong, .admin-record-head strong { font-size: 14px; color: #1c2943; line-height: 1.6; }
+.mobile-company-brand small, .admin-record-head small { color: var(--kooma-caption); font-size: 11px; }
+.mobile-company-facts, .admin-fact-grid { gap: 8px; }
+.mobile-company-facts > div, .admin-fact-grid > div, .network-info > div {
+  border: 1px solid #eef1f7;
+  background: var(--kooma-soft-wash);
+  border-radius: 9px;
+}
+.mobile-company-facts span, .admin-fact-grid span, .network-info span { font-size: 11px; color: var(--kooma-caption); line-height: 1.4; }
+.mobile-company-facts strong, .admin-fact-grid strong, .network-info strong { font-size: 12.5px; line-height: 1.5; color: #283952; }
+.admin-capacity { padding-top: 14px; }
+.admin-capacity > div:first-child { font-size: 12px; align-items: center; }
+.admin-capacity strong { font-size: 12px; color: #214a8e; font-variant-numeric: tabular-nums; }
+.capacity-percent { display: inline-block; color: #145ed9; background: #e9f1ff; font-size: 10px; border-radius: 6px; padding: 3px 6px; margin-inline-start: 6px; }
+.progress { height: 7px; background: #e7edf5; }
+
+/* 5. Activity feed, expiry lists and the distinct status labels. */
+.expiry-item, .activity-item { border-color: #edf0f6; background: #f8f9fc; }
+.expiry-company strong, .activity-item strong { font-size: 12.5px; line-height: 1.55; }
+.expiry-company small, .activity-item small { font-size: 11px; color: var(--kooma-caption); line-height: 1.65; }
+.activity-item .time { color: var(--kooma-caption); font-size: 10.5px; }
+.demo-activity-label { color: #486591; font-size: 11px; font-weight: 700; background: #edf3fb; padding: 5px 9px; border-radius: 20px; white-space: nowrap; }
+.status, .admin-state { font-size: 11px; line-height: 1.4; }
+
+/* 6. Forms and decisions: less clutter, larger touch targets. */
+.admin-form-field, .form-grid label { font-size: 12.5px; line-height: 1.55; }
+.admin-form-field input, .admin-form-field textarea, .admin-form-field select,
+.form-grid input, .form-grid select { font-size: 13px; line-height: 1.5; }
+.admin-demo-callout, .demo-warning { font-size: 11.5px; line-height: 1.7; }
+.modal-header h2 { font-size: 19px; line-height: 1.5; }
+.modal-header p { font-size: 12px; line-height: 1.7; color: var(--kooma-caption); }
+.modal-body { line-height: 1.65; }
+.btn { min-height: 40px; }
+.btn.small { min-height: 34px; }
+.btn.tiny { min-height: 29px; }
+.btn:focus-visible, .clear-filters:focus-visible { outline: 3px solid #a1c5ff; outline-offset: 3px; }
+
+/* 7. Settings: option title and explanation deserve distinct weights. */
+.admin-settings-tabs button { font-size: 12.5px; }
+.admin-switch-row strong { font-size: 13px; color: #1c2942; line-height: 1.5; }
+.admin-switch-row small { font-size: 11.5px; line-height: 1.7; color: var(--kooma-caption); }
+.admin-settings-heading p { font-size: 12px; color: var(--kooma-caption); }
+
+@media (max-width: 1180px) {
+  .admin-panel-bar { gap: 12px; }
+  .admin-toolbar { width: 100%; justify-content: flex-start; }
+}
+@media (max-width: 900px) {
+  .admin-section-panel { padding: 15px; }
+  .main-content { padding: 16px; }
+  .admin-table-scroller, .table-scroll { max-width: 100%; }
+}
+@media (max-width: 640px) {
+  .main-content { padding: 12px; }
+  .page-heading, .admin-section-heading { align-items: stretch; gap: 10px; }
+  .page-heading h1, .admin-section-heading h1 { font-size: 20px; }
+  .admin-stats-grid { gap: 10px; }
+  .admin-stat { min-height: 128px; padding: 12px; }
+  .admin-stat > strong { font-size: 22px; }
+  .metric-head { font-size: 11.5px; }
+  .metric-value { font-size: 24px; }
+  .admin-panel-bar { align-items: stretch; }
+  .admin-toolbar, .admin-toolbar select, .admin-input-wrap { max-width: 100%; }
+  .admin-record { padding: 13px; }
+  .admin-record-head strong { font-size: 13.5px; }
+  .admin-fact-grid strong { font-size: 12px; }
+  .modal-header h2 { font-size: 17px; }
+  .table-bottom { align-items: flex-start; }
+  .clear-filters { min-height: 38px; }
+}
+@media (max-width: 370px) {
+  .admin-stats-grid { grid-template-columns: 1fr; }
+  .admin-stat { min-height: 106px; }
+  .admin-stat > strong { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .metric-card, .admin-stat { transition: none; }
+}
