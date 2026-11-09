@@ -1,0 +1,29 @@
+.kooma-ops-stack{display:flex;flex-direction:column;gap:22px;min-width:0}
+.kooma-live-panel{padding:22px!important;overflow:visible}
+.kooma-live-heading,.kooma-live-record,.kooma-live-actions{display:flex;align-items:center;gap:12px}
+.kooma-live-heading{justify-content:space-between;align-items:flex-start;margin-bottom:17px;flex-wrap:wrap}
+.kooma-live-heading h2{display:flex;align-items:center;gap:9px;font-size:1.2rem;margin:7px 0}
+.kooma-live-heading p{font-size:.85rem;opacity:.72;margin:0}
+.kooma-live-eyebrow{font:600 .65rem/1.4 system-ui;letter-spacing:.08em;color:#168868}
+.kooma-live-records{display:flex;flex-direction:column;gap:9px}
+.kooma-live-record{padding:14px 12px;border:1px solid var(--border,#e5e7eb);border-radius:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.kooma-live-record>div:first-child{display:flex;flex-direction:column;gap:6px;min-width:0;overflow-wrap:anywhere}
+.kooma-live-record small{color:var(--muted,#77828d);font-size:.76rem}
+.kooma-live-record p{margin:0;font-size:.85rem}
+.kooma-live-state{border-radius:99px;background:rgba(12,147,115,.09);padding:7px 12px;font-size:.78rem;white-space:nowrap}
+.kooma-live-actions{flex-wrap:wrap;align-self:flex-start}
+.kooma-live-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 18px}
+.kooma-live-tabs button{background:transparent;border:1px solid #d7dde4;border-radius:9px;padding:7px 12px;cursor:pointer;color:inherit}
+.kooma-live-tabs button.selected{border-color:#1763ed;background:rgba(23,99,237,.08)}
+.kooma-live-error{padding:10px 12px;background:#fff0ed;color:#a12620;border-radius:8px;white-space:pre-wrap}
+.kooma-live-success{padding:10px 12px;background:#effaf5;color:#14734a;border-radius:8px}
+.kooma-live-muted{display:flex;gap:8px;align-items:center;color:var(--muted,#657282);font-size:.87rem}
+.kooma-live-disclaimer{padding:12px 15px;border-inline-start:3px solid #c28c2e;background:rgba(180,137,53,.07);color:inherit;border-radius:7px;font-size:.87rem}
+.kooma-live-dialog{max-width:530px;width:min(95vw,530px)}
+.kooma-live-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kooma-live-form label{display:flex;flex-direction:column;gap:5px}
+.kooma-live-form input,.kooma-live-form select{width:100%;padding:10px;border-radius:8px;border:1px solid #cbd5e1;background:var(--surface,#fff);color:inherit}
+.kooma-live-permissions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.kooma-live-permissions label{display:flex;gap:8px;align-items:center}
+.kooma-live-permissions .kooma-live-muted,.kooma-live-permissions .kooma-live-error{grid-column:1/-1}
+@media(max-width:650px){.kooma-live-panel{padding:15px!important}.kooma-live-record{display:block}.kooma-live-actions{margin-top:10px}.kooma-live-form,.kooma-live-permissions{grid-template-columns:1fr}}

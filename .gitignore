@@ -1,10 +1,10 @@
 node_modules/
 dist/
-.vs/
-*.tsbuildinfo
 .env
 .env.*
 !.env.example
+*.tsbuildinfo
+.vs/
 .DS_Store
 Thumbs.db
 .vscode/

@@ -1,0 +1,6 @@
+.admin-record,.admin-bulletin,.kooma-live-record{overflow-wrap:anywhere;min-width:0}.admin-form-field input,.admin-form-field textarea,.admin-form-field select{max-width:100%;box-sizing:border-box}.modal{max-height:calc(100dvh - 24px);overflow-y:auto}.kooma-live-actions{flex-wrap:wrap}@media(max-width:640px){.admin-editor-grid{grid-template-columns:minmax(0,1fr)}.kooma-live-heading{flex-wrap:wrap}.admin-toolbar{flex-wrap:wrap}.admin-section-panel{min-width:0}.admin-toolbar input,.admin-toolbar select{max-width:100%}}
+
+.notifications-popover{max-height:min(70dvh,600px);overflow-y:auto;overflow-wrap:anywhere;max-width:calc(100vw - 24px)}.notifications-popover article{padding:10px 0;border-bottom:1px solid var(--border,#e6ebf2)}
+
+/* Fit 320px viewports including classic scrollbar width. */
+@media (max-width: 320px) { body { min-width: 0; } }

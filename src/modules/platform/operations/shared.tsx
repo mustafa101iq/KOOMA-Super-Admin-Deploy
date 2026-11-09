@@ -70,8 +70,8 @@ export const ticketLabel: Record<DemoTicketStatus, string> = { open: 'مفتوح
 export const priorityLabel = { high: 'عالية', medium: 'متوسطة', low: 'منخفضة' };
 
 export type PageTheme = 'companies' | 'field' | 'payments' | 'support' | 'announcements' | 'audit' | 'settings';
-export function PageMasthead({theme,icon:Icon,eyebrow,title,description,metric,metricLabel,action}: {
- theme:PageTheme;icon:LucideIcon;eyebrow:string;title:string;description:string;
+export function PageMasthead({dataSource='demo',theme,icon:Icon,eyebrow,title,description,metric,metricLabel,action}: {
+ dataSource?:'api'|'demo';theme:PageTheme;icon:LucideIcon;eyebrow:string;title:string;description:string;
  metric:string;metricLabel:string;action?:ReactNode;
 }) {
  return <section className={`v8-masthead v8-masthead-${theme}`} aria-label={title}>
@@ -83,7 +83,7 @@ export function PageMasthead({theme,icon:Icon,eyebrow,title,description,metric,m
       <div className="v82-mast-data-card"><div className="v82-mast-data-overline"><span>KOOMA / PLATFORM</span><span className="v82-data-pulse"/></div>
         <small>{metricLabel}</small><strong>{metric}</strong>
         <div className="v82-mast-traces" aria-hidden="true">{[34,57,44,68,50,82,66,94,71,88,74,100].map((h,i)=><span key={i} style={{height:`${h}%`}}/>)}</div>
-        <span className="v82-data-note">SAMPLE DATA · PREVIEW</span>
+        <span className="v82-data-note">{dataSource==='api'?'PLATFORM API':'SAMPLE DATA · PREVIEW'}</span>
       </div>
     </div>
   </section>;

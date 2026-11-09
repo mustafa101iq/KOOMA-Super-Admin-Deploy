@@ -4,5 +4,12 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  server: { port: 5173, strictPort: true, watch: { ignored: ['**/.vs/**'] } },
+  // The browser calls the same-origin /api path; Vite forwards only during local development.
+  // Owner App and Admin must ultimately target the SAME backend/database environment.
+  server: {
+    port: 5173,
+    strictPort: true,
+    watch: { ignored: ['**/.vs/**'] },
+    proxy: { '/api': { target: process.env.KOOMA_DEV_API_TARGET || 'http://localhost:8000', changeOrigin: true } },
+  },
 });
