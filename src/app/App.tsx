@@ -72,17 +72,20 @@ export default function App() {
 
   async function handleLogin(identifier:string,password:string) {
     setAuthMessage('');
+    let verifyingSession = false;
     try {
       const result = await platformService.login(identifier,password);
-      if (!result.access_token || !result.user) throw new Error('استجابة تسجيل الدخول ناقصة.');
+      if (!result.access_token || !result.user) throw new Error('عقد POST /auth/login غير مطابق: access_token أوuser مفقود.');
       // Verify the issued JWT and ensure the account is still enabled.
+      verifyingSession = true;
       const me = await platformService.me(result.access_token);
+      if (!me?.user || typeof me.user.active !== 'boolean') throw new PlatformApiError(200,'invalid_response','عقد GET /auth/me غير مطابق: user.active مفقود أوغير صالح.');
       if (!me.user?.active) throw new Error('حساب الإدارة غير نشط.');
       setCompanies([]); setApiPlans(null); setApiDashboard(null); setDataErrors([]);
       setSession({...result,user:me.user,expiresAt:Date.now()+Math.max(0,result.expires_in)*1000});
     } catch (error) {
       if (error instanceof TypeError) throw new Error('تعذر الوصول إلى API. تأكدي من الرابط والاتصال وإعدادات CORS لدى التيم.');
-      if (error instanceof PlatformApiError && error.status===401) throw new Error('بيانات الدخول غير صحيحة أو الحساب غير مخوّل.');
+      if (error instanceof PlatformApiError && error.status===401) throw new Error(verifyingSession ? 'نجح طلب الدخول لكن GET /auth/me رفض تأكيد الجلسة (HTTP 401). راجعي توجيه المسارين إلى Backend نفسه.' : 'بيانات الدخول غير صحيحة أو الحساب غير مخوّل (POST /auth/login، HTTP 401).');
       throw error;
     }
   }
