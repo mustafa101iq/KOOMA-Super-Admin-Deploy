@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const ts=require('../node_modules/typescript');
+const source=fs.readFileSync(__dirname+'/../src/core/auth/permissions.ts','utf8');
+const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+const m={exports:{}};
+new Function('exports','require','module',js)(m.exports,require,m);
+const {canAccessRoute,hasPermission}=m.exports;
+const mk=(role,permissions=[],active=true)=>({id:'fixture',name:'fixture',username:'fixture',phone:'',role,permissions,active});
+assert(canAccessRoute(mk('superAdmin'),'dashboard'));
+assert(canAccessRoute(mk('superAdmin'),'companies'));
+assert(!canAccessRoute(mk('support',[]),'companies'));
+assert(canAccessRoute(mk('support',['viewTenants']),'companies'));
+assert(!canAccessRoute(mk('support',[]),'audit'));
+assert(canAccessRoute(mk('support',['viewPlatformStats']),'audit'));
+assert(!canAccessRoute(mk('superAdmin',[],false),'dashboard'));
+assert(!hasPermission(mk('support',['viewTenants']),'manageTenants'));
+console.log('PASS 8 permission and route access checks');
