@@ -136,6 +136,7 @@ export default function App() {
   const currentNavigation = nav.find(item=>item.page===(page==='companyDetail'?'companies':page)) ?? nav[0];
   const CurrentIcon = currentNavigation.icon;
   const visit=(p:Page)=>{
+    if(session && !canAccessRoute(session.user,p)){setMessage('هذا الحساب ما عنده صلاحية عرض هذا القسم.');return;}
     if(!allowNavigation())return;
     setPage(p);
     setSidebarOpen(false);
@@ -157,6 +158,7 @@ export default function App() {
 
   async function createCompany(form:NewCompanyForm):Promise<PlatformTenant> {
     if(!session)throw new Error('سجّلي الدخول مجدداً.');
+    if(!hasPermission(session.user,'manageTenants'))throw new Error('الحساب لا يملك صلاحية إضافة الشركات.');
     const plan=apiPlans?.find(p=>p.id===form.package&&p.active);
     if(!plan)throw new Error('الباقة المختارة غير متاحة في الـBackend، حدّثي قائمة الباقات.');
     const payload:CreateTenantRequest={
@@ -331,7 +333,7 @@ export default function App() {
 
 
 
-    {addCompanyOpen&&<AddCompanyModal onClose={()=>setAddCompanyOpen(false)} onCreate={createCompany} plans={apiPlans??[]} existingCompanies={companies}/>}
+    {addCompanyOpen&&hasPermission(session.user,'manageTenants')&&<AddCompanyModal onClose={()=>setAddCompanyOpen(false)} onCreate={createCompany} plans={apiPlans??[]} existingCompanies={companies}/>}
     {renewCompanyId&&companies.find(c=>c.id===renewCompanyId)&&<RenewModal company={companies.find(c=>c.id===renewCompanyId)!} onClose={()=>setRenewCompanyId(null)} onSave={renewCompany} monthlyPrice={apiPlans?.find(p=>p.id===companies.find(c=>c.id===renewCompanyId)?.package)?.monthly_price??null}/>}
     {companyAction&&companies.find(c=>c.id===companyAction.id)&&<CompanyActionDialog company={companies.find(c=>c.id===companyAction.id)!} action={companyAction.kind} onClose={()=>setCompanyAction(null)} onConfirm={confirmCompanyAction}/>}
     {temporaryPassword&&<div className="modal-backdrop" dir="rtl"><section className="modal compact-modal" role="dialog" aria-modal="true" aria-label="كلمة المرور المؤقتة للمالك">
