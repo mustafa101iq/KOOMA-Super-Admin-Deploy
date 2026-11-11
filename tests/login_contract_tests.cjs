@@ -2,7 +2,7 @@ const fs=require('fs'),assert=require('assert'),ts=require('../node_modules/type
 const compile=s=>ts.transpileModule(s,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
 let count=0;const pass=x=>{console.log('PASS '+x);count++;};
 (async()=>{
-const modal=fs.readFileSync(root+'modules/platform/auth/CompanyAdminAccess.tsx','utf8');const start=modal.indexOf('  async function handleLogin(event:');const end=modal.indexOf('  return <main',start);const handler=compile(modal.slice(start,end));
+const modal=fs.readFileSync(root+'modules/auth/ui/LoginPage.tsx','utf8');const logic=fs.readFileSync(root+'modules/auth/controllers/useLoginController.ts','utf8');const start=logic.indexOf('  async function handleLogin(event:');const end=logic.indexOf('  return {identifier',start);const handler=compile(logic.slice(start,end));
 for(const [password,expected] of [['abc',0],['fixture-long',1]]){let called=0,error='';const submit=new Function('busy','identifier','password','setBusy','setError','setPassword','onLogin',handler+';return handleLogin;')(false,'local',password,()=>{},x=>error=x,()=>{},async()=>{called++;});await submit({preventDefault(){}});assert.equal(called,expected);if(!expected)assert(error);pass('Login handler '+(expected?'accepts valid-length input':'rejects short input without request'));}
 assert(modal.includes('minLength={8}'));pass('HTML minimum matches published schema');
 let clientCode=fs.readFileSync(root+'core/api/client.ts','utf8').replace('import.meta.env.VITE_PLATFORM_API_BASE_URL','undefined');const m={exports:{}};new Function('exports','require','module',compile(clientCode))(m.exports,require,m);const {PlatformApiError,requestPlatform}=m.exports;
