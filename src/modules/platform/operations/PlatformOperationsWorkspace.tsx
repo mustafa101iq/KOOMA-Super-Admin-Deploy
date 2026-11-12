@@ -1,3 +1,4 @@
+import {hasPermission as has} from '../../../core/auth/permissions';
 import {SelfRegistrationSettings} from './SelfRegistrationSettings';
 import {PlatformPaymentsPage} from './PlatformPaymentsPage';
 import {SettingsPage} from './SettingsPage';
@@ -6,7 +7,6 @@ import {PlatformStaffPanel} from './PlatformStaffPanel';
 import type {PlatformUser} from '../../../core/api/platform.types';
 import '../../../shared/theme/operations-live.css';
 
-function has(user:PlatformUser,permission:string){return user.role==='superAdmin'||user.permissions.includes(permission);}
 export function PaymentsWorkspace({token,user,onInfo,onRefresh}:{token:string;user:PlatformUser;onInfo:(m:string)=>void;onRefresh:()=>void}) {
   return <div className="kooma-ops-stack">
     <PlatformUpgradeRequestsPanel token={token} canReview={has(user,'reviewUpgradeRequests')} onChange={onRefresh}/>

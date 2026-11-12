@@ -21,6 +21,7 @@ type Notice = {message: string; kind: 'success'|'error'};
 
 
 export function Plans({
+    canManage=false,
     onInfo,
     companies,
     serverPlans,
@@ -28,6 +29,7 @@ export function Plans({
     accessToken,
     onRefresh
 }: {
+    canManage?: boolean;
     onInfo: (message: string) => void;
     companies: Company[];
     serverPlans?: PlatformPlan[];
@@ -78,6 +80,7 @@ export function Plans({
   const disabling=rows.find(x=>x.id===disableId);
 
   function openEditor(id:string|null=null){
+    if(!canManage)return;
     if(saving || updatingId !== null)return;
     setEditingId(id);
     setScreen('editor');setFieldErrors({});
@@ -85,6 +88,7 @@ export function Plans({
   }
 
   async function savePlan(draft:PlanDraft){
+    if(!canManage)return;
     if(saveLocked.current)return;
     saveLocked.current=true;
     setSaving(true);
@@ -124,6 +128,7 @@ export function Plans({
   }
 
   function disablePlan(plan:PlatformPlan){
+    if(!canManage)return;
     if(saving || updatingId !== null || statusLocked.current)return;
     const associated=live ? (plan.tenants_count ?? 0) : activeCompanyCount(companies,plan.id);
     if(associated>0){
@@ -135,6 +140,7 @@ export function Plans({
   }
 
   async function confirmDisable(){
+    if(!canManage)return;
     if(!disableId || statusLocked.current)return;
     statusLocked.current=true;
     setUpdatingId(disableId);
@@ -159,6 +165,7 @@ export function Plans({
   }
 
   async function activatePlan(plan:PlatformPlan){
+    if(!canManage)return;
     if(saving || updatingId !== null || statusLocked.current)return;
     statusLocked.current=true;
     setUpdatingId(plan.id);
@@ -203,8 +210,8 @@ export function Plans({
         <p>كل باقات المنصة بمكان واحد. تحكّمي بالتسعير والحدود وحالات التفعيل، مع عرض واضح لكل خطة.</p>
         <div className="kooma-hero-meta"><span><BadgeCheck size={15}/> الأسعار بالدينار العراقي</span><span><Layers3 size={15}/> مطابق لحقول Backend Platform</span></div>
       </div>
-      <div className="kooma-plans-hero-action"><button type="button" className="kooma-add-plan" 
-disabled={saving || updatingId!==null} onClick={()=>openEditor()}><Plus size={19}/> إضافة باقة جديدة <ChevronLeft size={17}/></button><small>{live?'ربط مباشر بـ Platform API':'معاينة محلية · بدون API'}</small></div>
+      <div className="kooma-plans-hero-action">{canManage&&<button type="button" className="kooma-add-plan"
+disabled={saving || updatingId!==null} onClick={()=>openEditor()}><Plus size={19}/> إضافة باقة جديدة <ChevronLeft size={17}/></button>}<small>{live?'ربط مباشر بـ Platform API':'معاينة محلية · بدون API'}</small></div>
       <div className="kooma-hero-decoration v82-plans-type" aria-hidden="true"><span>KOOMA</span><small>SAAS / CATALOG</small></div>
     </section>
 
@@ -234,10 +241,10 @@ disabled={saving || updatingId!==null} onClick={()=>openEditor()}><Plus size={19
             <div><span className="kooma-mini-icon"><RadioTower size={17}/></span><span>الأبراج المسموحة</span><strong>{plan.tower_limit.toLocaleString('en-US')}</strong></div>
             <div><span className="kooma-mini-icon"><Building2 size={17}/></span><span>الشركات المرتبطة</span><strong>{plan.tenants_count}</strong></div>
           </div>
-          <div className="kooma-plan-card-actions"><button type="button" className="kooma-plan-edit" disabled={saving || updatingId!==null} onClick={()=>openEditor(plan.id)}><PencilLine size={16}/> تعديل تفاصيل الباقة <ArrowLeft size={16}/></button>
+          {canManage&&<div className="kooma-plan-card-actions"><button type="button" className="kooma-plan-edit" disabled={saving || updatingId!==null} onClick={()=>openEditor(plan.id)}><PencilLine size={16}/> تعديل تفاصيل الباقة <ArrowLeft size={16}/></button>
             {plan.active ? <button type="button" className="kooma-plan-icon-action" title="تعطيل الباقة" aria-label={`تعطيل ${plan.name}`} disabled={saving || updatingId!==null} onClick={()=>disablePlan(plan)}><ShieldAlert size={18}/></button>
               : <button type="button" className="kooma-plan-icon-action activate" title="إعادة التفعيل" aria-label={`تفعيل ${plan.name}`} disabled={saving || updatingId!==null} onClick={()=>void activatePlan(plan)}><CheckCircle2 size={18}/></button>}
-          </div>
+          </div>}
           <div className="kooma-plan-meta"><span dir="ltr">{plan.id}</span><span>ترتيب العرض: {plan.sort_order}</span></div>
         </article>)}
       </div>

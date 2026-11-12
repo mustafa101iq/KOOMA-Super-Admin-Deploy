@@ -13,11 +13,16 @@ const routePermissions:Readonly<Record<string,string>> = {
 };
 
 export function hasPermission(user:PlatformUser,permission:string):boolean {
-  return user.active && (user.role==='superAdmin'||user.permissions.includes(permission));
+  return user.active && user.permissions.includes(permission);
 }
 
 export function canAccessRoute(user:PlatformUser,page:string):boolean {
   if(!user.active)return false;
+  if(page==='plans')return canReadPlans(user);
   const required=routePermissions[page];
   return required===undefined || hasPermission(user,required);
+}
+
+export function canReadPlans(user:PlatformUser):boolean {
+  return hasPermission(user,'managePlans') || hasPermission(user,'viewTenants');
 }

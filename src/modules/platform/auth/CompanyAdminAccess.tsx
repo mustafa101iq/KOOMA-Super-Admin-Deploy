@@ -1,3 +1,5 @@
+import type {PlatformUser} from '../../../core/api/platform.types';
+import {hasPermission} from '../../../core/auth/permissions';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {UserRound, MoreHorizontal, PauseCircle, PlayCircle, CalendarDays, KeyRound, X, AlertTriangle, Check, Info} from 'lucide-react';
@@ -6,7 +8,8 @@ import '../../../shared/theme/companyAdminAccess.css';
 
 export type CompanyActionKind = 'suspend' | 'resume' | 'trial' | 'reset';
 
-export function CompanyActionMenu({ company, onSelect }: {
+export function CompanyActionMenu({ user,company, onSelect }: {
+  user:PlatformUser;
   company: Company; onSelect: (action: CompanyActionKind) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -25,7 +28,7 @@ export function CompanyActionMenu({ company, onSelect }: {
     window.addEventListener('keydown',closeOnEscape);
     window.addEventListener('scroll',closeOnScroll,true);
     window.addEventListener('resize',closeOnScroll);
-    return ()=>{document.removeEventListener('pointerdown',close);window.removeEventListener('keydown',closeOnEscape);window.removeEventListener('scroll',closeOnScroll,true);window.removeEventListener('resize',closeOnScroll);};
+  return ()=>{document.removeEventListener('pointerdown',close);window.removeEventListener('keydown',closeOnEscape);window.removeEventListener('scroll',closeOnScroll,true);window.removeEventListener('resize',closeOnScroll);};
   },[open]);
   function toggle() {
     if (!open && buttonRef.current) {
@@ -44,11 +47,12 @@ export function CompanyActionMenu({ company, onSelect }: {
     {kind:'trial',name:'منح تجربة مجانية',icon:CalendarDays},
     {kind:'reset',name:'إعادة تعيين كلمة مرور المالك',icon:KeyRound},
   ];
+    if(!hasPermission(user,'manageTenants')&&!hasPermission(user,'manageSubscriptions'))return null;
   return <>
     <button type="button" ref={buttonRef} className="btn light small kooma-company-more" aria-label={`إجراءات ${company.name}`} aria-haspopup="menu" aria-expanded={open} onClick={toggle}><MoreHorizontal size={19}/> <span>إجراءات</span></button>
     {open && createPortal(<div ref={menuRef} role="menu" aria-label={`إجراءات ${company.name}`} className="kooma-action-list" style={coords} dir="rtl">
       <div className="kooma-action-company"><strong>{company.name}</strong><small dir="ltr">{company.id}</small></div>
-      {actions.map(({kind,name,icon:Icon,danger})=><button type="button" role="menuitem" className={danger?'kooma-danger-item':''} key={kind} onClick={()=>{setOpen(false);onSelect(kind);}}><Icon size={18}/>{name}</button>)}
+      {actions.filter(a=>hasPermission(user,a.kind==='trial'?'manageSubscriptions':'manageTenants')).map(({kind,name,icon:Icon,danger})=><button type="button" role="menuitem" className={danger?'kooma-danger-item':''} key={kind} onClick={()=>{setOpen(false);onSelect(kind);}}><Icon size={18}/>{name}</button>)}
     </div>,document.body)}
   </>;
 }

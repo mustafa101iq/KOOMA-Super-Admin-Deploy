@@ -1,6 +1,6 @@
 import {allowNavigation} from '../shared/ui/unsavedChanges';
 import {NotificationsCenter} from '../modules/platform/operations/NotificationsCenter';
-import {useCallback,useEffect,useState} from 'react';
+import {useCallback,useEffect,useRef,useState} from 'react';
 import { Bell, Building2, ChevronLeft, CircleAlert, Headphones, Layers3, LayoutDashboard, LogOut, Megaphone, Menu, Network, Plus, RadioTower, Search, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Users, Wallet, X } from 'lucide-react';
 import {type Company,type Page,type NewCompanyForm} from '../mocks/data';
 import { platformService } from '../core/api/platform.service';
@@ -15,7 +15,7 @@ import {CompanyActionDialog,type CompanyActionKind} from '../modules/platform/au
 import {Plans} from '../modules/platform/plans/PlansPage';
 import {LoginPage} from '../modules/auth/ui/LoginPage';
 import {RouteGuard} from '../core/auth/RouteGuard';
-import {canAccessRoute,hasPermission} from '../core/auth/permissions';
+import {canAccessRoute,hasPermission,canReadPlans} from '../core/auth/permissions';
 import {FieldSubscriptionsPage} from '../modules/platform/operations/FieldSubscriptionsPage';
 import {PaymentsWorkspace,SettingsWorkspace} from '../modules/platform/operations/PlatformOperationsWorkspace';
 import {SupportPage} from '../modules/platform/operations/SupportPage';
@@ -59,20 +59,25 @@ export default function App() {
   const [message,setMessage]=useState('');
   const [notificationOpen,setNotificationOpen]=useState(false);
   const [search,setSearch]=useState('');
-  const signOut = useCallback(async () => {
-    if(!allowNavigation())return;
-    const previous = session;
-    // Immediately close the sensitive UI even if server logout fails.
+  const sessionEpoch=useRef(0);
+  const clearSession = useCallback(() => {
+    sessionEpoch.current++;
     setSession(null); setCompanies([]); setApiPlans(null); setApiDashboard(null);
     setPage('dashboard'); setSidebarOpen(false); setMobileMoreOpen(false);
     setAddCompanyOpen(false); setRenewCompanyId(null); setCompanyAction(null); setTemporaryPassword(null);
-    if (previous) {
-      try { await platformService.logout(previous.access_token,previous.refresh_token); }
-      catch { /* the local session has already been cleared */ }
-    }
-  }, [session]);
+    setSelectedCompany(null); setSearch(''); setMessage(''); setNotificationOpen(false);
+    setMobileSearchOpen(false); setDataErrors([]); setFetching(false);
+  },[]);
+  const signOut = useCallback(async () => {
+    if(!allowNavigation())return;
+    const previous=session;
+    clearSession();
+    if(previous)try { await platformService.logout(previous.access_token,previous.refresh_token); } catch { /* local session cleared */ }
+  },[session,clearSession]);
 
   async function handleLogin(identifier:string,password:string) {
+    clearSession();
+    const loginEpoch=sessionEpoch.current;
     setAuthMessage('');
     let verifyingSession = false;
     try {
@@ -83,6 +88,7 @@ export default function App() {
       const me = await platformService.me(result.access_token);
       if (!me?.user || typeof me.user.active !== 'boolean') throw new PlatformApiError(200,'invalid_response','عقد GET /auth/me غير مطابق: user.active مفقود أوغير صالح.');
       if (!me.user?.active) throw new Error('حساب الإدارة غير نشط.');
+      if(loginEpoch!==sessionEpoch.current)return;
       setCompanies([]); setApiPlans(null); setApiDashboard(null); setDataErrors([]);
       setSession({...result,user:me.user,expiresAt:Date.now()+Math.max(0,result.expires_in)*1000});
     } catch (error) {
@@ -99,39 +105,42 @@ export default function App() {
     const token=session.access_token;
     setFetching(true); setDataErrors([]);
     Promise.allSettled([
-      platformService.dashboard(token),platformService.tenants(token),platformService.plans(token)
+      hasPermission(session.user,'viewPlatformStats')?platformService.dashboard(token):Promise.resolve(null),
+      hasPermission(session.user,'viewTenants')?platformService.tenants(token):Promise.resolve(null),
+      canReadPlans(session.user)?platformService.plans(token):Promise.resolve(null)
     ] as const).then(results => {
       if (!current) return;
+      if(results.some(r=>r.status==='rejected' && r.reason instanceof PlatformApiError && r.reason.status===401)){clearSession();return;}
       const errors:string[]=[];
       const labels=['الرئيسية','الشركات','الباقات'];
       results.forEach((result,index) => {
         if (result.status==='rejected') {
           const reason=result.reason as unknown;
-          if(reason instanceof PlatformApiError && reason.status===401){setAuthMessage('انتهت جلسة الدخول. سجّلي الدخول من جديد.');setSession(null);return;}
+          if(reason instanceof PlatformApiError && reason.status===401){setAuthMessage('انتهت جلسة الدخول. سجّلي الدخول من جديد.');clearSession();return;}
           errors.push(`${labels[index]}: ${reason instanceof Error ? reason.message : 'تعذر جلب البيانات'}`);
         }
       });
       if(results[0].status==='fulfilled')setApiDashboard(results[0].value);
-      if(results[1].status==='fulfilled')setCompanies(results[1].value.map(toCompany));
+      if(results[1].status==='fulfilled')setCompanies(results[1].value?.map(toCompany)??[]);
       if(results[2].status==='fulfilled')setApiPlans(results[2].value);
       setDataErrors(errors); setFetching(false);
     });
     return ()=>{current=false;};
-  },[session,refreshIndex]);
+  },[session,refreshIndex,clearSession]);
 
   useEffect(() => {
     if(!session)return;
     const remaining=session.expiresAt-Date.now();
-    if(remaining<=0){setSession(null);setAuthMessage('انتهت الجلسة، يرجى تسجيل الدخول مجدداً.');return;}
-    const timeout=window.setTimeout(()=>{setSession(null);setCompanies([]);setApiDashboard(null);setApiPlans(null);setAuthMessage('انتهت الجلسة، يرجى تسجيل الدخول مجدداً.');},remaining);
+    if(remaining<=0){clearSession();setAuthMessage('انتهت الجلسة، يرجى تسجيل الدخول مجدداً.');return;}
+    const timeout=window.setTimeout(()=>{clearSession();setAuthMessage('انتهت الجلسة، يرجى تسجيل الدخول مجدداً.');},remaining);
     return ()=>window.clearTimeout(timeout);
-  },[session]);
+  },[session,clearSession]);
 
   useEffect(()=>{
-    const expired=()=>{setSession(null);setCompanies([]);setApiDashboard(null);setApiPlans(null);setAddCompanyOpen(false);setCompanyAction(null);setRenewCompanyId(null);setTemporaryPassword(null);setAuthMessage('انتهت الجلسة؛ سجّلي الدخول مجدداً.');};
+    const expired=()=>{clearSession();setAuthMessage('انتهت الجلسة؛ سجّلي الدخول مجدداً.');};
     window.addEventListener('kooma-session-expired',expired);
     return()=>window.removeEventListener('kooma-session-expired',expired);
-  },[]);
+  },[clearSession]);
   const currentCompany=companies.find(c=>c.id===selectedCompany);
   const currentNavigation = nav.find(item=>item.page===(page==='companyDetail'?'companies':page)) ?? nav[0];
   const CurrentIcon = currentNavigation.icon;
@@ -188,6 +197,7 @@ export default function App() {
 
   async function renewCompany(months:number):Promise<void> {
     if(!session||!renewCompanyId)throw new Error('تعذر تحديد الشركة أو الجلسة.');
+    if(!hasPermission(session.user,'manageSubscriptions'))throw new Error('الحساب غير مخوّل.');
     if(!Number.isInteger(months)||months<1||months>12)throw new Error('اختاري مدة تجديد صحيحة.');
     try {
       await platformService.renew(session.access_token,renewCompanyId,months);
@@ -199,6 +209,8 @@ export default function App() {
 
   async function confirmCompanyAction(days:number,reason:string):Promise<void> {
     if(!session||!companyAction)throw new Error('تعذر تحديد الشركة أو الجلسة.');
+    if(!hasPermission(session.user,companyAction.kind==='trial'?'manageSubscriptions':'manageTenants'))throw new Error('الحساب غير مخوّل.');
+    const actionEpoch=sessionEpoch.current;
     const company=companies.find(c=>c.id===companyAction.id);
     if(!company)throw new Error('الشركة غير موجودة بالقائمة المحمّلة.');
     try {
@@ -223,8 +235,10 @@ export default function App() {
           }
         );
         if(!response.temporary_password)throw new Error('غيّر الخادم كلمة المرور، لكنه لم يرجع كلمة مرور مؤقتة. راجعي المسؤول التقني.');
+        if(actionEpoch!==sessionEpoch.current)return;
         setTemporaryPassword(response.temporary_password);
       }
+      if(actionEpoch!==sessionEpoch.current)return;
       setCompanyAction(null);
       setRefreshIndex(v=>v+1);
       if(kind!=='reset')setMessage('تم تنفيذ الإجراء على Backend KOOMA وتحديث بيانات الشركات.');
@@ -283,8 +297,8 @@ export default function App() {
     <main id="kooma-main" tabIndex={-1} className={`main-content v8-page v8-page-${page}`}>
       <RouteGuard user={session.user} page={page}>
       {page==='dashboard'&&(apiDashboard?<LiveDashboard data={apiDashboard} onRefresh={()=>setRefreshIndex(i=>i+1)} onCompanies={()=>visit('companies')}/>:<div className="kooma-api-loading">{fetching?'جارٍ تحميل إحصائيات المنصة...':'تعذر عرض الإحصائيات. راجعي رسالة الاتصال وأعيدي المحاولة.'}</div>)}
-      {page==='companies'&&(fetching && !companies.length?<div className="kooma-api-loading">جارٍ جلب الشركات من الخادم...</div>:<Companies globalQuery={search} onQueryChange={setSearch} companies={companies} onNew={()=>setAddCompanyOpen(true)} openCompany={showCompany} onAction={(c,kind)=>setCompanyAction({id:c.id,kind})}/>)}
-      {page==='companyDetail'&&currentCompany&&<CompanyDetails company={currentCompany} token={session.access_token} onBack={()=>visit('companies')} onRenew={(c)=>setRenewCompanyId(c.id)} onAction={(c,kind)=>setCompanyAction({id:c.id,kind})}/>}
+      {page==='companies'&&(fetching && !companies.length?<div className="kooma-api-loading">جارٍ جلب الشركات من الخادم...</div>:<Companies user={session.user} globalQuery={search} onQueryChange={setSearch} companies={companies} onNew={()=>setAddCompanyOpen(true)} openCompany={showCompany} onAction={(c,kind)=>setCompanyAction({id:c.id,kind})}/>)}
+      {page==='companyDetail'&&currentCompany&&<CompanyDetails user={session.user} company={currentCompany} token={session.access_token} onBack={()=>visit('companies')} onRenew={(c)=>setRenewCompanyId(c.id)} onAction={(c,kind)=>setCompanyAction({id:c.id,kind})}/>}
 
 
               {page === 'plans' && (
@@ -294,6 +308,7 @@ export default function App() {
                       </div>
                   ) : (
                       <Plans
+                          canManage={hasPermission(session.user,'managePlans')}
                           onInfo={setMessage}
                           companies={companies}
                           serverPlans={apiPlans ?? []}
@@ -307,8 +322,8 @@ export default function App() {
               {page === 'field' && <FieldSubscriptionsPage companies={companies} onCompany={showCompany}/>}
       {page==='payments'&&<PaymentsWorkspace token={session.access_token} user={session.user} onInfo={setMessage} onRefresh={()=>setRefreshIndex(i=>i+1)}/>}
       {page==='support'&&<SupportPage onInfo={setMessage}/>}
-      {page==='announcements'&&<LiveAnnouncements token={session.access_token} canManage={session.user.permissions.includes('manageTenants')}/>}
-      {page==='audit'&&<LiveActivity token={session.access_token} canView={session.user.permissions.includes('viewPlatformStats')}/>}
+      {page==='announcements'&&<LiveAnnouncements token={session.access_token} canManage={hasPermission(session.user,'manageTenants')}/>}
+      {page==='audit'&&<LiveActivity token={session.access_token} canView={hasPermission(session.user,'viewPlatformStats')}/>}
       {page==='settings'&&<SettingsWorkspace token={session.access_token} user={session.user} onInfo={setMessage}/>}
       </RouteGuard>
     </main>
@@ -334,8 +349,8 @@ export default function App() {
 
 
     {addCompanyOpen&&hasPermission(session.user,'manageTenants')&&<AddCompanyModal onClose={()=>setAddCompanyOpen(false)} onCreate={createCompany} plans={apiPlans??[]} existingCompanies={companies}/>}
-    {renewCompanyId&&companies.find(c=>c.id===renewCompanyId)&&<RenewModal company={companies.find(c=>c.id===renewCompanyId)!} onClose={()=>setRenewCompanyId(null)} onSave={renewCompany} monthlyPrice={apiPlans?.find(p=>p.id===companies.find(c=>c.id===renewCompanyId)?.package)?.monthly_price??null}/>}
-    {companyAction&&companies.find(c=>c.id===companyAction.id)&&<CompanyActionDialog company={companies.find(c=>c.id===companyAction.id)!} action={companyAction.kind} onClose={()=>setCompanyAction(null)} onConfirm={confirmCompanyAction}/>}
+    {hasPermission(session.user,'manageSubscriptions')&&renewCompanyId&&companies.find(c=>c.id===renewCompanyId)&&<RenewModal company={companies.find(c=>c.id===renewCompanyId)!} onClose={()=>setRenewCompanyId(null)} onSave={renewCompany} monthlyPrice={apiPlans?.find(p=>p.id===companies.find(c=>c.id===renewCompanyId)?.package)?.monthly_price??null}/>}
+    {companyAction&&hasPermission(session.user,companyAction.kind==='trial'?'manageSubscriptions':'manageTenants')&&companies.find(c=>c.id===companyAction.id)&&<CompanyActionDialog company={companies.find(c=>c.id===companyAction.id)!} action={companyAction.kind} onClose={()=>setCompanyAction(null)} onConfirm={confirmCompanyAction}/>}
     {temporaryPassword&&<div className="modal-backdrop" dir="rtl"><section className="modal compact-modal" role="dialog" aria-modal="true" aria-label="كلمة المرور المؤقتة للمالك">
       <div className="modal-header"><div><h2>كلمة مرور مؤقتة للمالك</h2><p>تظهر مرة واحدة فقط. انسخيها وسلّميها للمالك عبر قناة آمنة.</p></div></div>
       <div className="modal-body"><p className="demo-warning">لا تحفظيها في صور أو محادثات عامة. سيتم إخفاؤها عند الإغلاق.</p><input type="text" dir="ltr" aria-label="كلمة المرور المؤقتة" readOnly value={temporaryPassword} style={{width:'100%',padding:12,border:'1px solid #d5dce9',borderRadius:8}}/></div>
