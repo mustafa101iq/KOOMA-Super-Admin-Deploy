@@ -1,6 +1,4 @@
-import {requestPlatform} from './client';
-
-
+import {requestPlatform} from './apiClient';
 
 export interface PlatformUpgradeRequest {
 
@@ -22,7 +20,8 @@ export interface PlatformUpgradeRequest {
 
 }
 
-export type StaffRole='superAdmin'|'ops'|'billing'|'support';
+import type {StaffRole} from '../auth/roles';
+export type {StaffRole} from '../auth/roles';
 
 export interface PlatformStaff {
 
@@ -39,8 +38,6 @@ export const PLATFORM_PERMISSIONS=[
   'reviewUpgradeRequests','viewPlatformStats','managePlatformStaff'
 
 ] as const;
-
-
 
 async function allPages<T>(path:string,token:string):Promise<T[]> {
 
@@ -80,8 +77,6 @@ export const operationsApi={
 
 };
 
-
-
 export interface Announcement {id:string;title:string;body:string;audience:string;status:string;date:string;recipients:number;}
 
 export interface AnnouncementInput {title:string;body:string;audience:string;}
@@ -101,4 +96,3 @@ export const contentApi={
   activity:(token:string)=>requestPlatform<TenantActivity[]>('/tenant-activity',{accessToken:token}),
 
 };
-

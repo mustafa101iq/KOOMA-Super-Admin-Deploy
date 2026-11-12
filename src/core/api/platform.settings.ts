@@ -1,4 +1,4 @@
-import {requestPlatform,PlatformApiError} from './client';
+import {requestPlatform,PlatformApiError} from './apiClient';
 export interface PlatformSettings {self_registration_enabled:boolean;default_trial_days:number;default_trial_plan_id:string;}
 export function parseSettings(value:unknown):PlatformSettings {
  if(!value||typeof value!=='object')throw new PlatformApiError(200,'invalid_response','استجابة الإعدادات غير مطابقة للعقد');

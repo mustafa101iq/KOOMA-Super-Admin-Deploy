@@ -1,5 +1,5 @@
-import type { Company, Status, SubscriptionStatus, TenantStatus } from '../../mocks/data';
-import type { PlatformTenant } from './platform.types';
+import type { Company, Status, SubscriptionStatus, TenantStatus } from '../../modules/companies/models/company.response';
+import type { PlatformTenant } from './api.types';
 
 export function toCompany(tenant: PlatformTenant): Company {
   const tenantStatus: TenantStatus = tenant.status === 'suspended' ? 'suspended' : 'active';

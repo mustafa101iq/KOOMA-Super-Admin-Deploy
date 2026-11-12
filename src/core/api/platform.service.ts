@@ -1,8 +1,8 @@
-import {requestPlatform} from './client';
-import type { PlatformPlan, PlatformTenant, PlatformLoginSuccess, PlatformDashboard, CreateTenantRequest, PlatformTenantNetwork, PlatformTenantStats } from './platform.types';
-/** Not invoked in Preview mode: wire through real auth and permission guards later. */
+import {requestPlatform} from './apiClient';
+import type { PlatformPlan, PlatformTenant, PlatformLoginSuccess, PlatformDashboard, CreateTenantRequest, PlatformTenantNetwork, PlatformTenantStats } from './api.types';
+/** Raw Platform API contract; feature controllers govern loading and permissions. */
 export const platformService={
-  me:(token:string)=>requestPlatform<{user: import('./platform.types').PlatformUser}>('/auth/me',{accessToken:token}),
+  me:(token:string)=>requestPlatform<{user: import('./api.types').PlatformUser}>('/auth/me',{accessToken:token}),
   logout:(token:string,refreshToken:string)=>requestPlatform<{logged_out:boolean}>('/auth/logout',{method:'POST',accessToken:token,body:JSON.stringify({refresh_token:refreshToken})}),
   login:(identifier:string,password:string)=>requestPlatform<PlatformLoginSuccess>('/auth/login',{method:'POST',body:JSON.stringify({identifier,password,platform:'web'})}),
   plans:(token:string)=>requestPlatform<PlatformPlan[]>('/plans',{accessToken:token}),

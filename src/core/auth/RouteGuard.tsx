@@ -1,5 +1,5 @@
 import type {ReactNode} from 'react';
-import type {PlatformUser} from '../api/platform.types';
+import type {PlatformUser} from '../api/api.types';
 import {canAccessRoute} from './permissions';
 
 /** Client-side UI guard only: the API must independently authorize every action. */

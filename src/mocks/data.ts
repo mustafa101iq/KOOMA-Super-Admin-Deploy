@@ -1,28 +1,11 @@
-/** UI demo fixtures. The real contract is in core/api/platform.types.ts. */
+/** UI demo fixtures. The real contract is in core/api/api.types.ts. */
 import { getSavedPlan } from '../core/catalogRuntime';
 export type Plan = string;
-export type Status = 'active' | 'trial' | 'suspended' | 'expired' | 'cancelled';
-export type TenantStatus = 'active' | 'suspended';
-export type SubscriptionStatus = 'active' | 'trial' | 'expired' | 'cancelled';
+export type {Status,TenantStatus,SubscriptionStatus} from '../modules/companies/models/company.response';
 export type Page = 'dashboard' | 'companies' | 'companyDetail' | 'field' | 'plans' | 'payments' | 'support' | 'announcements' | 'audit' | 'settings';
-export type NewCompanyForm = {
-  name: string; slug: string; phone: string; owner: string; ownerUsername: string;
-  ownerPhone: string; ownerPassword: string; package: Plan; trialDays: number;
-};
-export interface Company {
-  id: string; name: string; slug: string; owner: string; phone: string;
-  ownerUsername: string; ownerPhone: string;
-  /** Province is a UI-only demo field, not in PlatformTenantDto. */
-  governorate: string;
-  package: Plan;
-  /** Combined display status; production uses tenantStatus and subscriptionStatus separately. */
-  status: Status;
-  tenantStatus: TenantStatus;
-  subscriptionStatus: SubscriptionStatus;
-  subscribers: number; limit: number; towers: number; towerLimit: number;
-  expiry: string;
-  previousStatus?: 'active' | 'trial';
-}
+import type {Company} from '../modules/companies/models/company.response';
+export type {Company} from '../modules/companies/models/company.response';
+export type {NewCompanyForm} from '../modules/companies/models/company.form';
 export type PlanInfo = {
   id: Plan; name: string; monthly: number; subscriberLimit: number;
   towerLimit: number; description: string; features: string[];

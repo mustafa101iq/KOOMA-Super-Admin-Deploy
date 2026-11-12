@@ -1,23 +1,37 @@
-# KOOMA Frontend Architecture — Incremental Migration
+# معمارية KOOMA Super Admin
 
-Target: modular React feature organization retaining `app/`, `core/`, `modules/`, `shared/`. Each feature may include `models/` (distinct API response vs form data), `controllers/` (hooks), `ui/`, and `services/`. Do not make empty directories just to resemble a diagram.
+المشروع الحالي React 19 وTypeScript وVite. هذا التغيير يعيد تنظيم المصدر نفسه؛ جميع مسارات HTTP وعقود ASP.NET Core بقيت كما هي، ومنها `/tenants` للشركات.
 
-## Implemented in this increment
+## توزيع المسؤوليات
 
-- `src/modules/auth/ui/LoginPage.tsx` — existing login appearance preserved, no direct HTTP.
-- `src/modules/auth/controllers/useLoginController.ts` — login form state, input checks, loading and error state.
-- `src/modules/auth/models/login.form.ts` and `auth.response.ts` — separate form and response contracts; response reuses canonical Platform types.
-- `src/core/auth/permissions.ts` and `RouteGuard.tsx` — permission-aware rendering and navigation, where the current Backend contracts define clear permissions.
-- Old `CompanyAdminAccess.tsx` retains tenant dialogs and a compatibility export.
+- `app/App.tsx`: تجميع QueryProvider وAuthProvider وشاشة الدخول أو مساحة الإدارة. تُركّب مساحة الإدارة بمفتاح الجلسة، فتُزال حالة النوافذ وكلمات المرور والبحث عند الخروج أو تبديل الحساب.
+- `core/auth/AuthProvider.tsx`: الدخول، تأكيد `/auth/me`، الجلسة في الذاكرة، انتهاء الصلاحية والخروج. لا توجد استدامة Tokens أو كلمات مرور. مسح QueryCache وMutationCache مركزي، وتُتجاهل إشارات 401 لرمز جلسة قديمة.
+- `core/auth/permissions.ts`: صلاحيات Backend الفعلية فقط؛ اسم الدور لا يمنح صلاحيات. قراءة الباقات متاحة مع managePlans أوviewTenants حسب العقد الموجود. الصلاحيات غير المحسومة تبقى تحت تخويل Backend دون أسماء مخترعة.
+- `app/controllers/useAdminController.ts`: تجميع بيانات الأقسام والتنسيق والتنقل الحالي دون React Router. يختار أول قسم مسموح عند الدخول.
+- `app/routes/AppRoutes.tsx` و`navigation.ts`: عرض القسم المحمي وتعريف قائمة التنقل.
+- `app/layout`: Sidebar وHeader وMobileNavigation وAdminLayout؛ نفس عناصر JSX وأسماء CSS.
+- `core/api/apiClient.ts` و`api.types.ts`: النقل والعقود المشتركة. `core/config/env.ts` يعزل قراءة عنوان API الحالي.
+- `modules/*/models`: أنواع العرض والنماذج والعقود المختلفة عند الحاجة؛ لا مجلدات أو ملفات فارغة.
+- `modules/*/controllers`: منطق الميزة والتحقق وحالة النماذج والتعامل مع Query. واجهات UI تستدعي هذه Hooks وتعرض البيانات.
+- `modules/*/services`: دوال HTTP الخاصة بالميزة، مع إعادة استخدام خدمات النقل القائمة وعقودها. بقيت `platform.service.ts` و`operations.live.ts` و`platform.settings.ts` طبقة العقود المشتركة المستعملة، وليست ملفات مهجورة.
+- `shared/hooks`: الحوارات والتغييرات غير المحفوظة وموائم Query للأقسام التشغيلية. `shared/theme` بقي بموقعه وترتيب استيراده لحفظ التصميم.
 
-## Still pending
+## React Query الفعلية
 
-- Move the API login/verify/logout orchestration out of `src/app/App.tsx` into the authentication service/controller; session lifetime and navigation are still owned by App.
-- Extract companies/plans/other features progressively, then integrate TanStack Query (not installed in this commit). Handle query invalidation explicitly and clear user-specific cache on logout.
-- Replace Demo-only billing/support/settings with agreed Backend contracts; don't silently substitute fixture data after API failures.
-- Route guards are client-side UX boundaries; ASP.NET Core must enforce endpoint authorization independently. For routes without an approved permission mapping, no invented frontend-only permission is applied.
-- Existing fixture tests are not a replacement for live backend and role-based browser acceptance tests.
+- الشركات وDashboard والباقات: useQuery مع enabled حسب صلاحيات المستخدم. لا يُرسل الطلب عند غياب صلاحية القراءة.
+- الشركات: useMutation للإنشاء والتجديد وإجراءات الشركة. بقي حاجز الإنشاء غير المؤكد في sessionStorage بمعرّف المستخدم وslug فقط؛ لا كلمات مرور. لا إعادة محاولة تلقائية لعمليات الكتابة، وتُمسح بيانات Mutation الحساسة بعد اكتمالها.
+- الباقات: useMutation للإضافة والتعديل والتعطيل وإعادة التفعيل؛ تحديث القراءات بعد النجاح.
+- الموظفون وطلبات الترقية والتعميمات والنشاط والإعدادات: Controllers منفصلة تستخدم useFeatureService؛ القراءات تمر عبر QueryClient.fetchQuery، والكتابات عبر useMutation. بقيت حالات التحميل والتحقق والنماذج الحالية داخل Controllers، بما فيها إعادة قراءة الإعدادات بعد الحفظ.
+- مفاتيح القراءات تبدأ بـplatform ومعرّف المستخدم ومعرّف جديد لكل تسجيل دخول، ثم الميزة. لا Tokens ضمن المفاتيح. invalidateQueries يستهدف نطاق الجلسة؛ cancelQueries وclear عند الخروج والانتهاء وتبديل الحساب. يمنع موائم الأقسام طلبات من Controller أُلغي تركيبه حتى لا يعيد ملء Cache بعد الخروج.
+- staleTime الافتراضي 30 ثانية، وgcTime خمس دقائق، دون إعادة محاولة تلقائية أو إعادة جلب عند تركيز النافذة. التحديث الصريح في الأقسام التشغيلية يقرأ من الخادم. لا Persisted Query Cache ولا Redux.
 
-## Local verification required after pulling master
+## الخدمات غير المكتملة
 
-Run `npm ci`, `npm run typecheck`, `npm run build`, then `node tests/auth_permissions_tests.cjs` and the other test scripts under `tests/`. No live backend mutations are needed for these checks.
+- التحصيل والفواتير والدعم المركزي وبعض إعدادات العرض تبقى معاينات محلية موسومة؛ لم تُنشأ Endpoints بديلة.
+- الإشعارات تحتفظ بعقد Adapter فقط وبواجهة Backend Pending؛ لا API جديدة.
+- مراقبة MikroTik مؤجلة حسب القرار القائم، ولا توجد طلبات Telemetry إضافية.
+- فحوص المتصفح محلية ببيانات اختبار معزولة؛ لا تُعد قبولاً لعمليات كتابة أو صلاحيات على Backend إنتاجي.
+
+## التحقق
+
+`npm.cmd run typecheck` و`npm.cmd run build` وجميع ملفات `tests/*.cjs`. الاختبارات تشمل عقود API، صلاحيات القراءة، Mutation Invalidation وعزل الجلسات ومسح Cache والاستجابات المتأخرة وحدود فصل UI عن HTTP وترتيب CSS. يُراجع أيضاً العرض المكتبي والهاتف محلياً.

@@ -1,4 +1,4 @@
-import type { PlatformPlan } from './api/platform.types';
+import type { PlatformPlan } from './api/api.types';
 
 /** Temporary local preview storage, never treated as server truth. */
 export const catalogKey = 'kooma.preview.plans.v6';

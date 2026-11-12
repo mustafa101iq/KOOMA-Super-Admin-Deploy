@@ -1,4 +1,4 @@
-import type {PlatformUser} from '../api/platform.types';
+import type {PlatformUser} from '../api/api.types';
 
 /** Only permissions confirmed in the Platform contract are mapped here.
  * Unknown feature permissions are enforced by the Backend (HTTP 403) until agreed.
