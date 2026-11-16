@@ -1,0 +1,410 @@
+/* KOOMA Auth Gate — full redesign */
+
+.kooma-auth-gate {
+  --gate-ink: #e8f0ff;
+  --gate-muted: #9bb0d0;
+  --gate-line: #2a4570;
+  --gate-panel: #0c1a31f2;
+  --gate-field: #091526;
+  --gate-accent: #3d8bff;
+  --gate-accent-deep: #1f6aef;
+  --gate-safe: #2ec4a0;
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: clamp(20px, 4vw, 48px);
+  color: var(--gate-ink);
+  font-family: 'Tajawal', 'Noto Sans Arabic', sans-serif;
+  background: #050d1a;
+}
+
+.auth-gate-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 90% 70% at 70% 20%, #163a7588, transparent 55%),
+    radial-gradient(ellipse 60% 50% at 10% 90%, #0d4f5c55, transparent 50%),
+    linear-gradient(145deg, #040b16 0%, #0a1830 45%, #0d2244 100%);
+}
+
+.auth-gate-aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(40px);
+}
+
+.auth-gate-aurora-a {
+  width: min(58vw, 620px);
+  height: min(58vw, 620px);
+  top: -12%;
+  left: -8%;
+  background: radial-gradient(circle, #2f6fd866 0%, transparent 70%);
+  animation: gateDrift 14s ease-in-out infinite;
+}
+
+.auth-gate-aurora-b {
+  width: min(48vw, 520px);
+  height: min(48vw, 520px);
+  right: -6%;
+  bottom: -18%;
+  background: radial-gradient(circle, #1aa88744 0%, transparent 68%);
+  animation: gateDrift 18s ease-in-out infinite reverse;
+}
+
+.auth-gate-mesh {
+  position: absolute;
+  inset: 0;
+  opacity: .28;
+  background-image:
+    linear-gradient(#7eb0ff14 1px, transparent 1px),
+    linear-gradient(90deg, #7eb0ff14 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 10%, transparent 78%);
+  animation: gateMesh 28s linear infinite;
+}
+
+.auth-gate-beam {
+  position: absolute;
+  inset: -20% 35% auto;
+  height: 70%;
+  background: linear-gradient(180deg, #4da0ff22, transparent 75%);
+  transform: rotate(-18deg);
+  filter: blur(18px);
+}
+
+.auth-gate-constellation {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #6ea6ff55;
+  opacity: .55;
+}
+
+.auth-gate-shell {
+  position: relative;
+  z-index: 1;
+  width: min(1120px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 420px);
+  gap: clamp(28px, 6vw, 80px);
+  align-items: center;
+}
+
+.auth-gate-intro {
+  max-width: 560px;
+  animation: gateRise .75s ease both;
+}
+
+.auth-gate-wordmark {
+  margin: 0 0 18px;
+  font-size: clamp(64px, 9vw, 112px);
+  font-weight: 800;
+  line-height: .9;
+  letter-spacing: -.05em;
+  color: #fff;
+  text-shadow: 0 20px 60px #03101f80;
+}
+
+.auth-gate-title {
+  margin: 0 0 12px;
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 700;
+  line-height: 1.35;
+  color: #d7e5ff;
+}
+
+.auth-gate-lead {
+  margin: 0;
+  max-width: 420px;
+  font-size: clamp(14px, 1.3vw, 16px);
+  line-height: 1.85;
+  color: var(--gate-muted);
+}
+
+.auth-gate-board {
+  width: 100%;
+  padding: clamp(22px, 3vw, 34px);
+  border-radius: 22px;
+  background: var(--gate-panel);
+  border: 1px solid #2d4a78;
+  box-shadow:
+    0 1px 0 #ffffff0f inset,
+    0 30px 80px #02081266;
+  backdrop-filter: blur(18px);
+  animation: gateRise .75s .1s ease both;
+}
+
+.auth-gate-board-head {
+  margin-bottom: 22px;
+}
+
+.auth-gate-board-head h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #f2f6ff;
+}
+
+.auth-gate-board-head p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--gate-muted);
+  line-height: 1.6;
+}
+
+.auth-gate-form {
+  display: grid;
+  gap: 15px;
+}
+
+.auth-gate-field {
+  display: grid;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #c5d5ef;
+}
+
+.auth-gate-control {
+  position: relative;
+  display: block;
+}
+
+.auth-gate-control input {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 12px;
+  border: 1px solid var(--gate-line);
+  background: var(--gate-field);
+  color: #f4f7ff;
+  font: inherit;
+  font-size: 14px;
+  padding: 12px 44px 12px 14px;
+  outline: 0;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.auth-gate-control input.auth-gate-password {
+  padding-left: 46px;
+}
+
+.auth-gate-control input::placeholder {
+  color: #6f84a8;
+}
+
+.auth-gate-control input:hover:not(:disabled) {
+  border-color: #3d5f96;
+}
+
+.auth-gate-control input:focus,
+.auth-gate-control input:focus-visible {
+  border-color: var(--gate-accent);
+  background: #0b1a30;
+  box-shadow: 0 0 0 4px #3d8bff2e;
+  outline: 0;
+}
+
+.auth-gate-control input:disabled {
+  opacity: .65;
+}
+
+.auth-gate-field-icon {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #7f96bb;
+  pointer-events: none;
+}
+
+.auth-gate-eye {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #8aa0c2;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+
+.auth-gate-eye:hover:not(:disabled) {
+  background: #163056;
+  color: #d7e7ff;
+}
+
+.auth-gate-eye:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.auth-gate-submit {
+  margin-top: 4px;
+  min-height: 52px;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--gate-accent) 0%, var(--gate-accent-deep) 100%);
+  color: #fff;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 14px 34px #1d6aef40;
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+
+.auth-gate-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+  box-shadow: 0 18px 40px #1d6aef55;
+}
+
+.auth-gate-submit:disabled {
+  opacity: .7;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.auth-gate-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #ffffff55;
+  border-top-color: #fff;
+  animation: gateSpin .7s linear infinite;
+}
+
+.auth-gate-alert {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 14px 0 0;
+  padding: 12px 13px;
+  border-radius: 11px;
+  background: #3a2216cc;
+  border: 1px solid #8a5435;
+  color: #ffd2b0;
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.auth-gate-alert svg {
+  flex: none;
+  margin-top: 1px;
+  color: #ffb27a;
+}
+
+.auth-gate-note {
+  margin: 18px 0 0;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.7;
+  color: #7d92b5;
+}
+
+@keyframes gateRise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes gateDrift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(24px, -16px, 0) scale(1.08); }
+}
+
+@keyframes gateMesh {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(56px, 28px, 0); }
+}
+
+@keyframes gateSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 900px) {
+  .kooma-auth-gate {
+    place-items: stretch;
+    padding: 28px 18px 36px;
+  }
+
+  .auth-gate-shell {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    align-content: center;
+    min-height: calc(100dvh - 64px);
+  }
+
+  .auth-gate-intro {
+    text-align: center;
+    max-width: none;
+  }
+
+  .auth-gate-lead {
+    max-width: 34ch;
+    margin-inline: auto;
+  }
+
+  .auth-gate-wordmark {
+    font-size: clamp(52px, 16vw, 80px);
+  }
+
+  .auth-gate-constellation {
+    opacity: .28;
+  }
+
+  .auth-gate-board {
+    max-width: 440px;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .kooma-auth-gate {
+    padding: 22px 14px 28px;
+  }
+
+  .auth-gate-board {
+    padding: 20px 16px;
+    border-radius: 18px;
+  }
+
+  .auth-gate-board-head h2 {
+    font-size: 20px;
+  }
+
+  .auth-gate-control input,
+  .auth-gate-submit {
+    min-height: 50px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-gate-intro,
+  .auth-gate-board,
+  .auth-gate-aurora-a,
+  .auth-gate-aurora-b,
+  .auth-gate-mesh,
+  .auth-gate-spinner {
+    animation: none;
+  }
+}

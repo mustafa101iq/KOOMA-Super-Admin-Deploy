@@ -3,18 +3,16 @@ import {useAddCompanyModalController} from '../controllers/useAddCompanyModalCon
 import {CheckCircle2,CircleAlert,Copy,Eye,EyeOff,X} from 'lucide-react';
 
 import {statusText} from '../../../shared/ui/Metric';
-import type {Company} from '../models/company.response';
 import type {NewCompanyForm} from '../models/company.form';
 import type {PlatformPlan,PlatformTenant} from '../../../core/api/api.types';
 import {formatIqd as money} from '../../../core/money';
 
-export function AddCompanyModal({ onClose, onCreate, plans, existingCompanies }: {
+export function AddCompanyModal({ onClose, onCreate, plans }: {
     onClose: () => void;
     onCreate: (info: NewCompanyForm) => Promise<PlatformTenant>;
     plans: PlatformPlan[];
-    existingCompanies: Company[];
 }) {
- const {availablePlans,form,error,fieldErrors,outcomeUnknown,busy,created,revealPassword,setRevealPassword,copyFeedback,update,save,copyValue}=useAddCompanyModalController({onClose,onCreate,plans,existingCompanies});
+ const {availablePlans,form,error,fieldErrors,outcomeUnknown,busy,created,revealPassword,setRevealPassword,copyFeedback,update,save,copyValue}=useAddCompanyModalController({onClose,onCreate,plans});
  const fieldError=(key:string)=>fieldErrors[key]?.length?<small id={`error-${key}`} role="alert" className="error">{fieldErrors[key].join(' ')}</small>:null;
     if (created) {
         const owner = created.owner;

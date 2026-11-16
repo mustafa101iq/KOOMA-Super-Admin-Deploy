@@ -8,7 +8,7 @@ import type {AdminController} from '../../../app/controllers/useAdminController'
 
 export function CompanyModals({state}:{state:AdminController}){
  const {session,setMessage,apiPlans,companies,addCompanyOpen,setAddCompanyOpen,renewCompanyId,setRenewCompanyId,companyAction,setCompanyAction,temporaryPassword,setTemporaryPassword,createCompany,renewCompany,confirmCompanyAction}=state;
- return <>    {addCompanyOpen&&hasPermission(session.user,'manageTenants')&&<AddCompanyModal onClose={()=>setAddCompanyOpen(false)} onCreate={createCompany} plans={apiPlans??[]} existingCompanies={companies}/>}
+ return <>    {addCompanyOpen&&hasPermission(session.user,'manageTenants')&&<AddCompanyModal onClose={()=>setAddCompanyOpen(false)} onCreate={createCompany} plans={apiPlans??[]}/>}
     {hasPermission(session.user,'manageSubscriptions')&&renewCompanyId&&companies.find(c=>c.id===renewCompanyId)&&<RenewModal company={companies.find(c=>c.id===renewCompanyId)!} onClose={()=>setRenewCompanyId(null)} onSave={renewCompany} monthlyPrice={apiPlans?.find(p=>p.id===companies.find(c=>c.id===renewCompanyId)?.package)?.monthly_price??null}/>}
     {companyAction&&hasPermission(session.user,companyAction.kind==='trial'?'manageSubscriptions':'manageTenants')&&companies.find(c=>c.id===companyAction.id)&&<CompanyActionDialog company={companies.find(c=>c.id===companyAction.id)!} action={companyAction.kind} onClose={()=>setCompanyAction(null)} onConfirm={confirmCompanyAction}/>}
     {temporaryPassword&&<div className="modal-backdrop" dir="rtl"><section className="modal compact-modal" role="dialog" aria-modal="true" aria-label="كلمة المرور المؤقتة للمالك">

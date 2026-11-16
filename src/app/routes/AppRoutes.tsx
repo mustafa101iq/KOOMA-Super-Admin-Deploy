@@ -17,7 +17,7 @@ import type {AdminController} from '../controllers/useAdminController';
 export function AppRoutes({state}:{state:AdminController}){
  const {session,page,setMessage,search,setSearch,apiDashboard,apiPlans,companies,fetching,setRefreshIndex,visit,setAddCompanyOpen,setRenewCompanyId,setCompanyAction,currentCompany,showCompany}=state;
  return <RouteGuard user={session.user} page={page}>
-      {page==='dashboard'&&(apiDashboard?<LiveDashboard data={apiDashboard} onRefresh={()=>setRefreshIndex(i=>i+1)} onCompanies={()=>visit('companies')}/>:<div className="kooma-api-loading">{fetching?'جارٍ تحميل إحصائيات المنصة...':'تعذر عرض الإحصائيات. راجعي رسالة الاتصال وأعيدي المحاولة.'}</div>)}
+      {page==='dashboard'&&(apiDashboard?<LiveDashboard data={apiDashboard} onRefresh={()=>setRefreshIndex(i=>i+1)} onCompanies={()=>visit('companies')}/>:<div className="kooma-api-loading" role="status">{fetching?'جارٍ تحميل نظرة المنصة التشغيلية...':'تعذر عرض الإحصائيات. راجعي رسالة الاتصال وأعيدي المحاولة.'}</div>)}
       {page==='companies'&&(fetching && !companies.length?<div className="kooma-api-loading">جارٍ جلب الشركات من الخادم...</div>:<Companies user={session.user} globalQuery={search} onQueryChange={setSearch} companies={companies} onNew={()=>setAddCompanyOpen(true)} openCompany={showCompany} onAction={(c,kind)=>setCompanyAction({id:c.id,kind})}/>)}
       {page==='companyDetail'&&currentCompany&&<CompanyDetails user={session.user} company={currentCompany} token={session.access_token} onBack={()=>visit('companies')} onRenew={(c)=>setRenewCompanyId(c.id)} onAction={(c,kind)=>setCompanyAction({id:c.id,kind})}/>}
 

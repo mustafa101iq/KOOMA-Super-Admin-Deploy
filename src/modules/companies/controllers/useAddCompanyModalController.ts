@@ -2,16 +2,14 @@ import {useEffect,useMemo,useState} from 'react';
 
 import {CreationOutcomeUnknownError,PlatformApiError,validationFields} from '../../../core/api/apiClient';
 
-import type {Company} from '../models/company.response';
 import type {NewCompanyForm} from '../models/company.form';
 import type {PlatformPlan,PlatformTenant} from '../../../core/api/api.types';
 
 
-export function useAddCompanyModalController({onCreate,plans,existingCompanies}: {
+export function useAddCompanyModalController({onCreate,plans}: {
     onClose: () => void;
     onCreate: (info: NewCompanyForm) => Promise<PlatformTenant>;
     plans: PlatformPlan[];
-    existingCompanies: Company[];
 }) {
 
     const availablePlans = useMemo(() => plans.filter(p => p.active), [plans]);
@@ -23,10 +21,6 @@ export function useAddCompanyModalController({onCreate,plans,existingCompanies}:
     const [created, setCreated] = useState<PlatformTenant | null>(null);
     const [revealPassword, setRevealPassword] = useState(false);
     const [copyFeedback, setCopyFeedback] = useState('');
-    // Local checks cover visible companies; the backend validates all user accounts.
-    const companyPhoneUsed = (value: string) => existingCompanies.some(company => company.phone === value);
-    const ownerPhoneUsed = (value: string) => existingCompanies.some(company => company.ownerPhone === value || company.ownerUsername === value);
-    const usernameUsed = (value: string) => existingCompanies.some(company => company.ownerUsername === value.trim() || company.ownerPhone === value.trim());
     const update = (patch: Partial<NewCompanyForm>) => {
       setForm(previous=>({...previous,...patch}));
       const keys:Record<string,string>={name:'name',slug:'slug',phone:'phone',owner:'owner.name',ownerUsername:'owner.username',ownerPhone:'owner.phone',ownerPassword:'owner.password',package:'plan_id',trialDays:'trial_days'};
@@ -42,10 +36,6 @@ export function useAddCompanyModalController({onCreate,plans,existingCompanies}:
         setError('');setFieldErrors({});
         if ((form.name.trim().length < 2 || form.name.trim().length > 150) || form.slug.length > 80 || ! /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(form.slug)) { setError('أدخلي اسم الشركة وslug إنكليزي صحيح، مثل alnoor-net.'); return; }
         if (!/^\d{10,15}$/.test(form.phone) || !/^\d{10,15}$/.test(form.ownerPhone)) { setError('رقم الشركة ورقم المالك يجب أن يتكونا من 10 إلى 15 رقماً.'); return; }
-        if (existingCompanies.some(company => company.slug === form.slug.trim())) { setError('معرّف الشركة مستخدم مسبقاً. اختاري معرّفاً مختلفاً لإكمال الإنشاء.'); return; }
-        if (companyPhoneUsed(form.phone)) { setError('هاتف الشركة مستخدم مسبقاً ضمن الشركات الظاهرة. اختاري رقماً آخر.'); return; }
-        if (ownerPhoneUsed(form.ownerPhone)) { setError('هاتف المالك يتعارض مع هاتف أو اسم مستخدم مالك ضمن الشركات الظاهرة. اختاري رقماً آخر.'); return; }
-        if (usernameUsed(form.ownerUsername)) { setError('اسم مستخدم المالك مستخدم مسبقاً ضمن الشركات الظاهرة. اختاري اسماً مختلفاً.'); return; }
         if ((form.owner.trim().length < 2 || form.owner.trim().length > 150) || form.ownerUsername.trim().length < 3 || form.ownerUsername.trim().length > 80 || form.ownerPassword.length < 8) { setError('أدخلي اسم المالك واسم المستخدم وكلمة مرور من 8 أحرف على الأقل.'); return; }
         if (!Number.isInteger(form.trialDays) || form.trialDays < 1 || form.trialDays > 90) { setError('عدد أيام التجربة لازم يكون من 1 إلى 90.'); return; }
         if (!availablePlans.some(p => p.id === form.package)) { setError('اختاري باقة مفعّلة من الـBackend.'); return; }

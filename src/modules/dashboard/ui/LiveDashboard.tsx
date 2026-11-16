@@ -1,40 +1,284 @@
-import { Building2, CheckCircle2, Clock3, CircleAlert, Wallet, Layers3, ArrowUpLeft, RefreshCw } from 'lucide-react';
+import {
+  Activity,
+  ArrowUpLeft,
+  Building2,
+  CheckCircle2,
+  CircleAlert,
+  Clock3,
+  Layers3,
+  RefreshCw,
+  Sparkles,
+  Wallet,
+} from 'lucide-react';
 import type { PlatformDashboard } from '../../../core/api/api.types';
 import { formatIqd } from '../../../core/money';
-import { Metric } from '../../../shared/ui/Metric';
 
-export function LiveDashboard({ data, onRefresh, onCompanies }: {
-  data: PlatformDashboard; onRefresh: () => void; onCompanies: () => void;
-}) {
-  return <section className="kooma-live-dashboard" dir="rtl">
-    <div className="kooma-plans-hero kooma-api-hero">
-      <div className="kooma-plans-hero-copy">
-        <span className="kooma-eyebrow"><CheckCircle2 size={16}/> بيانات متصلة بالمنصة</span>
-        <h1>لوحة الإدارة <span>المركزية</span></h1>
-        <p>مؤشرات محدثة من منصة KOOMA عبر واجهة Platform API، وليست من بيانات العرض.</p>
+function formatPlanName(planId: string) {
+  if (!planId) return 'غير محدد';
+  return planId.replace(/[_-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function formatJoinedAt(iso: string) {
+  try {
+    return new Date(iso).toLocaleDateString('ar-IQ', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  } catch {
+    return iso;
+  }
+}
+
+function HealthRing({ percent }: { percent: number }) {
+  const clamped = Math.max(0, Math.min(100, percent));
+  const radius = 54;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (clamped / 100) * circumference;
+
+  return (
+    <div className="home-health-ring" aria-hidden="true">
+      <svg viewBox="0 0 140 140">
+        <circle className="home-health-track" cx="70" cy="70" r={radius} />
+        <circle
+          className="home-health-progress"
+          cx="70"
+          cy="70"
+          r={radius}
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+        />
+      </svg>
+      <div className="home-health-center">
+        <strong>{clamped}%</strong>
+        <span>فعّالة</span>
       </div>
-      <button type="button" className="btn light" onClick={onRefresh}><RefreshCw size={16}/> تحديث البيانات</button>
     </div>
-    <div className="kooma-plans-summary">
-      <Metric label="إجمالي الشركات" value={String(data.tenants.total)} icon={Building2} foot="من قاعدة بيانات المنصة" chip="API"/>
-      <Metric label="الشركات الفعالة إدارياً" value={String(data.tenants.active)} icon={CheckCircle2} tone="green" foot="حالة الشركة" chip="API"/>
-      <Metric label="الشركات الموقوفة" value={String(data.tenants.suspended)} icon={CircleAlert} tone="red" foot="حالة الشركة" chip="API"/>
-      <Metric label="الاشتراكات المنتهية" value={String(data.tenants.subscription_expired)} icon={Clock3} foot="حالة الاشتراك" chip="API"/>
-      <Metric label="MRR التقديري" value={formatIqd(data.estimated_mrr)} icon={Wallet} tone="green" foot="اشتراكات مدفوعة فعالة وغير منتهية لشركات فعالة إدارياً؛ ليس تحصيلاً فعلياً" chip="API"/>
-      <Metric label="شركات جديدة هذا الشهر" value={String(data.new_tenants_this_month)} icon={Building2} foot="من إحصائيات الخادم" chip="API"/>
-      <Metric label="طلبات ترقية معلّقة" value={String(data.pending_upgrade_requests)} icon={Layers3} foot="طلبات تنتظر المراجعة" chip="API"/>
-    </div>
-    <div className="kooma-api-dashboard-grid">
-      <article className="panel">
-        <div className="panel-heading"><div><h2>الشركات المضافة مؤخراً</h2><p>من GET /dashboard</p></div><button type="button" className="btn light small" onClick={onCompanies}>عرض الشركات <ArrowUpLeft size={15}/></button></div>
-        {data.recent_tenants.length === 0 ? <p className="kooma-api-empty">لا توجد شركات حديثة للعرض.</p> : <div className="kooma-api-recent">
-          {data.recent_tenants.map(c => <div key={c.id} className="kooma-api-recent-row"><span className="kooma-api-initial">{c.name.slice(0,1)}</span><div><strong>{c.name}</strong><small>{c.plan_id} · {new Date(c.created_at).toLocaleDateString('ar-IQ')}</small></div></div>)}
-        </div>}
-      </article>
-      <article className="panel">
-        <div className="panel-heading"><div><h2>توزيع الشركات حسب الباقة</h2><p>الأرقام التي يرجعها الخادم مباشرة</p></div></div>
-        <div className="kooma-api-recent">{data.plans_breakdown.length ? data.plans_breakdown.map(p => <div key={p.plan_id} className="kooma-api-plan-row"><span dir="ltr">{p.plan_id}</span><strong>{p.count} شركة</strong></div>) : <p className="kooma-api-empty">لا توجد بيانات توزيع.</p>}</div>
-      </article>
-    </div>
-  </section>;
+  );
+}
+
+export function LiveDashboard({
+  data,
+  onRefresh,
+  onCompanies,
+}: {
+  data: PlatformDashboard;
+  onRefresh: () => void;
+  onCompanies: () => void;
+}) {
+  const total = data.tenants.total || 0;
+  const active = data.tenants.active || 0;
+  const suspended = data.tenants.suspended || 0;
+  const expired = data.tenants.subscription_expired || 0;
+  const activeRate = total > 0 ? Math.round((active / total) * 100) : 0;
+  const planMax = Math.max(1, ...data.plans_breakdown.map(p => p.count));
+
+  const kpis = [
+    {
+      key: 'total',
+      label: 'إجمالي الشركات',
+      value: String(total),
+      hint: 'كل الحسابات المسجّلة',
+      icon: Building2,
+      tone: 'ink',
+    },
+    {
+      key: 'active',
+      label: 'شركات فعّالة',
+      value: String(active),
+      hint: 'حالة إدارية نشطة',
+      icon: CheckCircle2,
+      tone: 'mint',
+    },
+    {
+      key: 'suspended',
+      label: 'شركات موقوفة',
+      value: String(suspended),
+      hint: 'موقوفة إدارياً',
+      icon: CircleAlert,
+      tone: 'amber',
+    },
+    {
+      key: 'expired',
+      label: 'اشتراكات منتهية',
+      value: String(expired),
+      hint: 'بحاجة لتجديد الترخيص',
+      icon: Clock3,
+      tone: 'rose',
+    },
+  ] as const;
+
+  return (
+    <section className="kooma-home" dir="rtl">
+      <header className="home-hero">
+        <div className="home-hero-stage" aria-hidden="true">
+          <div className="home-hero-glow home-hero-glow-a" />
+          <div className="home-hero-glow home-hero-glow-b" />
+          <div className="home-hero-grid" />
+        </div>
+
+        <div className="home-hero-main">
+          <div className="home-hero-copy">
+            <div className="home-hero-kicker">
+              <span className="home-live-dot" aria-hidden="true" />
+              <span>منصة KOOMA · بيانات مباشرة</span>
+            </div>
+            <h1>
+              نظرة تشغيلية
+              <span> على المنظومة</span>
+            </h1>
+            <p>
+              متابعة الشركات، الإيراد الشهري التقديري، وطلبات الترقية من نقطة واحدة متصلة بواجهة المنصة.
+            </p>
+            <div className="home-hero-actions">
+              <button type="button" className="home-btn home-btn-primary" onClick={onCompanies}>
+                إدارة الشركات
+                <ArrowUpLeft size={17} aria-hidden="true" />
+              </button>
+              <button type="button" className="home-btn home-btn-ghost" onClick={onRefresh}>
+                <RefreshCw size={16} aria-hidden="true" />
+                تحديث البيانات
+              </button>
+            </div>
+          </div>
+
+          <aside className="home-hero-pulse" aria-label="ملخص الإيراد والاستقرار">
+            <div className="home-pulse-mrr">
+              <span className="home-pulse-label">
+                <Wallet size={15} aria-hidden="true" />
+                MRR التقديري
+              </span>
+              <strong>{formatIqd(data.estimated_mrr)}</strong>
+              <small>اشتراكات فعّالة غير منتهية · ليس تحصيلاً فعلياً</small>
+            </div>
+            <div className="home-pulse-health">
+              <HealthRing percent={activeRate} />
+              <div className="home-pulse-meta">
+                <span>استقرار الأسطول</span>
+                <strong>
+                  {active}
+                  <em> / {total}</em>
+                </strong>
+                <small>شركات فعّالة من الإجمالي</small>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </header>
+
+      <div className="home-kpi-grid">
+        {kpis.map(item => (
+          <article key={item.key} className={`home-kpi home-kpi-${item.tone}`}>
+            <div className="home-kpi-head">
+              <span>{item.label}</span>
+              <item.icon size={18} strokeWidth={2.1} aria-hidden="true" />
+            </div>
+            <strong>{item.value}</strong>
+            <small>{item.hint}</small>
+          </article>
+        ))}
+      </div>
+
+      <div className="home-signal-row">
+        <article className="home-signal">
+          <div className="home-signal-icon" aria-hidden="true">
+            <Sparkles size={18} />
+          </div>
+          <div>
+            <span>شركات جديدة هذا الشهر</span>
+            <strong>{data.new_tenants_this_month}</strong>
+          </div>
+        </article>
+        <article className="home-signal home-signal-accent">
+          <div className="home-signal-icon" aria-hidden="true">
+            <Layers3 size={18} />
+          </div>
+          <div>
+            <span>طلبات ترقية معلّقة</span>
+            <strong>{data.pending_upgrade_requests}</strong>
+          </div>
+        </article>
+        <article className="home-signal">
+          <div className="home-signal-icon" aria-hidden="true">
+            <Activity size={18} />
+          </div>
+          <div>
+            <span>مصدر البيانات</span>
+            <strong className="home-signal-source">Platform API</strong>
+          </div>
+        </article>
+      </div>
+
+      <div className="home-ops-grid">
+        <article className="home-panel">
+          <div className="home-panel-head">
+            <div>
+              <h2>الشركات المضافة مؤخراً</h2>
+              <p>آخر الحسابات الواردة من لوحة المنصة</p>
+            </div>
+            <button type="button" className="home-link-btn" onClick={onCompanies}>
+              عرض الكل
+              <ArrowUpLeft size={15} aria-hidden="true" />
+            </button>
+          </div>
+
+          {data.recent_tenants.length === 0 ? (
+            <p className="home-empty">لا توجد شركات حديثة للعرض حالياً.</p>
+          ) : (
+            <ul className="home-tenant-list">
+              {data.recent_tenants.map((tenant, index) => (
+                <li key={tenant.id} className="home-tenant-row">
+                  <span className="home-tenant-index" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span className="home-tenant-avatar" aria-hidden="true">
+                    {tenant.name.slice(0, 1)}
+                  </span>
+                  <div className="home-tenant-copy">
+                    <strong>{tenant.name}</strong>
+                    <small>
+                      {formatPlanName(tenant.plan_id)} · {formatJoinedAt(tenant.created_at)}
+                    </small>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
+
+        <article className="home-panel">
+          <div className="home-panel-head">
+            <div>
+              <h2>توزيع الشركات حسب الباقة</h2>
+              <p>الأرقام كما يعيدها الخادم مباشرة</p>
+            </div>
+          </div>
+
+          {data.plans_breakdown.length === 0 ? (
+            <p className="home-empty">لا توجد بيانات توزيع للباقات.</p>
+          ) : (
+            <ul className="home-plan-list">
+              {data.plans_breakdown.map(plan => {
+                const width = Math.max(8, Math.round((plan.count / planMax) * 100));
+                return (
+                  <li key={plan.plan_id} className="home-plan-row">
+                    <div className="home-plan-top">
+                      <span>{formatPlanName(plan.plan_id)}</span>
+                      <strong>
+                        {plan.count}
+                        <em> شركة</em>
+                      </strong>
+                    </div>
+                    <div className="home-plan-track" aria-hidden="true">
+                      <div className="home-plan-fill" style={{ width: `${width}%` }} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </article>
+      </div>
+    </section>
+  );
 }
