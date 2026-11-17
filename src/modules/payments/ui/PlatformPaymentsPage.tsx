@@ -2,7 +2,7 @@ import {useMemo,useState} from 'react';
 import {ArrowDownToLine, BadgeCheck, CalendarClock, Check, CreditCard, Wallet, X} from 'lucide-react';
 import {Notice, DemoPayStatus, PaymentRow, paymentsSeed, useDemoState, iqd, paymentLabel, DemoCallout, Stat, SearchBox, StatePill, Empty, downloadCsv, PageMasthead} from '../../../shared/ui/platformSections';
 import {planLabel} from '../../../mocks/data';
-export function PlatformPaymentsPage({ onInfo, compact = false }: { onInfo: Notice; compact?: boolean }) {
+export function PlatformPaymentsPage({ onInfo, compact = false, embedded = false }: { onInfo: Notice; compact?: boolean; /** Parent already shows the page header. */ embedded?: boolean }) {
   const [items, setItems] = useDemoState<PaymentRow[]>('kooma-ui-v5-payments', paymentsSeed);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<'all' | DemoPayStatus>('all');
@@ -15,7 +15,7 @@ export function PlatformPaymentsPage({ onInfo, compact = false }: { onInfo: Noti
   const pending = items.filter(p=>p.status!=='paid').reduce((sum,p)=>sum+p.amount,0);
   const exportRows = () => downloadCsv('kooma-demo-platform-payments.csv', ['Reference', 'Company', 'Plan', 'Amount IQD', 'Date', 'Method', 'Status'], list.map(p=>[p.id,p.company,p.plan,p.amount,p.date,p.method,paymentLabel[p.status]]));
   return <>
-    {!compact && <PageMasthead theme="payments" icon={Wallet} eyebrow="FINANCE / 03" title="المدفوعات والتحصيل" description="دفتر تراخيص المنصة: مدفوعات الشركات، الحالات المعلقة، وإجراءات المتابعة — بعيداً عن جباية المشتركين." metric={iqd(paid)} metricLabel="مدفوعات العينة المسددة" action={<button className="btn blue" onClick={exportRows}><ArrowDownToLine size={16}/> تصدير CSV</button>}/>}
+    {!compact && !embedded && <PageMasthead theme="payments" icon={Wallet} eyebrow="FINANCE / 03" title="المدفوعات والتحصيل" description="دفتر تراخيص المنصة: مدفوعات الشركات، الحالات المعلقة، وإجراءات المتابعة — بعيداً عن جباية المشتركين." metric={iqd(paid)} metricLabel="مدفوعات العينة المسددة" action={<button className="btn blue" onClick={exportRows}><ArrowDownToLine size={16}/> تصدير CSV</button>}/>}
     {!compact && <div className="admin-stats-grid"><Stat icon={CreditCard} label="الفواتير في العينة" number={String(items.length)} note="فواتير تجريبية"/><Stat icon={Wallet} label="مبالغ مسددة" number={iqd(paid)} note="على مستوى KOOMA فقط"/><Stat icon={CalendarClock} label="مبالغ معلّقة ومتأخرة" number={iqd(pending)} note="بحسب الحالات التجريبية"/><Stat icon={BadgeCheck} label="الفواتير المسددة" number={String(items.filter(x=>x.status==='paid').length)} note="من مجموع الفواتير"/></div>}
     <DemoCallout>هذا سجل مدفوعات تراخيص المنصة، وليس جباية اشتراكات الإنترنت من المشتركين. تأكيد الدفع هنا يغيّر بيانات العرض بالمتصفح فقط ولا ينفّذ عملية مالية.</DemoCallout>
     <section className="panel admin-section-panel">

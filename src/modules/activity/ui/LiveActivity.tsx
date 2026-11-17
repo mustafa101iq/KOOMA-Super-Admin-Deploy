@@ -1,11 +1,40 @@
 import {useLiveActivityController} from '../controllers/useLiveActivityController';
 
-import {ShieldCheck} from 'lucide-react';
+import {ArrowRight, ChevronLeft, ChevronRight, FlaskConical, RefreshCcw, ShieldCheck} from 'lucide-react';
 
-import {PageMasthead,Empty} from '../../../shared/ui/platformSections';
+import {PageMasthead,Empty,SearchBox} from '../../../shared/ui/platformSections';
 import {AuditPage} from './AuditPage';
 export function LiveActivity({token,canView}:{token:string;canView:boolean}){
  const {rows,loading,error,query,setQuery,actor,setActor,setPage,demo,setDemo,load,filtered,pages,current}=useLiveActivityController({token,canView});
- return <><button className="btn light" onClick={()=>setDemo(v=>!v)}>{demo?'العودة إلى أنشطة الشركات':'فتح نموذج السجل الأمني التجريبي'}</button>{demo?<AuditPage/>:<><PageMasthead dataSource="api" theme="audit" icon={ShieldCheck} eyebrow="ACTIVITY / 06" title="سجل أنشطة الشركات" description="نشاط الشركات المتاح من الخادم؛ ليس سجلاً أمنياً شاملاً لإجراءات Super Admin." metric={error?'غير متاح':String(rows.length)} metricLabel={error?'تعذر تحميل الخدمة':'آخر الأنشطة المتاحة'}/>{!canView?<p>تحتاج صلاحية viewPlatformStats.</p>:<section className="panel admin-section-panel"><button disabled={loading} className="btn light" onClick={()=>void load()}>تحديث</button><p>يعيد الخادم آخر 200 نشاط فقط. البحث والصفحات التالية ضمن هذه النتيجة.</p>{error&&<p role="alert" className="error">{error}</p>}{loading&&<p role="status">جارٍ التحميل...</p>}<div className="admin-toolbar"><input aria-label="بحث في الأنشطة" value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}}/><select aria-label="الفاعل" value={actor} onChange={e=>{setActor(e.target.value);setPage(1);}}><option value="all">كل الفاعلين</option>{[...new Set(rows.map(x=>x.actor))].map(x=><option key={x}>{x}</option>)}</select></div>{!loading&&!error&&!filtered.length&&<Empty/>}{filtered.slice((current-1)*20,current*20).map(x=><article className="admin-record" key={x.id}><strong>{x.action}</strong><p>{x.detail}</p><small>{x.actor} · {x.subject} · {x.date.slice(0,10)}</small><p dir="ltr">{x.tenant_id}</p></article>)}<div className="admin-toolbar"><button className="btn light" disabled={current<=1} onClick={()=>setPage(current-1)}>السابق</button><span>{current} / {pages}</span><button className="btn light" disabled={current>=pages} onClick={()=>setPage(current+1)}>التالي</button></div></section>}</>}</>;
-
+ if(demo) return <>
+   <div className="sx-backbar"><button type="button" className="btn light" onClick={()=>setDemo(false)}><ArrowRight size={16} aria-hidden="true"/> العودة إلى أنشطة الشركات</button></div>
+   <AuditPage/>
+ </>;
+ return <>
+   <PageMasthead dataSource="api" theme="audit" icon={ShieldCheck} eyebrow="ACTIVITY / 06" title="سجل أنشطة الشركات" description="نشاط الشركات المتاح من الخادم؛ ليس سجلاً أمنياً شاملاً لإجراءات Super Admin." metric={error?'غير متاح':String(rows.length)} metricLabel={error?'تعذر تحميل الخدمة':'آخر الأنشطة المتاحة'}
+     action={<button type="button" className="btn light" onClick={()=>setDemo(true)}><FlaskConical size={16} aria-hidden="true"/> فتح نموذج السجل الأمني التجريبي</button>}/>
+   {!canView?<div className="kooma-live-disclaimer">تحتاج صلاحية viewPlatformStats لعرض أنشطة الشركات.</div>:
+   <section className="panel admin-section-panel">
+     <div className="admin-panel-bar">
+       <div><h2>آخر الأنشطة</h2><p>يعيد الخادم آخر 200 نشاط فقط؛ البحث والصفحات ضمن هذه النتيجة.</p></div>
+       <button type="button" disabled={loading} className="btn light" onClick={()=>void load()}><RefreshCcw size={16} aria-hidden="true"/> تحديث</button>
+     </div>
+     <div className="admin-toolbar">
+       <SearchBox value={query} onChange={v=>{setQuery(v);setPage(1);}} placeholder="بحث في الأنشطة"/>
+       <select aria-label="الفاعل" value={actor} onChange={e=>{setActor(e.target.value);setPage(1);}}><option value="all">كل الفاعلين</option>{[...new Set(rows.map(x=>x.actor))].map(x=><option key={x}>{x}</option>)}</select>
+     </div>
+     {error&&<p role="alert" className="kooma-live-error">{error}</p>}
+     {loading&&<p role="status" className="kooma-live-muted">جارٍ التحميل...</p>}
+     {!loading&&!error&&!filtered.length&&<Empty/>}
+     {filtered.length>0&&<ul className="sx-activity">{filtered.slice((current-1)*20,current*20).map(x=><li key={x.id} className="sx-activity-item">
+       <span className="sx-activity-dot" aria-hidden="true"/>
+       <div className="sx-activity-body">
+         <div className="sx-activity-head"><strong>{x.action}</strong><time dir="ltr">{x.date?x.date.slice(0,10):'—'}</time></div>
+         {x.detail&&<p>{x.detail}</p>}
+         <small>{x.actor} · {x.subject}{x.tenant_id&&<span dir="ltr" className="sx-activity-id"> · {x.tenant_id}</span>}</small>
+       </div>
+     </li>)}</ul>}
+     {pages>1&&<div className="sx-pager"><button type="button" className="btn light small" disabled={current<=1} onClick={()=>setPage(current-1)}><ChevronRight size={15} aria-hidden="true"/> السابق</button><span>صفحة {current} من {pages}</span><button type="button" className="btn light small" disabled={current>=pages} onClick={()=>setPage(current+1)}>التالي <ChevronLeft size={15} aria-hidden="true"/></button></div>}
+   </section>}
+ </>;
 }

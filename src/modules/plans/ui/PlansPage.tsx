@@ -1,12 +1,13 @@
 import {usePlanController} from '../controllers/usePlanController';
 
-import {ArrowLeft,BadgeCheck,Building2,Check,CheckCircle2,ChevronLeft,CircleAlert,Eye,Layers3,PencilLine,Plus,RadioTower,Search,ShieldAlert,SlidersHorizontal,Sparkles,Users,Wallet,X} from 'lucide-react';
+import {ArrowLeft,Building2,Check,CheckCircle2,CircleAlert,Eye,Layers3,PencilLine,Plus,RadioTower,Search,ShieldAlert,SlidersHorizontal,Users,Wallet,X} from 'lucide-react';
 import type {PlatformPlan} from '../../../core/api/api.types';
 import type {Company} from '../../../mocks/data';
 import {formatIqd} from '../../../core/money';
 import {Metric} from '../../../shared/ui/Metric';
 import {PlatformPaymentsPage} from '../../payments/ui/PlatformPaymentsPage';
 import {PlanEditor} from './PlanEditor';
+import {SectionHero} from '../../../shared/ui/SectionHero';
 
 import '../../../shared/theme/plans-v6.css';
 
@@ -47,16 +48,14 @@ export function Plans({
   );
 
   return <div className="kooma-plans-v6">
-    <section className="kooma-plans-hero">
-      <div className="kooma-plans-hero-copy"><span className="kooma-eyebrow"><Sparkles size={15}/> مركز إدارة الباقات</span>
-        <h1 className="kooma-page-heading"><span className="kooma-heading-icon" aria-hidden="true"><Layers3 size={25} strokeWidth={1.9}/></span><span>خطط اشتراك <em>KOOMA SaaS</em></span></h1>
-        <p>كل باقات المنصة بمكان واحد. تحكّمي بالتسعير والحدود وحالات التفعيل، مع عرض واضح لكل خطة.</p>
-        <div className="kooma-hero-meta"><span><BadgeCheck size={15}/> الأسعار بالدينار العراقي</span><span><Layers3 size={15}/> مطابق لحقول Backend Platform</span></div>
-      </div>
-      <div className="kooma-plans-hero-action">{canManage&&<button type="button" className="kooma-add-plan"
-disabled={saving || updatingId!==null} onClick={()=>openEditor()}><Plus size={19}/> إضافة باقة جديدة <ChevronLeft size={17}/></button>}<small>{live?'ربط مباشر بـ Platform API':'معاينة محلية · بدون API'}</small></div>
-      <div className="kooma-hero-decoration v82-plans-type" aria-hidden="true"><span>KOOMA</span><small>SAAS / CATALOG</small></div>
-    </section>
+    <SectionHero
+      kicker={live?'مركز الباقات · Platform API':'مركز الباقات · معاينة محلية'}
+      title="خطط اشتراك" accent="KOOMA SaaS"
+      description="كل باقات المنصة بمكان واحد: التسعير بالدينار العراقي، حدود المشتركين والأبراج، وحالة التفعيل لكل خطة."
+      actions={canManage?<button type="button" className="kooma-add-plan" disabled={saving || updatingId!==null} onClick={()=>openEditor()}><Plus size={18}/> إضافة باقة جديدة</button>:undefined}
+      meter={{icon:Wallet,label:live?'الإيراد الشهري التقديري':'إيراد العينة الشهري',value:live?(serverMrr===undefined?'—':formatIqd(serverMrr)):formatIqd(demoMrr),caption:live?'اشتراكات مدفوعة فعّالة وغير منتهية؛ ليس تحصيلاً فعلياً':'تقديري، لا يمثل فواتير حقيقية',
+        facts:[{label:'باقات فعّالة',value:String(activePlans),sub:`/ ${rows.length}`},{label:'الشركات المرتبطة',value:String(attachedTenants)}]}}
+    />
 
     <div className="kooma-plans-summary">
       <Metric label="الباقات في الكتالوج" value={String(rows.length)} icon={Layers3} foot={live?'إجمالي الباقات من الخادم':'إجمالي الباقات المسجلة في المعاينة'} chip={live?"API":"Demo"}/>

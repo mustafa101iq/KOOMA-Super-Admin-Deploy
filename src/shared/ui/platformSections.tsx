@@ -3,6 +3,7 @@ import {useEffect,useState,type ReactNode} from 'react';
 import {Info, Search, Users, type LucideIcon} from 'lucide-react';
 import type {Plan} from '../../mocks/data';
 import {formatIqd} from '../../core/money';
+import {SectionHero} from './SectionHero';
 // All records in this file are MOCK DATA. This release never calls a server.
 export type Notice = (message: string) => void;
 export type DemoPayStatus = 'paid' | 'pending' | 'overdue';
@@ -70,23 +71,19 @@ export const ticketLabel: Record<DemoTicketStatus, string> = { open: 'مفتوح
 export const priorityLabel = { high: 'عالية', medium: 'متوسطة', low: 'منخفضة' };
 
 export type PageTheme = 'companies' | 'field' | 'payments' | 'support' | 'announcements' | 'audit' | 'settings';
+/** Section page header — rendered in the home-dashboard family via SectionHero. `theme`/`eyebrow` kept for API compatibility. */
 export function PageMasthead({dataSource='demo',theme,icon:Icon,eyebrow,title,description,metric,metricLabel,action}: {
  dataSource?:'api'|'demo';theme:PageTheme;icon:LucideIcon;eyebrow:string;title:string;description:string;
  metric:string;metricLabel:string;action?:ReactNode;
 }) {
- return <section className={`v8-masthead v8-masthead-${theme}`} aria-label={title}>
-    <div className="v8-mast-copy"><div className="v8-mast-kicker"><span className="v8-mast-dot"/>{eyebrow}<span className="v8-mast-index" dir="ltr">KOOMA / ISP OS</span></div>
-      <h1 className="kooma-page-heading"><span className="kooma-heading-icon" aria-hidden="true"><Icon size={25} strokeWidth={1.9}/></span><span>{title}</span></h1><p>{description}</p>
-      {action&&<div className="v8-mast-actions">{action}</div>}
-    </div>
-    <div className="v8-mast-scene v82-mast-scene" aria-label={`${metricLabel}: ${metric}`}>
-      <div className="v82-mast-data-card"><div className="v82-mast-data-overline"><span>KOOMA / PLATFORM</span><span className="v82-data-pulse"/></div>
-        <small>{metricLabel}</small><strong>{metric}</strong>
-        <div className="v82-mast-traces" aria-hidden="true">{[34,57,44,68,50,82,66,94,71,88,74,100].map((h,i)=><span key={i} style={{height:`${h}%`}}/>)}</div>
-        <span className="v82-data-note">{dataSource==='api'?'PLATFORM API':'SAMPLE DATA · PREVIEW'}</span>
-      </div>
-    </div>
-  </section>;
+ return <div className={`sx-masthead sx-masthead-${theme}`} data-eyebrow={eyebrow}>
+   <SectionHero
+     kicker={dataSource==='api'?'Platform API · بيانات مباشرة':'معاينة · بيانات تجريبية'}
+     icon={Icon} title={title} description={description}
+     actions={action||undefined}
+     meter={{icon:Icon,label:metricLabel,value:metric,caption:dataSource==='api'?'حسب Platform API':'أرقام عينة للعرض فقط'}}
+   />
+ </div>;
 }
 export function SectionTitle({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
   return <div className="page-heading admin-section-heading"><div><h1>{title}</h1><p>{description}</p></div>{action}</div>;

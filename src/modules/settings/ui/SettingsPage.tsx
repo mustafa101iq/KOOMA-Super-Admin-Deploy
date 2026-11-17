@@ -3,7 +3,7 @@ import {Bell, Building2, LockKeyhole, Mail, MessageSquare, Save, Settings2, Shie
 import {Notice, useDemoState, PageMasthead, DemoCallout, StatePill} from '../../../shared/ui/platformSections';
 type SettingsState={platformName:string;email:string;country:string;timezone:string;reminders:boolean;twoFactor:boolean;audit:boolean;maintenance:boolean};
 const defaultSettings:SettingsState={platformName:'KOOMA ISP',email:'admin@example.test',country:'العراق',timezone:'Asia/Baghdad',reminders:true,twoFactor:true,audit:true,maintenance:false};
-export function SettingsPage({ onInfo }: { onInfo: Notice }) {
+export function SettingsPage({ onInfo, embedded = false }: { onInfo: Notice; /** Parent already shows the page header. */ embedded?: boolean }) {
   const [tab,setTab]=useState<'general'|'security'|'notifications'>('general');
   const [saved,setSaved]=useDemoState<SettingsState>('kooma-ui-v5-settings', defaultSettings);
   const [form,setForm]=useState<SettingsState>(saved);
@@ -11,7 +11,7 @@ export function SettingsPage({ onInfo }: { onInfo: Notice }) {
   const change=<K extends keyof SettingsState>(field:K,value:SettingsState[K])=>setForm(current=>({...current,[field]:value}));
   const save=()=>{if(form.platformName.trim().length<3){onInfo('اسم المنصة لازم يتكون من 3 أحرف على الأقل.');return;}if(!/^\S+@\S+\.\S+$/.test(form.email)){onInfo('صيغة البريد الإلكتروني مو صحيحة.');return;}setSaved({...form});onInfo('انحفظت إعدادات تجريبية داخل الواجهة فقط.');};
   return <>
-    <PageMasthead theme="settings" icon={Settings2} eyebrow="PREFERENCES / 07" title="إعدادات مساحة العمل" description="تعريف المنصة، سياسات الحماية، وقنوات التواصل. كل الخيارات هنا للعرض المحلي فقط." metric={dirty?'●':'✓'} metricLabel={dirty?'تغييرات غير محفوظة':'لا توجد تغييرات معلقة'}/>
+    {!embedded&&<PageMasthead theme="settings" icon={Settings2} eyebrow="PREFERENCES / 07" title="إعدادات مساحة العمل" description="تعريف المنصة، سياسات الحماية، وقنوات التواصل. كل الخيارات هنا للعرض المحلي فقط." metric={dirty?'●':'✓'} metricLabel={dirty?'تغييرات غير محفوظة':'لا توجد تغييرات معلقة'}/>}
     <DemoCallout>هذه الإعدادات تجريبية وتُحفظ في هذا المتصفح فقط، وليست في قاعدة بيانات. مفاتيح الأمان الحقيقية تتطلب تطبيق الصلاحيات من الـBackend، مو مجرد تغيير زر بالواجهة.</DemoCallout>
     <div className="admin-settings-grid"><div className="panel admin-settings-tabs" role="tablist" aria-label="تبويبات الإعدادات"><button role="tab" aria-selected={tab==='general'} className={tab==='general'?'active':''} onClick={()=>setTab('general')}><Settings2 size={17}/> معلومات المنصة</button><button role="tab" aria-selected={tab==='security'} className={tab==='security'?'active':''} onClick={()=>setTab('security')}><ShieldCheck size={17}/> الأمان والصلاحيات</button><button role="tab" aria-selected={tab==='notifications'} className={tab==='notifications'?'active':''} onClick={()=>setTab('notifications')}><Bell size={17}/> الإشعارات</button></div>
       <section className="panel admin-section-panel admin-settings-body">

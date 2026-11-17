@@ -15,6 +15,8 @@ import './shared/theme/dashboard-home.css';
 import './shared/theme/network-monitor.css';
 import './shared/theme/integration-fixes.css';
 import './shared/theme/login-screen.css';
+// Pro design layer for section pages (scoped; excludes login and dashboard). Must stay last.
+import './shared/theme/pages-pro.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode><AppBoundary><App /></AppBoundary></React.StrictMode>,
