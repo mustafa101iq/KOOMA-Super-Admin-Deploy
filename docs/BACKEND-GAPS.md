@@ -1,0 +1,98 @@
+# KOOMA — فجوات Backend للفواتير والإشعارات والدعم والتعميمات
+
+تاريخ الفحص: 2026-11-20. الخادم: `https://wybuhhnyickcjqgxkkohbgur.169.58.78.126.sslip.io/api/v1/platform`.
+
+طريقة الفحص (قراءة فقط، بدون جلسة وبدون أي كتابة):
+- `GET` بلا توكن: المسار الموجود يرجع `401 unauthenticated`، والمفقود يرجع `404`.
+- `OPTIONS`: الخادم يرجع `405` مع ترويسة `Allow` التي تكشف الـmethods المسجّلة للمسار.
+- **Swagger منشور فعلاً** (تصحيح 2026-11-20): الصفحة على `/api/docs` (وليس `/swagger`)، وملف التوصيف على `/swagger/platform/swagger.json` (يرجع 200). المسارات التي جُرّبت أولاً (`/swagger/v1/swagger.json`، `/swagger/index.html`، `/openapi/v1.json`) ترجع 404 لأن `RoutePrefix = "api/docs"` وأسماء الوثائق `platform` و`agent` و`subscriber`.
+
+## 1. ما هو موجود على الخادم المنشور (ومربوط الآن بالواجهة)
+
+| الميزة | المسار | Methods (من Allow) | مستخدم في الواجهة |
+|---|---|---|---|
+| الفواتير | `/invoices` | GET, POST | GET (قائمة، `page`/`per_page`) |
+| | `/invoices/{id:guid}` | GET, PATCH | GET (تفاصيل) |
+| | `/invoices/{id:guid}/payments` | POST | POST تسجيل دفعة |
+| الإشعارات | `/notifications` | GET | GET |
+| | `/notifications/summary` | GET | GET (عدد غير المقروء) |
+| | `/notifications/{id:guid}/read` | PATCH | PATCH |
+| | `/notifications/read-all` | POST | POST |
+| الدعم | `/support/tickets` | GET, POST | GET (قائمة) |
+| | `/support/tickets/summary` | GET | GET (عدّادات الحالات) |
+| | `/support/tickets/{id:guid}` | GET, PATCH | GET تفاصيل، PATCH الحالة |
+| | `/support/tickets/{id:guid}/messages` | POST | POST رد |
+| التعميمات | `/announcements` | GET, POST | GET, POST |
+| | `/announcements/{id:guid}` | GET, PATCH, DELETE | PATCH, DELETE |
+| أخرى مكتشفة | `/audit-logs` | GET | غير مستخدم بعد |
+
+الكود: `src/core/api/features.live.ts` (فواتير/إشعارات/دعم) و`src/core/api/operations.live.ts` (تعميمات).
+
+## 2. ما ينقص الـBackend (مطلوب من فريق الخادم)
+
+### 2.1 حالة المطابقة مع Swagger (2026-11-20)
+- **أجسام الطلبات: مطابَقة.** كل ما ترسله الواجهة (48 طلباً: المسار والـmethod وأسماء الحقول والحقول الإلزامية والقيود) يُفحص تلقائياً ضد نسخة من العقد محفوظة في `docs/swagger-platform.snapshot.json` عبر `tests/swagger_contract_tests.cjs`.
+- **صُحِّح بعد المطابقة:** (1) التعميمات كانت ترسل `audience` نصاً؛ العقد يطلب `all_tenants` أو `tenant_ids` مع `publish`، فصارت الواجهة تحوّل الفئة إلى معرّفات الشركات. (2) الدعم كان يرسل `assignee_id`؛ العقد `assigned_to_platform_user_id` و`clear_assignee`. (3) مبلغ الدفعة محدود بـint32 (2,147,483,647).
+- **الاستجابات: غير مؤكدة.** Swagger يكتب لكل استجابة «OK» فقط بلا مخطط، فشكل الاستجابات أدناه ما زال تقديرياً، والواجهة تعالجه بـnormalizers دفاعية (`src/modules/*/models/*.normalize.ts`). **المطلوب من فريق الخادم:** تعريف DTOs للاستجابات في Swagger (`[ProducesResponseType]`).
+- **مسار تستعمله الواجهة وغير موجود في العقد:** `GET /tenants/{id}/network` (لوحة شبكة الشركة في تفاصيل الشركة).
+- **مسارات موجودة في العقد وغير مستخدمة بعد:** `GET /audit-logs`، `GET /stats/tenants`، `GET/PATCH /tenants/{id}/subscription`، `GET /app-version` و`PUT /app-version/{platform}`، `PATCH /tenants/{id}`.
+
+### 2.2 الفواتير — DTOs مطلوب تثبيتها
+- `GET /invoices` — Response متوقع: `data: Invoice[]` + `meta{page,per_page,total}`، مع فلاتر `status`, `tenant_id`, `from`, `to`.
+  `Invoice = {id, number, tenant:{id,name}, plan_id, plan_name, period_start, period_end, amount, paid_amount, balance, currency:'IQD', status:'pending'|'paid'|'partially_paid'|'overdue'|'cancelled', issued_at, due_at, paid_at, payments?: Payment[]}`
+- `POST /invoices/{id}/payments` — Request **مطابق للعقد** (`CreatePlatformInvoicePaymentRequest`): `{amount:int32 ≥1, method:string, reference:string≤120|null, paid_at:date-time, idempotency_key:string≤100 (إلزامي)}`، والعقد يقبل أيضاً الترويسة `Idempotency-Key`.
+  غير مؤكد: قيم `method` المقبولة (العقد يكتبها `string` فقط؛ الواجهة ترسل `cash|bank_transfer|zain_cash|asia_hawala|other`)، رفض التكرار بـ`409`، `422` لمبلغ أكبر من الرصيد، والـResponse.
+- `POST /invoices` (`CreatePlatformInvoiceRequest`: `tenant_id`, `amount`, `due_at`, `period_start`, `period_end`, `note`, `issue`) و`PATCH /invoices/{id}` (`amount`, `due_at`, `period_*`, `note`, `status`) **موجودان في العقد وغير مستخدمين** في الواجهة (إنشاء الفاتورة من المنصة غير مطلوب حالياً؛ ويحتاج قيم `status` المسموحة).
+- الصلاحية: لا يوجد في `PLATFORM_PERMISSIONS` اسم لصلاحية الفوترة. الواجهة تُظهر زر «تسجيل دفعة» لمن يملك `manageBilling` أو `manageSubscriptions`، والخادم هو الحكم النهائي (403). المطلوب: اسم الصلاحية الرسمي وإضافته لـ`/auth/me`.
+
+### 2.3 الإشعارات
+- `GET /notifications` — متوقع: `[{id,title,body,created_at,read_at|is_read,target:{kind,id}}]`. الواجهة تقبل أيضاً `message`, `is_read`, `kind`.
+- `GET /notifications/summary` — متوقع `{unread_count}`.
+- `PATCH /notifications/{id}/read` و`POST /notifications/read-all` — بلا جسم؛ المطلوب تأكيد أنها لا تتطلب جسماً وأنها idempotent.
+- غير موجود: آلية لحظية (SSE/SignalR)؛ الواجهة تقرأ عند فتح المركز فقط.
+
+### 2.4 الدعم
+- `GET /support/tickets` — متوقع: `[{id,number,subject,body,tenant:{id,name},status,priority,category,assignee:{id,name}|null,created_at,updated_at}]`.
+- `GET /support/tickets/{id}` — يتضمن `messages:[{id,body,author:{name},author_type:'platform'|'tenant',created_at}]`.
+- `GET /support/tickets/summary` — متوقع `{open,in_progress,closed,total}` (الواجهة تقبل أيضاً `by_status` أو مصفوفة `{status,count}`).
+- `PATCH /support/tickets/{id}` — العقد: `{status?, priority?, assigned_to_platform_user_id?, clear_assignee}`. الواجهة ترسل `status` فقط. **غير مؤكد:** قيم `status` المقبولة (العقد `string`؛ الواجهة ترسل `open|in_progress|closed`)، وقائمة الموظفين القابلين للإسناد (لإسناد التذاكر من الواجهة).
+- `POST /support/tickets/{id}/messages` — مطابق للعقد: `{body}` (إلزامي).
+- `POST /support/tickets` (`tenant_id`, `subject≤200`, `body`, `priority?`) موجود في العقد وغير مستخدم (إنشاء تذكرة من المنصة غير مطلوب حالياً).
+- `GET /support/tickets` يقبل فلاتر `tenant_id`, `status`, `priority`, `assigned_to`, `q`.
+- الصلاحية: لا يوجد اسم صلاحية دعم؛ الخادم يفرض 403.
+
+### 2.5 التعميمات
+- المسار منشور وجسم الطلب **مطابق للعقد**: إنشاء `{title≤200, body, all_tenants, tenant_ids?, publish}` وتعديل `{title?, body?, status?, all_tenants?, tenant_ids?}`.
+- العقد لا يعرف «فئات» الجمهور. الواجهة تحوّل اختيار المستخدم إلى `all_tenants: true` («جميع الشركات») أو إلى `tenant_ids` تحسبها من قائمة الشركات الحالية (الفعالة / التجريبية / تراخيصها تنتهي خلال 14 يوماً). المطلوب من الخادم لو أراد فئات رسمية: دعم `audience` أو `segment` في الطلب.
+- التعديل من الواجهة يغيّر العنوان والنص فقط، ولا يعيد تحديد المستلمين.
+- غير مؤكد: شكل الاستجابة `{id,title,body,status,date|created_at,recipients}`، وقيم `status` (`draft|published`)، وهل `publish:true` يرسل الإشعار للمالكين فوراً.
+
+## 3. أشكال الاستجابات المؤكدة من الخادم الحي (2026-11-20)
+
+قُرئت بجلسة المستخدم على `localhost:5173` بطلبات GET فقط (لم تُرسل أي كتابة). سُجّلت الأشكال (أسماء الحقول وأنواعها) دون القيم الشخصية. كل الاستجابات بالغلاف `{success:true, data, meta?}`، والقوائم المرقّمة تعيد `meta:{page,per_page,total}`.
+
+| المسار | الحالة | الشكل الحقيقي | ملاحظات / إصلاح الواجهة |
+|---|---|---|---|
+| `GET /auth/me` | 200 | `{user:{id,name,username,phone,role,permissions[],active}}` | مطابق |
+| `GET /dashboard` | 200 | `{tenants:{total,active,suspended,subscription_expired},plans_breakdown[{plan_id,count}],pending_upgrade_requests,estimated_mrr,new_tenants_this_month,recent_tenants[{id,name,plan_id,created_at}]}` | مطابق |
+| `GET /plans` | 200 | مصفوفة `{id,name,monthly_price,subscriber_limit,tower_limit,description,active,tenants_count,sort_order}` | مطابق (بلا meta) |
+| `GET /tenants?page&per_page=100` | 200 | `PlatformTenant` + حقل إضافي `billing_period_mode` + meta | مطابق (الحقل الإضافي غير مستخدم) |
+| `GET /plan-upgrade-requests` | 200 | `{id,tenant{id,name,slug},current_plan_id,requested_plan_id,status,created_by{id,name},created_at}` + meta | لا يوجد `note` في الاستجابة (الواجهة تعرض «بدون ملاحظة»). الحالات: `pending`, `approved` |
+| `GET /invoices?page=1&per_page=50` | 200 | `data:[]`, `meta.total=0` | لا توجد فواتير بعد؛ **شكل عنصر الفاتورة لم يُرَ** |
+| `GET /support/tickets?page=1&per_page=50` | 200 | `{id,tenant_id,tenant_name,code,subject,status,priority,created_by_type,created_by_id,created_at,updated_at}` + meta | مطابق للمطبّع (`code` → رقم التذكرة) |
+| `GET /support/tickets/summary` | 200 | `{open,in_progress,waiting_tenant,resolved,closed,total}` | **أُصلح**: `waiting_tenant` كان يُهمل → يُحتسب «قيد المعالجة»، و`resolved` → «مغلقة» |
+| `GET /support/tickets/{id}` | 200 | الحقول أعلاه + `messages[{id,author_type,author_id,author_name,body,created_at}]` | **أُصلح**: `author_type` قيمه `tenant_user`/`platform_user`؛ ردود فريق KOOMA كانت تظهر كأنها من الشركة. لا يوجد `body` للتذكرة (أول رسالة هي النص) |
+| `GET /announcements` | 200 | `{id,title,body,status,all_tenants,tenant_ids[],created_by_platform_user_id,created_by_name,published_at,created_at,updated_at}` + meta | **أُصلح**: لا يوجد `audience` ولا `recipients`؛ كانت الواجهة تعرض «— · 0 مستلم». الآن الجمهور من `all_tenants`/`tenant_ids`، ويُخفى عدد المستلمين، ويظهر الناشر وشارة الحالة |
+| `GET /tenant-activity` | 200 | `{id,tenant_id,tenant_name,actor_type,actor_id,actor_name,action,kind,title,subtitle,subject_type,subject_id,created_at}` + meta (20 افتراضياً، total=90) | **أُصلح**: العنوان كان يعرض رمز الفئة (`subscriber`) بدل `title`؛ و`subtitle` كتفاصيل. **ترقيم**: كانت الواجهة تقرأ أول 20 فقط؛ الآن تقرأ حتى 200 (`per_page=100`) |
+| `GET /notifications?page=1&per_page=30` | 200 | `{id,kind,title,body,subject_type,subject_id,read,created_at}` + meta | مطابق (`read` منطقي؛ `kind`: announcement_published, tenant_created, upgrade_requested, upgrade_resolved, support_ticket_opened, support_ticket_replied) |
+| `GET /notifications/summary` | 200 | `{unread_count}` | مطابق |
+| `GET /settings` | 200 | `{default_trial_days,default_trial_plan_id,self_registration_enabled,updated_at}` | مطابق |
+| `GET /staff?page&per_page=100` | 200 | `{id,name,username,phone,role,permissions[],active}` + meta | مطابق؛ الأدوار: superAdmin, ops, billing |
+
+قيم الحالات المرصودة للتذاكر: `open`, `in_progress`, `waiting_tenant`, `resolved`, `closed`؛ الأولوية: `normal`. Swagger لا يعرّف enums لأي منها، ولا أي schema للاستجابات.
+
+## 4. ما لم يُتحقق منه
+- لم تُرسل أي كتابة (POST/PATCH/DELETE) إلى الخادم الحقيقي. جميع مسارات الكتابة اختُبرت فقط ضد Mock API محلي، وأجسام طلباتها فُحصت ضد عقد Swagger.
+- **الفواتير**: القائمة فارغة على الخادم، فشكل عنصر الفاتورة وتفاصيلها (`GET /invoices/{id}`) والدفعات لم تُرَ بعد؛ المطبّع يبقى دفاعياً. المطلوب من فريق الخادم: مثال استجابة أو إنشاء فاتورة اختبارية.
+- قيم `method` للدفعات وقيم `status` للفواتير والتعميمات (غير `published`) غير معرّفة في Swagger.
+- قبول الخادم لقيم `status` في `PATCH /support/tickets/{id}` (`open`/`in_progress`/`closed`) لم يُختبر حياً (كتابة).

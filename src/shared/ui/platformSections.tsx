@@ -1,48 +1,15 @@
 import '../theme/adminSections.css';
 import {useEffect,useState,type ReactNode} from 'react';
 import {Info, Search, Users, type LucideIcon} from 'lucide-react';
-import type {Plan} from '../../mocks/data';
-import {formatIqd} from '../../core/money';
+import {formatMoney} from '../format/index';
 import {SectionHero} from './SectionHero';
-// All records in this file are MOCK DATA. This release never calls a server.
+// Only auditSeed below is mock data (clearly labelled demo audit view). Payments, support and announcements are live.
 export type Notice = (message: string) => void;
-export type DemoPayStatus = 'paid' | 'pending' | 'overdue';
-export type PaymentRow = {
-  id: string; company: string; companyId: string; plan: Plan;
-  amount: number; date: string; method: string; status: DemoPayStatus;
-};
-export type DemoTicketStatus = 'open' | 'progress' | 'closed';
-export type TicketRow = {
-  id: string; company: string; subject: string; category: string;
-  priority: 'high' | 'medium' | 'low'; status: DemoTicketStatus;
-  assignee: string; updated: string; details: string;
-};
-export type Bulletin = {
-  id: string; title: string; body: string; audience: string;
-  status: 'draft' | 'published'; date: string;
-};
 export type AuditRow = {
   id: string; actor: string; action: string; subject: string;
   result: 'success' | 'rejected' | 'warning'; date: string; source: string;
 };
 
-export const paymentsSeed: PaymentRow[] = [
-  { id: 'INV-DEMO-1041', company: 'شبكة النور للاتصالات', companyId: 'KMA-10254', plan: 'pro', amount: 350000, date: '2026-10-18', method: 'زين كاش', status: 'paid' },
-  { id: 'INV-DEMO-1042', company: 'شبكة الفرات السريعة', companyId: 'KMA-10255', plan: 'business', amount: 750000, date: '2026-10-17', method: 'تحويل مصرفي', status: 'paid' },
-  { id: 'INV-DEMO-1043', company: 'منظومة دجلة للإنترنت', companyId: 'KMA-10256', plan: 'start', amount: 180000, date: '2026-10-20', method: 'نقدي', status: 'pending' },
-  { id: 'INV-DEMO-1044', company: 'برج الفرات لخدمات النت', companyId: 'KMA-10257', plan: 'pro', amount: 350000, date: '2026-10-10', method: 'زين كاش', status: 'overdue' },
-  { id: 'INV-DEMO-1045', company: 'دجلة نت الشرق', companyId: 'KMA-10258', plan: 'pro', amount: 350000, date: '2026-10-16', method: 'زين كاش', status: 'paid' },
-];
-export const ticketsSeed: TicketRow[] = [
-  { id: 'SUP-DEMO-301', company: 'شبكة النور للاتصالات', subject: 'استفسار عن تحديث حدود الباقة', category: 'تراخيص', priority: 'high', status: 'open', assignee: 'غير معيّن', updated: '2026-10-20', details: 'يريد صاحب الشبكة التأكد من عدد الأبراج المتاح بعد ترقية الباقة.' },
-  { id: 'SUP-DEMO-302', company: 'منظومة دجلة للإنترنت', subject: 'صعوبة في تسجيل الدخول', category: 'الحسابات', priority: 'high', status: 'progress', assignee: 'فريق الدعم', updated: '2026-10-19', details: 'محاولة تسجيل دخول تجريبية فشلت. مطلوب فحص حالة حساب المالك فقط.' },
-  { id: 'SUP-DEMO-303', company: 'شبكة الفرات السريعة', subject: 'طلب نسخة من فاتورة الترخيص', category: 'الفوترة', priority: 'medium', status: 'closed', assignee: 'قسم الفوترة', updated: '2026-10-18', details: 'تم تسجيل إغلاق تجريبي بعد مراجعة نموذج الفاتورة.' },
-  { id: 'SUP-DEMO-304', company: 'دجلة نت الشرق', subject: 'استفسار عن الربط الشبكي', category: 'تقني', priority: 'low', status: 'open', assignee: 'غير معيّن', updated: '2026-10-17', details: 'السؤال عن موعد إتاحة واجهة مؤشرات MikroTik عبر API.' },
-];
-export const bulletinSeed: Bulletin[] = [
-  { id: 'ANN-DEMO-01', title: 'تحديثات إدارة الاشتراكات', body: 'إعلان توضيحي تجريبي عن تحسينات شاشة الاشتراكات.', audience: 'جميع الشركات', status: 'published', date: '2026-10-18' },
-  { id: 'ANN-DEMO-02', title: 'تنبيه بخصوص التجديد', body: 'مسودة إشعار للشركات القريبة من انتهاء الترخيص.', audience: 'التراخيص القريبة من الانتهاء', status: 'draft', date: '2026-10-19' },
-];
 export const auditSeed: AuditRow[] = [
   { id: 'LOG-DEMO-8001', actor: 'Super Admin تجريبي', action: 'تسجيل دخول', subject: 'حساب الإدارة', result: 'success', date: '2026-10-20 09:42', source: 'بوابة الإدارة' },
   { id: 'LOG-DEMO-8002', actor: 'فريق الفوترة', action: 'تغيير حالة فاتورة', subject: 'INV-DEMO-1041', result: 'success', date: '2026-10-19 16:14', source: 'نظام الفوترة' },
@@ -65,16 +32,14 @@ export function useDemoState<T>(key: string, fallback: T) {
   return [value, setValue] as const;
 }
 
-export const iqd = formatIqd;
-export const paymentLabel: Record<DemoPayStatus, string> = { paid: 'مسددة', pending: 'بانتظار التأكيد', overdue: 'متأخرة' };
-export const ticketLabel: Record<DemoTicketStatus, string> = { open: 'مفتوحة', progress: 'قيد المتابعة', closed: 'مغلقة' };
-export const priorityLabel = { high: 'عالية', medium: 'متوسطة', low: 'منخفضة' };
+/** @deprecated use formatMoney / <Money/> from shared/format. */
+export const iqd = formatMoney;
 
 export type PageTheme = 'companies' | 'field' | 'payments' | 'support' | 'announcements' | 'audit' | 'settings';
 /** Section page header — rendered in the home-dashboard family via SectionHero. `theme`/`eyebrow` kept for API compatibility. */
 export function PageMasthead({dataSource='demo',theme,icon:Icon,eyebrow,title,description,metric,metricLabel,action}: {
  dataSource?:'api'|'demo';theme:PageTheme;icon:LucideIcon;eyebrow:string;title:string;description:string;
- metric:string;metricLabel:string;action?:ReactNode;
+ metric:ReactNode;metricLabel:string;action?:ReactNode;
 }) {
  return <div className={`sx-masthead sx-masthead-${theme}`} data-eyebrow={eyebrow}>
    <SectionHero
@@ -91,7 +56,7 @@ export function SectionTitle({ title, description, action }: { title: string; de
 export function DemoCallout({ children }: { children: ReactNode }) {
   return <div className="admin-demo-callout"><Info size={17} aria-hidden="true"/><span>{children}</span></div>;
 }
-export function Stat({ label, number, icon: Icon, note }: { label: string; number: string; icon: typeof Users; note: string }) {
+export function Stat({ label, number, icon: Icon, note }: { label: string; number: ReactNode; icon: typeof Users; note: string }) {
   return <article className="panel admin-stat"><span className="admin-stat-icon"><Icon size={20}/></span><span className="admin-stat-label">{label}</span><strong>{number}</strong><small>{note}</small></article>;
 }
 export function SearchBox({ value, onChange, placeholder = 'بحث...' }: { value: string; onChange: (value: string) => void; placeholder?: string }) {

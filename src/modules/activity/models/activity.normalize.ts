@@ -22,6 +22,9 @@ function detailText(v: unknown): string | null {
 }
 const pick = (x: Raw, ...keys: string[]) => { for (const k of keys) { const v = x[k]; if (v !== undefined && v !== null && v !== '') return v; } return undefined; };
 
+/** Category codes returned by GET /tenant-activity (kind/action). */
+export const kindLabel: Record<string, string> = {tenant: 'الشركة', subscriber: 'المشتركون', subscription: 'الاشتراك', renewal: 'التجديد', plan_upgrade: 'ترقية الباقة'};
+
 export function toActivityList(raw: unknown): unknown[] {
   if (Array.isArray(raw)) return raw;
   if (isObj(raw)) {
@@ -40,9 +43,10 @@ export function normalizeActivity(raw: unknown): TenantActivity[] {
     return {
       id: text(pick(x, 'id', 'activity_id')) || `activity-${i}`,
       actor: text(pick(x, 'actor', 'actor_name', 'user_name', 'performed_by', 'staff_name')) || text(user?.name ?? user?.username) || 'غير معروف',
-      action: text(pick(x, 'action', 'type', 'event', 'kind')) || 'نشاط',
+      // Live API: `title` is the human sentence, `action`/`kind` are category codes (tenant, subscriber, ...).
+      action: text(pick(x, 'title', 'action_label')) || kindLabel[text(pick(x, 'action', 'kind'))] || text(pick(x, 'action', 'type', 'event', 'kind')) || 'نشاط',
       subject: text(pick(x, 'subject', 'entity', 'target', 'tenant_name')) || text(tenant?.name) || '—',
-      detail: detailText(pick(x, 'detail', 'details', 'description', 'message', 'meta')),
+      detail: detailText(pick(x, 'subtitle', 'detail', 'details', 'description', 'message', 'meta')),
       date: text(pick(x, 'date', 'created_at', 'occurred_at', 'timestamp', 'at')),
       source: text(pick(x, 'source', 'channel', 'origin')),
       tenant_id: text(pick(x, 'tenant_id', 'tenantId')) || text(tenant?.id),

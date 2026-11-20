@@ -15,7 +15,7 @@ export function AdminLayout({state}:{state:AdminController}){
     {sidebarOpen&&<button className="overlay" type="button" aria-label="إغلاق القائمة" onClick={()=>setSidebarOpen(false)}/>}
     <Sidebar state={state}/>
     <div className="main-area"><Header state={state}/>
-    <div className="demo-banner"><Sparkles size={15}/> البيانات التشغيلية حسب خدمات Platform API المتاحة. الفوترة والدعم المركزي والإعدادات العامة تنتظر عقود Backend؛ المعاينات التجريبية موسومة بوضوح.</div>
+    <div className="demo-banner"><Sparkles size={15}/> البيانات التشغيلية مباشرة من Platform API، بما فيها الفواتير والدعم والإشعارات والتعميمات. الإعدادات العامة وسجل التدقيق التجريبي موسومان بوضوح.</div>
     {dataErrors.length>0&&<div className="kooma-api-status error" role="alert"><CircleAlert size={18}/><span>فشل تحميل بعض البيانات: {dataErrors.join(' | ')}</span><button type="button" onClick={()=>setRefreshIndex(i=>i+1)}>إعادة المحاولة</button></div>}
     <main id="kooma-main" tabIndex={-1} className={`main-content v8-page v8-page-${page}`}>
       <AppRoutes state={state}/>

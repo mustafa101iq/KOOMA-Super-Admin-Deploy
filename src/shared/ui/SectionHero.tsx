@@ -1,11 +1,17 @@
 import type {ReactNode} from 'react';
 import type {LucideIcon} from 'lucide-react';
+import {formatCount, stripBidi} from '../format/index';
 
 export type HeroMeter = {
-  icon: LucideIcon; label: string; value: string; caption?: string;
+  icon: LucideIcon; label: string;
+  /** Display value (string or formatted node such as <Money/>). */
+  value: ReactNode;
+  /** Plain text for screen readers when value is a node. */
+  valueText?: string;
+  caption?: string;
   /** When set, a progress bar and percentage badge are shown. */
   percent?: number;
-  facts?: { label: string; value: string; sub?: string }[];
+  facts?: { label: string; value: ReactNode; sub?: ReactNode }[];
 };
 
 /**
@@ -26,10 +32,10 @@ export function SectionHero({ kicker, title, accent, description, actions, meter
       <p>{description}</p>
       {actions && <div className="sx-hero-actions">{actions}</div>}
     </div>
-    {meter && MeterIcon && <div className="sx-meter" aria-label={`${meter.label}: ${meter.value}${pct === undefined ? '' : `، ${pct}%`}`}>
+    {meter && MeterIcon && <div className="sx-meter" aria-label={`${meter.label}: ${meter.valueText ?? (typeof meter.value === 'string' || typeof meter.value === 'number' ? stripBidi(String(meter.value)) : '')}${pct === undefined ? '' : `، ${pct}%`}`}>
       <div className="sx-meter-main">
         <div className="sx-meter-top"><span><MeterIcon size={15} aria-hidden="true"/>{meter.label}</span>{pct !== undefined && <b>{pct}%</b>}</div>
-        <strong dir="ltr">{meter.value}</strong>
+        <strong>{meter.value}</strong>
         {pct !== undefined && <div className="sx-meter-bar" role="progressbar" aria-label={meter.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><span style={{width: `${pct}%`}}/></div>}
         {meter.caption && <small>{meter.caption}</small>}
       </div>
@@ -42,14 +48,14 @@ export function SectionHero({ kicker, title, accent, description, actions, meter
 
 /** Status tile: icon + number, with a bar showing its share of the total. Optional click-to-filter. */
 export function StatTile({ icon: Icon, label, value, hint, tone, share, active, onClick }: {
-  icon: LucideIcon; label: string; value: number | string; hint: string;
+  icon: LucideIcon; label: string; value: number | ReactNode; hint: ReactNode;
   tone: 'blue' | 'mint' | 'amber' | 'rose'; share?: number; active?: boolean; onClick?: () => void;
 }) {
   const body = <>
     <span className="sx-tile-icon" aria-hidden="true"><Icon size={19} strokeWidth={2.1}/></span>
     <span className="sx-tile-body">
       <span className="sx-tile-label">{label}</span>
-      <strong className="sx-tile-value">{typeof value === 'number' ? value.toLocaleString('en-US') : value}</strong>
+      <strong className="sx-tile-value">{typeof value === 'number' ? <bdi dir="ltr" className="kf-num">{formatCount(value)}</bdi> : value}</strong>
       <small>{hint}</small>
     </span>
     {share !== undefined && <span className="sx-tile-share" aria-hidden="true"><span style={{width: `${Math.max(0, Math.min(100, share))}%`}}/></span>}

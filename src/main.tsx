@@ -17,6 +17,8 @@ import './shared/theme/integration-fixes.css';
 import './shared/theme/login-screen.css';
 // Pro design layer for section pages (scoped; excludes login and dashboard). Must stay last.
 import './shared/theme/pages-pro.css';
+// Central RTL alignment + number/money formatting layer. Must stay after pages-pro.
+import './shared/theme/rtl-format.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode><AppBoundary><App /></AppBoundary></React.StrictMode>,

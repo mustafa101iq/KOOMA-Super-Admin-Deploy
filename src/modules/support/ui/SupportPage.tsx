@@ -1,21 +1,75 @@
-import {useMemo,useState} from 'react';
-import {Activity, AlertCircle, Check, CheckCircle2, ChevronLeft, Headphones, MessageSquare, X} from 'lucide-react';
-import {Notice, DemoTicketStatus, TicketRow, ticketsSeed, useDemoState, ticketLabel, priorityLabel, PageMasthead, DemoCallout, Stat, SearchBox, StatePill, Empty} from '../../../shared/ui/platformSections';
-export function SupportPage({ onInfo }: { onInfo: Notice }) {
-  const [items,setItems] = useDemoState<TicketRow[]>('kooma-ui-v5-support', ticketsSeed);
-  const [query,setQuery] = useState('');
-  const [filter,setFilter] = useState<'all'|DemoTicketStatus>('all');
-  const [selected,setSelected] = useState<string|null>(null);
-  const ticket=items.find(x=>x.id===selected);
-  const list=useMemo(()=>items.filter(t=>(filter==='all'||t.status===filter)&&`${t.company} ${t.subject} ${t.id}`.toLowerCase().includes(query.trim().toLowerCase())),[items,filter,query]);
-  const update=(id:string,changes:Partial<TicketRow>)=>setItems(previous=>previous.map(t=>t.id===id?{...t,...changes}:t));
-  return <><PageMasthead theme="support" icon={Headphones} eyebrow="SERVICE DESK / 04" title="مركز دعم الشركات" description="مساحة مخصصة لتنظيم التذاكر، توزيع المسؤوليات، ومعالجة طلبات الشركات على المنصة." metric={String(items.filter(t=>t.status==='open').length).padStart(2,'0')} metricLabel="تذاكر مفتوحة — Demo"/>
-    <div className="kooma-live-disclaimer" role="status"><strong>Frontend Implemented / Backend Pending</strong><p>لم يتوفر عقد دعم مركزي مناسب في مصدر المنصة. التذاكر التالية Demo فقط؛ لا تعكس شكاوى الشركات الحقيقية.</p></div>
-    <div className="v8-support-lanes" role="group" aria-label="تصفية سريعة حسب حالة التذكرة">{([{id:'all',label:'جميع التذاكر',count:items.length},{id:'open',label:'تحتاج متابعة',count:items.filter(t=>t.status==='open').length},{id:'progress',label:'قيد المعالجة',count:items.filter(t=>t.status==='progress').length},{id:'closed',label:'مغلقة',count:items.filter(t=>t.status==='closed').length}] as const).map(lane=><button key={lane.id} type="button" className={filter===lane.id?'selected':''} aria-pressed={filter===lane.id} onClick={()=>setFilter(lane.id)}><span>{lane.label}</span><b>{lane.count}</b></button>)}</div>
-    <div className="admin-stats-grid"><Stat icon={Headphones} label="طلبات الدعم" number={String(items.length)} note="ضمن بيانات العرض"/><Stat icon={AlertCircle} label="مفتوحة" number={String(items.filter(t=>t.status==='open').length)} note="بانتظار المعالجة"/><Stat icon={Activity} label="قيد المتابعة" number={String(items.filter(t=>t.status==='progress').length)} note="تحت الإجراء"/><Stat icon={CheckCircle2} label="مغلقة" number={String(items.filter(t=>t.status==='closed').length)} note="تم التعامل معها"/></div>
-    <DemoCallout>هذه التذاكر تخص دعم الشركات المستخدمة لمنصة KOOMA. شكاوى مشتركي الإنترنت الفردية تبقى داخل نظام الشركة ما لم يُعتمد تكامل محدد.</DemoCallout>
-    <section className="panel admin-section-panel"><div className="admin-panel-bar"><div><h2>قائمة التذاكر</h2><p>اضغطي على أي تذكرة لعرض التفاصيل وإدارة حالتها</p></div><div className="admin-toolbar"><SearchBox value={query} onChange={setQuery} placeholder="رقم الطلب أو الشركة"/><select aria-label="فلتر حالة الدعم" value={filter} onChange={e=>setFilter(e.target.value as typeof filter)}><option value="all">كل الحالات</option><option value="open">مفتوحة</option><option value="progress">قيد المتابعة</option><option value="closed">مغلقة</option></select></div></div>
-      <div className="admin-ticket-grid">{list.map(t=><button key={t.id} className="admin-ticket" onClick={()=>setSelected(t.id)}><div className="admin-ticket-main"><span className="admin-ticket-icon"><MessageSquare size={18}/></span><div><strong>{t.subject}</strong><small>{t.company}</small><small dir="ltr">{t.id}</small></div></div><div className="admin-ticket-meta"><StatePill kind={t.status} label={ticketLabel[t.status]}/><StatePill kind={t.priority} label={`أولوية ${priorityLabel[t.priority]}`}/><span>{t.updated}</span><ChevronLeft size={17}/></div></button>)}</div>{list.length===0&&<Empty/>}</section>
-    {ticket&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSelected(null);}}><section className="modal compact-modal admin-ticket-dialog" role="dialog" aria-modal="true" aria-labelledby="ticket-title"><div className="modal-header"><div><h2 id="ticket-title">{ticket.subject}</h2><p>{ticket.company} · {ticket.id}</p></div><button className="icon-btn" aria-label="إغلاق" onClick={()=>setSelected(null)}><X size={18}/></button></div><div className="modal-body"><div className="admin-ticket-details"><StatePill kind={ticket.status} label={ticketLabel[ticket.status]}/><StatePill kind={ticket.priority} label={`أولوية ${priorityLabel[ticket.priority]}`}/></div><p className="admin-ticket-description">{ticket.details}</p><label className="admin-form-field">الموظف المسؤول<select value={ticket.assignee} onChange={e=>update(ticket.id,{assignee:e.target.value})}><option>غير معيّن</option><option>فريق الدعم</option><option>قسم الفوترة</option><option>الفريق التقني</option></select></label><label className="admin-form-field">حالة التذكرة<select value={ticket.status} onChange={e=>update(ticket.id,{status:e.target.value as DemoTicketStatus})}><option value="open">مفتوحة</option><option value="progress">قيد المتابعة</option><option value="closed">مغلقة</option></select></label><DemoCallout>التعديل محلي داخل المتصفح. لا تُرسل رسائل للشركة ولا تتغير تذاكر حقيقية.</DemoCallout></div><div className="modal-footer"><button className="btn blue" onClick={()=>{setSelected(null);onInfo('تم تحديث بيانات التذكرة تجريبياً داخل الواجهة.');}}>إنهاء <Check size={16}/></button></div></section></div>}
+import {Activity, AlertCircle, CheckCircle2, ChevronLeft, Headphones, MessageSquare, RefreshCcw, Send, X} from 'lucide-react';
+import {useSupportTicketsController} from '../controllers/useSupportTicketsController';
+import {ticketDisplayStatus, ticketPriorityLabel, type TicketStatus} from '../models/ticket.normalize';
+import {PageMasthead, SearchBox, StatePill, Empty} from '../../../shared/ui/platformSections';
+import {StatTile} from '../../../shared/ui/SectionHero';
+import {ServiceState} from '../../../shared/ui/ServiceState';
+import {DateText, Ltr, formatCount} from '../../../shared/format/index';
+
+const statusKind = (s: TicketStatus) => s === 'unknown' ? 'draft' : s;
+
+/** Central support desk for tenant companies — live from /support/tickets. */
+export function SupportPage({token}: {token: string; onInfo?: (m: string) => void}) {
+  const c = useSupportTicketsController({token});
+  const t = c.selected;
+  const lanes = [
+    {id: 'all', label: 'جميع التذاكر', count: c.counts.all, icon: Headphones, tone: 'blue'},
+    {id: 'open', label: 'تحتاج متابعة', count: c.counts.open, icon: AlertCircle, tone: 'rose'},
+    {id: 'progress', label: 'قيد المعالجة', count: c.counts.progress, icon: Activity, tone: 'amber'},
+    {id: 'closed', label: 'مغلقة', count: c.counts.closed, icon: CheckCircle2, tone: 'mint'},
+  ] as const;
+  return <>
+    <PageMasthead dataSource="api" theme="support" icon={Headphones} eyebrow="SERVICE DESK / 04" title="مركز دعم الشركات"
+      description="تذاكر الشركات المشتركة في منصة KOOMA مباشرة من الخادم: متابعة الحالة والرد على الشركة."
+      metric={c.error ? 'غير متاح' : formatCount(c.counts.open)} metricLabel={c.error ? 'تعذر تحميل الخدمة' : 'تذاكر مفتوحة'}/>
+    {c.error ? <ServiceState error={c.error} onRetry={() => void c.load()} busy={c.loading}/> :
+      <div className="sx-tiles">{lanes.map(l => <StatTile key={l.id} icon={l.icon} tone={l.tone} label={l.label} value={l.count}
+        hint={l.id === 'all' ? (c.truncated ? 'أول 1,000 تذكرة محمّلة' : 'حسب الخادم') : 'اضغطي للتصفية'}
+        share={c.counts.all ? Math.round(l.count / c.counts.all * 100) : 0}
+        active={c.filter === l.id} onClick={() => c.setFilter(l.id === c.filter ? 'all' : l.id)}/>)}</div>}
+    <section className="panel admin-section-panel" aria-busy={c.loading}>
+      <div className="admin-panel-bar">
+        <div><h2>قائمة التذاكر</h2><p>اضغطي على أي تذكرة لعرض المحادثة وتحديث حالتها.</p></div>
+        <div className="admin-toolbar">
+          <SearchBox value={c.query} onChange={c.setQuery} placeholder="رقم التذكرة أو الشركة"/>
+          <select aria-label="فلتر حالة الدعم" value={c.filter} onChange={e => c.setFilter(e.target.value as typeof c.filter)}>
+            <option value="all">كل الحالات</option><option value="open">مفتوحة</option><option value="progress">قيد المتابعة</option><option value="closed">مغلقة</option>
+          </select>
+          <button type="button" className="btn light small" disabled={c.loading} onClick={() => void c.load()}><RefreshCcw size={15} aria-hidden="true"/> تحديث</button>
+        </div>
+      </div>
+      {c.loading && <p role="status" className="kooma-live-muted">جارٍ جلب التذاكر من الخادم...</p>}
+      {!c.loading && !c.error && <>
+        <div className="admin-ticket-grid">{c.filtered.map(x => <button type="button" key={x.id} className="admin-ticket" onClick={() => c.open(x)}>
+          <div className="admin-ticket-main"><span className="admin-ticket-icon"><MessageSquare size={18}/></span><div><strong>{x.subject}</strong><small>{x.tenantName}</small>{x.number && <small><Ltr>{x.number}</Ltr></small>}</div></div>
+          <div className="admin-ticket-meta"><StatePill kind={statusKind(x.status)} label={ticketDisplayStatus(x)}/>{x.priority !== 'unknown' && <StatePill kind={x.priority} label={`أولوية ${ticketPriorityLabel[x.priority]}`}/>}<DateText value={x.updatedAt}/><ChevronLeft size={17}/></div>
+        </button>)}</div>
+        {c.filtered.length === 0 && <Empty title={c.items.length ? 'ماكو تذاكر تطابق البحث' : 'لا توجد تذاكر دعم على الخادم'}/>}
+      </>}
+    </section>
+
+    {t && <div className="modal-backdrop" dir="rtl" onMouseDown={e => { if (e.target === e.currentTarget) c.close(); }}>
+      <section className="modal compact-modal admin-ticket-dialog" role="dialog" aria-modal="true" aria-labelledby="ticket-title">
+        <div className="modal-header"><div><h2 id="ticket-title">{t.subject}</h2><p>{t.tenantName}{t.number && <> · <Ltr>{t.number}</Ltr></>} · <DateText value={t.createdAt}/></p></div><button type="button" className="icon-btn" aria-label="إغلاق" disabled={!!c.busy} onClick={c.close}><X size={18}/></button></div>
+        <div className="modal-body">
+          <div className="admin-ticket-details"><StatePill kind={statusKind(t.status)} label={ticketDisplayStatus(t)}/>{t.priority !== 'unknown' && <StatePill kind={t.priority} label={`أولوية ${ticketPriorityLabel[t.priority]}`}/>}{t.category && <span className="muted-pill">{t.category}</span>}{t.assignee && <span className="muted-pill">المسؤول: {t.assignee}</span>}</div>
+          {c.detailLoading && <p role="status" className="kooma-live-muted">جارٍ تحميل المحادثة...</p>}
+          {c.detailError && <ServiceState error={c.detailError}/>}
+          {t.body && <p className="admin-ticket-description">{t.body}</p>}
+          {t.messages.length > 0 && <ol className="kooma-ticket-thread" aria-label="المحادثة">{t.messages.map(m => <li key={m.id} className={m.fromPlatform ? 'is-platform' : 'is-tenant'}>
+            <div><strong>{m.fromPlatform ? `فريق KOOMA · ${m.author}` : m.author}</strong><DateText value={m.createdAt} withTime/></div><p>{m.body}</p></li>)}</ol>}
+          {!c.detailLoading && !t.messages.length && !c.detailError && <p className="kooma-live-muted">لا توجد ردود بعد.</p>}
+          <label className="admin-form-field">الرد على الشركة<textarea rows={4} maxLength={4000} value={c.reply} disabled={!!c.busy} onChange={e => c.setReply(e.target.value)} placeholder="اكتبي ردك هنا..."/>{c.fields.body?.map(m => <small key={m} className="error" role="alert">{m}</small>)}</label>
+          <div className="kooma-ticket-actions">
+            <label className="admin-form-field">حالة التذكرة<select value={c.status} disabled={!!c.busy} onChange={e => c.setStatus(e.target.value as typeof c.status)}>
+              {c.status === '' && <option value="">— غير معروفة —</option>}<option value="open">مفتوحة</option><option value="progress">قيد المتابعة</option><option value="closed">مغلقة</option></select>{c.fields.status?.map(m => <small key={m} className="error" role="alert">{m}</small>)}</label>
+            <button type="button" className="btn light" disabled={!!c.busy || !c.status || c.status === t.status} onClick={() => void c.saveStatus()}>{c.busy === 'status' ? 'جارٍ الحفظ...' : 'حفظ الحالة'}</button>
+          </div>
+          {c.formError && <p role="alert" className="kooma-live-error">{c.formError}</p>}
+          {c.notice && <p role="status" className="kooma-live-success">{c.notice}</p>}
+        </div>
+        <div className="modal-footer"><button type="button" className="btn light" disabled={!!c.busy} onClick={c.close}>إغلاق</button><button type="button" className="btn blue" disabled={!!c.busy || c.reply.trim().length < 2} onClick={() => void c.sendReply()}><Send size={16} aria-hidden="true"/>{c.busy === 'reply' ? 'جارٍ الإرسال...' : 'إرسال الرد'}</button></div>
+      </section>
+    </div>}
   </>;
 }

@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import {UserRound, MoreHorizontal, PauseCircle, PlayCircle, CalendarDays, KeyRound, X, AlertTriangle, Check, Info} from 'lucide-react';
 import type {Company} from '../models/company.response';
 import '../../../shared/theme/companyAdminAccess.css';
+import {Ltr,NumberInput} from '../../../shared/format/index';
 
 import type {CompanyActionKind} from '../models/company.action';
 export type {CompanyActionKind} from '../models/company.action';
@@ -52,7 +53,7 @@ export function CompanyActionMenu({ user,company, onSelect }: {
   return <>
     <button type="button" ref={buttonRef} className="btn light small kooma-company-more" aria-label={`إجراءات ${company.name}`} aria-haspopup="menu" aria-expanded={open} onClick={toggle}><MoreHorizontal size={19}/> <span>إجراءات</span></button>
     {open && createPortal(<div ref={menuRef} role="menu" aria-label={`إجراءات ${company.name}`} className="kooma-action-list" style={coords} dir="rtl">
-      <div className="kooma-action-company"><strong>{company.name}</strong><small dir="ltr">{company.id}</small></div>
+      <div className="kooma-action-company"><strong>{company.name}</strong><small><Ltr>{company.id}</Ltr></small></div>
       {actions.filter(a=>hasPermission(user,a.kind==='trial'?'manageSubscriptions':'manageTenants')).map(({kind,name,icon:Icon,danger})=><button type="button" role="menuitem" className={danger?'kooma-danger-item':''} key={kind} onClick={()=>{setOpen(false);onSelect(kind);}}><Icon size={18}/>{name}</button>)}
     </div>,document.body)}
   </>;
@@ -86,11 +87,11 @@ export function CompanyActionDialog({ company, action, onClose, onConfirm }: {
   }
   return <div className="modal-backdrop" onMouseDown={e=>{if(!busy&&e.target===e.currentTarget)onClose();}} dir="rtl">
     <section className="modal compact-modal kooma-access-modal" role="dialog" aria-modal="true" aria-labelledby="company-access-title">
-      <div className="modal-header"><div><h2 id="company-access-title">{labels[action]}</h2><p>{company.name} · {company.id}</p></div><button type="button" className="icon-btn" disabled={busy} aria-label="إغلاق" onClick={onClose}><X size={20}/></button></div>
+      <div className="modal-header"><div><h2 id="company-access-title">{labels[action]}</h2><p>{company.name} · <Ltr>{company.id}</Ltr></p></div><button type="button" className="icon-btn" disabled={busy} aria-label="إغلاق" onClick={onClose}><X size={20}/></button></div>
       <div className="modal-body kooma-access-body">
         {action==='trial' && <>
           <p>حددي مدة الفترة التجريبية. يبدأ احتسابها من تاريخ تنفيذ الطلب في النظام.</p>
-          <label className="kooma-access-field">مدة التجربة بالأيام<input type="number" disabled={busy} min={1} max={90} step={1} value={days} onChange={e=>setDays(Number(e.target.value))}/></label>
+          <label className="kooma-access-field">مدة التجربة بالأيام<NumberInput disabled={busy} min={1} max={90} maxDigits={2} value={days} onValueChange={v=>setDays(v??0)}/></label>
           <div className="kooma-day-buttons">{[3,7,14,30].map(n=><button type="button" key={n} disabled={busy} className={days===n?'selected':''} onClick={()=>setDays(n)}>{n} أيام</button>)}</div>
           {company.subscriptionStatus==='active'&&<p className="kooma-access-caution"><AlertTriangle size={17}/> تملك الشركة اشتراكاً مدفوعاً فعّالاً؛ لا يمكن استبداله بفترة تجريبية.</p>}
           {company.status==='suspended'&&<p className="kooma-access-caution"><Info size={17}/> قد يؤدي بدء الفترة التجريبية إلى تغيير حالة الشركة واشتراكها الحالي. راجعي التفاصيل قبل التأكيد.</p>}

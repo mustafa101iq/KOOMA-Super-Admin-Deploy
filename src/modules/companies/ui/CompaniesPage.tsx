@@ -8,6 +8,7 @@ import {planLabel} from '../../../mocks/data';
 import {statusText} from '../../../shared/ui/Metric';
 import {SectionHero,StatTile} from '../../../shared/ui/SectionHero';
 import {initial,knownPlace,licenseHint,shortId,usageTone} from '../../../shared/ui/companyDisplay';
+import {DateText,Ltr,Ratio,formatCount} from '../../../shared/format/index';
 import {CompanyActionMenu,type CompanyActionKind} from './CompanyAdminAccess';
 
 type Filter = 'all' | Status;
@@ -53,8 +54,8 @@ export function Companies({ user,companies,onNew,openCompany,onAction,globalQuer
         {hasPermission(user,'manageTenants')&&<button type="button" className="sx-btn sx-btn-primary" onClick={onNew}><Plus size={17} aria-hidden="true"/> إضافة شركة جديدة</button>}
         {hasFilters&&<button type="button" className="sx-btn sx-btn-ghost" onClick={reset}><X size={16} aria-hidden="true"/> إلغاء الفلاتر</button>}
       </>}
-      meter={{icon:Users,label:'سعة المشتركين المستخدمة',value:totals.subscribers.toLocaleString('en-US'),caption:`من سعة إجمالية ${totals.capacity.toLocaleString('en-US')} مشترك حسب الباقات`,percent:usagePercent(totals.subscribers,totals.capacity),
-        facts:[{label:'الأبراج المسجلة',value:totals.towers.toLocaleString('en-US'),sub:`/ ${totals.towerLimit.toLocaleString('en-US')}`},{label:'تراخيص تنتهي خلال 14 يوم',value:totals.expiringSoon.toLocaleString('en-US')}]}}
+      meter={{icon:Users,label:'سعة المشتركين المستخدمة',value:formatCount(totals.subscribers),caption:`من سعة إجمالية ${formatCount(totals.capacity)} مشترك حسب الباقات`,percent:usagePercent(totals.subscribers,totals.capacity),
+        facts:[{label:'الأبراج المسجلة',value:formatCount(totals.towers),sub:`/ ${formatCount(totals.towerLimit)}`},{label:'تراخيص تنتهي خلال 14 يوم',value:formatCount(totals.expiringSoon)}]}}
     />
 
     <div className="sx-tiles" role="group" aria-label="تصفية الشركات حسب الحالة">
@@ -76,7 +77,7 @@ export function Companies({ user,companies,onNew,openCompany,onAction,globalQuer
         </label>
         <div className="sx-segments" role="group" aria-label="تصفية حسب الحالة">
           {filters.map(f=><button key={f.value} type="button" aria-pressed={filter===f.value} className={filter===f.value?'is-active':''} onClick={()=>setFilter(f.value)}>
-            {f.label}<span className="sx-count">{counts[f.value].toLocaleString('en-US')}</span>
+            {f.label}<span className="sx-count">{formatCount(counts[f.value])}</span>
           </button>)}
         </div>
       </div>
@@ -85,12 +86,12 @@ export function Companies({ user,companies,onNew,openCompany,onAction,globalQuer
         <table className="sx-table">
           <thead><tr><th>الشركة والمالك</th><th>الباقة</th><th>المشتركون</th><th>الأبراج</th><th>الحالة</th><th>الترخيص</th><th><span className="sx-sr">الإجراءات</span></th></tr></thead>
           <tbody>{filtered.map(c=>{const pct=usagePercent(c.subscribers,c.limit);const towerPct=usagePercent(c.towers,c.towerLimit);const hint=licenseHint(c.expiry);const place=knownPlace(c);return <tr key={c.id}>
-            <td><button type="button" className="sx-company" onClick={()=>openCompany(c)} title={`#${c.id}`}><span className="sx-avatar" aria-hidden="true">{initial(c.name)}</span><span><strong>{c.name}</strong><small className="sx-sub">{c.owner}{place&&<><span aria-hidden="true">·</span><MapPin size={11} aria-hidden="true"/>{place}</>}<span aria-hidden="true">·</span><span dir="ltr">#{shortId(c.id)}</span></small></span></button></td>
+            <td><button type="button" className="sx-company" onClick={()=>openCompany(c)} title={`#${c.id}`}><span className="sx-avatar" aria-hidden="true">{initial(c.name)}</span><span><strong>{c.name}</strong><small className="sx-sub">{c.owner}{place&&<><span aria-hidden="true">·</span><MapPin size={11} aria-hidden="true"/>{place}</>}<span aria-hidden="true">·</span><Ltr>#{shortId(c.id)}</Ltr></small></span></button></td>
             <td><span className="sx-plan">{planLabel(c.package)}</span></td>
-            <td><div className={`sx-usage tone-${usageTone(pct)}`}><div className="sx-usage-top"><span dir="ltr">{c.subscribers.toLocaleString('en-US')} / {c.limit.toLocaleString('en-US')}</span><b>{pct}%</b></div><div className="sx-bar" role="progressbar" aria-label={`استخدام سعة المشتركين في ${c.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><span style={{width:`${pct}%`}}/></div></div></td>
-            <td><div className={`sx-usage compact tone-${usageTone(towerPct)}`}><div className="sx-usage-top"><span dir="ltr">{c.towers} / {c.towerLimit}</span></div><div className="sx-bar" aria-hidden="true"><span style={{width:`${towerPct}%`}}/></div></div></td>
+            <td><div className={`sx-usage tone-${usageTone(pct)}`}><div className="sx-usage-top"><Ratio used={c.subscribers} total={c.limit}/><b>{pct}%</b></div><div className="sx-bar" role="progressbar" aria-label={`استخدام سعة المشتركين في ${c.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><span style={{width:`${pct}%`}}/></div></div></td>
+            <td><div className={`sx-usage compact tone-${usageTone(towerPct)}`}><div className="sx-usage-top"><Ratio used={c.towers} total={c.towerLimit}/></div><div className="sx-bar" aria-hidden="true"><span style={{width:`${towerPct}%`}}/></div></div></td>
             <td><span className={`status ${c.status}`}>{statusText[c.status]}</span></td>
-            <td><span className="sx-date" dir="ltr">{c.expiry||'—'}</span>{hint&&<small className={`sx-hint tone-${hint.tone}`}>{hint.text}</small>}</td>
+            <td><span className="sx-date"><DateText value={c.expiry}/></span>{hint&&<small className={`sx-hint tone-${hint.tone}`}>{hint.text}</small>}</td>
             <td><div className="kooma-company-action-controls sx-actions"><button type="button" className="sx-link-btn" onClick={()=>openCompany(c)}>التفاصيل <ChevronLeft size={14} aria-hidden="true"/></button><CompanyActionMenu user={user} company={c} onSelect={kind=>onAction(c,kind)}/></div></td>
           </tr>;})}</tbody>
         </table>
@@ -104,10 +105,10 @@ export function Companies({ user,companies,onNew,openCompany,onAction,globalQuer
           </div>
           <div className="sx-card-facts">
             <div><span>الباقة</span><strong>{planLabel(c.package)}</strong></div>
-            <div><span><RadioTower size={12} aria-hidden="true"/> الأبراج</span><strong dir="ltr">{c.towers} / {c.towerLimit}</strong></div>
-            <div><span><CalendarClock size={12} aria-hidden="true"/> الترخيص</span><strong dir="ltr">{c.expiry||'—'}</strong>{hint&&<small className={`sx-hint tone-${hint.tone}`}>{hint.text}</small>}</div>
+            <div><span><RadioTower size={12} aria-hidden="true"/> الأبراج</span><strong><Ratio used={c.towers} total={c.towerLimit}/></strong></div>
+            <div><span><CalendarClock size={12} aria-hidden="true"/> الترخيص</span><strong><DateText value={c.expiry}/></strong>{hint&&<small className={`sx-hint tone-${hint.tone}`}>{hint.text}</small>}</div>
           </div>
-          <div className={`sx-usage tone-${usageTone(pct)}`}><div className="sx-usage-top"><span><Users size={12} aria-hidden="true"/> المشتركون <span dir="ltr">{c.subscribers.toLocaleString('en-US')} / {c.limit.toLocaleString('en-US')}</span></span><b>{pct}%</b></div><div className="sx-bar" role="progressbar" aria-label={`استخدام سعة المشتركين في ${c.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><span style={{width:`${pct}%`}}/></div></div>
+          <div className={`sx-usage tone-${usageTone(pct)}`}><div className="sx-usage-top"><span><Users size={12} aria-hidden="true"/> المشتركون <Ratio used={c.subscribers} total={c.limit}/></span><b>{pct}%</b></div><div className="sx-bar" role="progressbar" aria-label={`استخدام سعة المشتركين في ${c.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><span style={{width:`${pct}%`}}/></div></div>
           <div className="kooma-company-action-controls sx-card-actions"><button type="button" className="sx-btn sx-btn-dark" onClick={()=>openCompany(c)}>عرض التفاصيل <ChevronLeft size={16} aria-hidden="true"/></button><CompanyActionMenu user={user} company={c} onSelect={kind=>onAction(c,kind)}/></div>
         </article>;})}
       </div>}
@@ -120,7 +121,7 @@ export function Companies({ user,companies,onNew,openCompany,onAction,globalQuer
       </div>}
 
       <div className="sx-footer" role="status">
-        <span>عرض <strong>{filtered.length.toLocaleString('en-US')}</strong> من <strong>{companies.length.toLocaleString('en-US')}</strong> شركة</span>
+        <span>عرض <strong>{formatCount(filtered.length)}</strong> من <strong>{formatCount(companies.length)}</strong> شركة</span>
         {hasFilters&&filtered.length>0&&<button type="button" className="sx-text-btn" onClick={reset}>إعادة ضبط البحث والفلاتر</button>}
       </div>
     </article>

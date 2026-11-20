@@ -77,9 +77,16 @@ export const operationsApi={
 
 };
 
-export interface Announcement {id:string;title:string;body:string;audience:string;status:string;date:string;recipients:number;}
+/** recipients is null when the server does not report it (the live API currently does not). */
+export interface Announcement {id:string;title:string;body:string;audience:string;status:string;date:string;recipients:number|null;author?:string;allTenants?:boolean|null;tenantIds?:string[];}
 
+/** Form input (UI only). The wire format is AnnouncementCreateRequest/UpdateRequest below. */
 export interface AnnouncementInput {title:string;body:string;audience:string;}
+
+/** Swagger: CreatePlatformAnnouncementRequest (title max 200, body required). */
+export interface AnnouncementCreateRequest {title:string;body:string;all_tenants:boolean;tenant_ids?:string[];publish:boolean;}
+/** Swagger: UpdatePlatformAnnouncementRequest (all fields optional). */
+export interface AnnouncementUpdateRequest {title?:string;body?:string;status?:string;all_tenants?:boolean;tenant_ids?:string[];}
 
 export interface TenantActivity {id:string;actor:string;action:string;subject:string;detail:string|null;date:string;source:string;tenant_id:string;}
 
@@ -87,12 +94,13 @@ export const contentApi={
 
   announcements:(token:string)=>requestPlatform<Announcement[]>('/announcements',{accessToken:token}),
 
-  publish:(token:string,input:AnnouncementInput)=>requestPlatform<Announcement>('/announcements',{method:'POST',accessToken:token,body:JSON.stringify(input)}),
+  publish:(token:string,input:AnnouncementCreateRequest)=>requestPlatform<Announcement>('/announcements',{method:'POST',accessToken:token,body:JSON.stringify(input)}),
 
-  edit:(token:string,id:string,input:AnnouncementInput)=>requestPlatform<{updated:number}>(`/announcements/${encodeURIComponent(id)}`,{method:'PATCH',accessToken:token,body:JSON.stringify(input)}),
+  edit:(token:string,id:string,input:AnnouncementUpdateRequest)=>requestPlatform<{updated:number}>(`/announcements/${encodeURIComponent(id)}`,{method:'PATCH',accessToken:token,body:JSON.stringify(input)}),
 
   remove:(token:string,id:string)=>requestPlatform<{deleted:number}>(`/announcements/${encodeURIComponent(id)}`,{method:'DELETE',accessToken:token}),
 
-  activity:(token:string)=>requestPlatform<TenantActivity[]>('/tenant-activity',{accessToken:token}),
+  /** Paged on the server (meta.total); page/per_page are optional so the bare call stays unchanged. */
+  activity:(token:string,page?:number,perPage?:number)=>requestPlatform<TenantActivity[]>(page?`/tenant-activity?page=${page}&per_page=${perPage??100}`:'/tenant-activity',{accessToken:token}),
 
 };

@@ -8,6 +8,6 @@ function visit(dir){for(const file of fs.readdirSync(dir,{withFileTypes:true})){
 }}}
 visit(path.join(root,'modules'));assert(checked>20);console.log('PASS '+checked+' UI files respect HTTP boundaries');
 const main=fs.readFileSync(path.join(root,'main.tsx'),'utf8');const styles=[...main.matchAll(/import '([^']+\.css)'/g)].map(m=>m[1]);
-assert.deepEqual(styles,['styles','presentation','mobile-v52','polish-v6','studio-v7','atelier-v8','final-v8.1','mobile-refinement-v8.2','live-api','network-monitor','integration-fixes'].map(n=>'./shared/theme/'+n+'.css'));
+assert.deepEqual(styles,['styles','presentation','mobile-v52','polish-v6','studio-v7','atelier-v8','final-v8.1','mobile-refinement-v8.2','live-api','dashboard-home','network-monitor','integration-fixes','login-screen','pages-pro','rtl-format'].map(n=>'./shared/theme/'+n+'.css'));
 console.log('PASS global stylesheet cascade retained');
 const app=fs.readFileSync(path.join(root,'app/App.tsx'),'utf8');assert(!/useQuery\(|requestPlatform\(|fetch\(/.test(app));assert(app.includes('key={session.scope}'));assert(!fs.existsSync(path.join(root,'modules/platform')));console.log('PASS composition root remounts private feature state per session');

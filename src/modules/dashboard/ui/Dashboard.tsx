@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowUpRight, BadgeCheck, Building2, CheckCircle2, ChevronLeft, CircleAlert, Clock3, CreditCard, Download, LayoutDashboard, MessageSquare, Plus, RadioTower, Server, Users, Wallet } from 'lucide-react';
 import type { Company } from '../../../mocks/data';
 import {revenueMonths,planLabel,getDemoMrr} from '../../../mocks/data';
-import {formatIqd as money} from '../../../core/money';
+import {formatMoney as money,formatCount,formatNumber} from '../../../shared/format/index';
 import {Metric,statusText} from '../../../shared/ui/Metric';
 function RevenueChart() {
   const max = Math.max(...revenueMonths.map(m => m.total));
@@ -15,7 +15,7 @@ function RevenueChart() {
         <div className="stack pro" style={{height:`${month.pro * 100}%`}}/>
         <div className="stack start" style={{height:`${month.start * 100}%`}}/>
       </div>
-      <span className="bar-label">{month.label}</span><strong className="bar-sum">{(month.total/1000000).toFixed(2)} م</strong>
+      <span className="bar-label">{month.label}</span><strong className="bar-sum">{formatNumber(month.total/1000000,{maxFractionDigits:2})} م</strong>
     </div>)}</div></div>
     <div className="mini-stats">
       <div><span>العملة الرسمية</span><strong>IQD</strong><small>كل المبالغ بالدينار العراقي</small></div>
@@ -74,7 +74,7 @@ export function Dashboard({ companies, onNew, openCompany, goCompanies, onInfo }
         <div className="v82-overview-console">
           <div className="v82-overview-top"><span>KOOMA / OVERVIEW</span><span className="v82-data-pulse"/></div>
           <small>الشركات في عينة العرض</small>
-          <strong>{companies.length.toLocaleString('en-US')}<span> ISP</span></strong>
+          <strong>{formatCount(companies.length)}<span> ISP</span></strong>
           <div className="v82-overview-rule" aria-hidden="true"><span/><span/><span/><span/><span/><span/><span/><span/></div>
           <div className="v82-overview-foot"><span>PLATFORM PREVIEW</span><span>01 / 03</span></div>
         </div>
@@ -86,7 +86,7 @@ export function Dashboard({ companies, onNew, openCompany, goCompanies, onInfo }
       <Metric label="الشركات الفعالة" value={String(active)} icon={CheckCircle2} tone="green" foot="حالة الشبكة والاشتراك فعالة" chip="عينة تجريبية"/>
       <Metric label="الشركات التجريبية (Trial)" value={String(trial)} icon={Clock3} tone="gray" foot="status = trial" chip="عينة تجريبية"/>
       <Metric label="الشركات الموقوفة" value={String(paused)} icon={CircleAlert} tone="red" foot="tenant.status = suspended" chip="عينة تجريبية"/>
-      <Metric label="المشتركون عبر المنظومة" value={subscribers.toLocaleString('en-US')} icon={Users} foot="مجموع مشتركي العينة" chip="بيانات تجريبية"/>
+      <Metric label="المشتركون عبر المنظومة" value={formatCount(subscribers)} icon={Users} foot="مجموع مشتركي العينة" chip="بيانات تجريبية"/>
       <Metric label="الأبراج المسجلة" value={String(towers)} icon={RadioTower} tone="gray" foot="بدون ادعاء اتصال MikroTik فعلي" chip="عينة تجريبية"/>
       <Metric label="الإيراد الشهري المتكرر (MRR)" value={money(getDemoMrr(companies))} icon={Wallet} tone="green" foot="تقدير الاشتراكات الفعالة في العينة" chip="ليس تحصيلاً حقيقياً"/>
       <Metric label="طلبات الترقية" value="—" icon={CreditCard} foot="تُجلب لاحقاً من API طلبات الترقية" chip="غير مربوط"/>

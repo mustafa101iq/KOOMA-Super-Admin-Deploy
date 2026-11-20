@@ -3,9 +3,8 @@ import {usePlanController} from '../controllers/usePlanController';
 import {ArrowLeft,Building2,Check,CheckCircle2,CircleAlert,Eye,Layers3,PencilLine,Plus,RadioTower,Search,ShieldAlert,SlidersHorizontal,Users,Wallet,X} from 'lucide-react';
 import type {PlatformPlan} from '../../../core/api/api.types';
 import type {Company} from '../../../mocks/data';
-import {formatIqd} from '../../../core/money';
+import {Ltr,Money,formatCount,formatMoney} from '../../../shared/format/index';
 import {Metric} from '../../../shared/ui/Metric';
-import {PlatformPaymentsPage} from '../../payments/ui/PlatformPaymentsPage';
 import {PlanEditor} from './PlanEditor';
 import {SectionHero} from '../../../shared/ui/SectionHero';
 
@@ -53,7 +52,7 @@ export function Plans({
       title="خطط اشتراك" accent="KOOMA SaaS"
       description="كل باقات المنصة بمكان واحد: التسعير بالدينار العراقي، حدود المشتركين والأبراج، وحالة التفعيل لكل خطة."
       actions={canManage?<button type="button" className="kooma-add-plan" disabled={saving || updatingId!==null} onClick={()=>openEditor()}><Plus size={18}/> إضافة باقة جديدة</button>:undefined}
-      meter={{icon:Wallet,label:live?'الإيراد الشهري التقديري':'إيراد العينة الشهري',value:live?(serverMrr===undefined?'—':formatIqd(serverMrr)):formatIqd(demoMrr),caption:live?'اشتراكات مدفوعة فعّالة وغير منتهية؛ ليس تحصيلاً فعلياً':'تقديري، لا يمثل فواتير حقيقية',
+      meter={{icon:Wallet,label:live?'الإيراد الشهري التقديري':'إيراد العينة الشهري',value:live?(serverMrr===undefined?'—':formatMoney(serverMrr)):formatMoney(demoMrr),caption:live?'اشتراكات مدفوعة فعّالة وغير منتهية؛ ليس تحصيلاً فعلياً':'تقديري، لا يمثل فواتير حقيقية',
         facts:[{label:'باقات فعّالة',value:String(activePlans),sub:`/ ${rows.length}`},{label:'الشركات المرتبطة',value:String(attachedTenants)}]}}
     />
 
@@ -61,7 +60,7 @@ export function Plans({
       <Metric label="الباقات في الكتالوج" value={String(rows.length)} icon={Layers3} foot={live?'إجمالي الباقات من الخادم':'إجمالي الباقات المسجلة في المعاينة'} chip={live?"API":"Demo"}/>
       <Metric label="باقات فعّالة" value={String(activePlans)} icon={CheckCircle2} tone="green" foot="متاحة للاشتراكات الجديدة" chip={live?"API":"فعّالة"}/>
       <Metric label="الشركات المرتبطة" value={String(attachedTenants)} icon={Building2} foot={live?'عدد الشركات بحسب الخادم':'من بيانات عرض الشركات المحلية'} chip={live?"API":"Demo"}/>
-      <Metric label={live?'الإيراد الشهري التقديري':'إيراد العينة الشهري'} value={live?(serverMrr===undefined?'—':formatIqd(serverMrr)):formatIqd(demoMrr)} icon={Wallet} foot={live?"اشتراكات مدفوعة فعالة وغير منتهية لشركات فعالة إدارياً؛ ليس تحصيلاً فعلياً":"تقديري، لا يمثل فواتير حقيقية"} chip={live?(serverMrr===undefined?"غير متاح":"API"):"تقديري"}/>
+      <Metric label={live?'الإيراد الشهري التقديري':'إيراد العينة الشهري'} value={live?(serverMrr===undefined?'—':formatMoney(serverMrr)):formatMoney(demoMrr)} icon={Wallet} foot={live?"اشتراكات مدفوعة فعالة وغير منتهية لشركات فعالة إدارياً؛ ليس تحصيلاً فعلياً":"تقديري، لا يمثل فواتير حقيقية"} chip={live?(serverMrr===undefined?"غير متاح":"API"):"تقديري"}/>
     </div>
 
     <section className="kooma-catalog-panel">
@@ -76,24 +75,24 @@ export function Plans({
         {visible.map((plan,index)=><article className={`kooma-catalog-card ${plan.id==='pro'?'featured':''} ${!plan.active?'inactive':''}`} key={plan.id}>
           <div className="kooma-plan-card-header"><div className="kooma-plan-brand"><div className="kooma-plan-icon"><Layers3 size={22}/></div><div><span className="kooma-plan-index">PLAN {String(index+1).padStart(2,'0')}</span><h3>{plan.name}</h3></div></div><span className={`kooma-plan-status ${plan.active?'active':'disabled'}`}>{plan.active?'فعّالة':'غير فعّالة'}</span></div>
           <p className="kooma-catalog-description">{plan.description || 'باقة من خطط KOOMA لإدارة خدمات الإنترنت.'}</p>
-          <div className="kooma-catalog-price"><strong>{formatIqd(plan.monthly_price)}</strong><span> / شهر</span></div>
+          <div className="kooma-catalog-price"><strong><Money value={plan.monthly_price}/></strong><span> / شهر</span></div>
           <div className="kooma-plan-divider"/>
           <div className="kooma-catalog-limits">
-            <div><span className="kooma-mini-icon"><Users size={17}/></span><span>سعة المشتركين</span><strong>{plan.subscriber_limit.toLocaleString('en-US')}</strong></div>
-            <div><span className="kooma-mini-icon"><RadioTower size={17}/></span><span>الأبراج المسموحة</span><strong>{plan.tower_limit.toLocaleString('en-US')}</strong></div>
+            <div><span className="kooma-mini-icon"><Users size={17}/></span><span>سعة المشتركين</span><strong>{formatCount(plan.subscriber_limit)}</strong></div>
+            <div><span className="kooma-mini-icon"><RadioTower size={17}/></span><span>الأبراج المسموحة</span><strong>{formatCount(plan.tower_limit)}</strong></div>
             <div><span className="kooma-mini-icon"><Building2 size={17}/></span><span>الشركات المرتبطة</span><strong>{plan.tenants_count}</strong></div>
           </div>
           {canManage&&<div className="kooma-plan-card-actions"><button type="button" className="kooma-plan-edit" disabled={saving || updatingId!==null} onClick={()=>openEditor(plan.id)}><PencilLine size={16}/> تعديل تفاصيل الباقة <ArrowLeft size={16}/></button>
             {plan.active ? <button type="button" className="kooma-plan-icon-action" title="تعطيل الباقة" aria-label={`تعطيل ${plan.name}`} disabled={saving || updatingId!==null} onClick={()=>disablePlan(plan)}><ShieldAlert size={18}/></button>
               : <button type="button" className="kooma-plan-icon-action activate" title="إعادة التفعيل" aria-label={`تفعيل ${plan.name}`} disabled={saving || updatingId!==null} onClick={()=>void activatePlan(plan)}><CheckCircle2 size={18}/></button>}
           </div>}
-          <div className="kooma-plan-meta"><span dir="ltr">{plan.id}</span><span>ترتيب العرض: {plan.sort_order}</span></div>
+          <div className="kooma-plan-meta"><Ltr>{plan.id}</Ltr><span>ترتيب العرض: {plan.sort_order}</span></div>
         </article>)}
       </div>
       {visible.length===0&&<div className="kooma-plan-empty"><Eye size={34}/><h3>ماكو باقات تطابق الفلاتر</h3><p>غيّري كلمات البحث أو اعرضي كل الحالات.</p><button type="button" className="btn light" onClick={()=>{setQuery('');setFilter('all');}}>إعادة ضبط البحث</button></div>}
       <div className="kooma-catalog-footer"><CircleAlert size={17}/><p>{live?'بيانات الباقات والتعديلات متصلة بـ Platform API. يخضع الحفظ لصلاحيات الأدمن وقيود الخادم.':'نسخة الواجهات التجريبية: الإضافة والتعديل والتفعيل محفوظة داخل جلسة المتصفح فقط.'}</p></div>
     </section>
-    <div className="kooma-plans-payment-section"><div className="kooma-subsection-heading"><Wallet size={20}/><div><h2>مدفوعات ترخيص KOOMA</h2><p>سجل عرض مستقل عن الدفعات الحقيقية لحين توافر API الفوترة المركزية.</p></div></div><PlatformPaymentsPage onInfo={onInfo} compact/></div>
+    <p className="kooma-plans-payment-note"><Wallet size={16} aria-hidden="true"/> فواتير تراخيص الباقات ودفعاتها الحقيقية موجودة في صفحة «المدفوعات والتحصيل» (مباشرة من الخادم).</p>
 
     {disableId&&disabling&&<div className="modal-backdrop" dir="rtl" onMouseDown={e=>{if(e.target===e.currentTarget && updatingId===null)setDisableId(null);}}>
       <section className="modal compact-modal kooma-disable-dialog" role="alertdialog" aria-modal="true" aria-labelledby="kooma-disable-title">

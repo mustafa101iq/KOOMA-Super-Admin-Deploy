@@ -4,6 +4,7 @@ import {ArrowRight, ChevronLeft, ChevronRight, FlaskConical, RefreshCcw, ShieldC
 
 import {PageMasthead,Empty,SearchBox} from '../../../shared/ui/platformSections';
 import {AuditPage} from './AuditPage';
+import {DateText,Ltr,formatCount} from '../../../shared/format/index';
 export function LiveActivity({token,canView}:{token:string;canView:boolean}){
  const {rows,loading,error,query,setQuery,actor,setActor,setPage,demo,setDemo,load,filtered,pages,current}=useLiveActivityController({token,canView});
  if(demo) return <>
@@ -11,7 +12,7 @@ export function LiveActivity({token,canView}:{token:string;canView:boolean}){
    <AuditPage/>
  </>;
  return <>
-   <PageMasthead dataSource="api" theme="audit" icon={ShieldCheck} eyebrow="ACTIVITY / 06" title="سجل أنشطة الشركات" description="نشاط الشركات المتاح من الخادم؛ ليس سجلاً أمنياً شاملاً لإجراءات Super Admin." metric={error?'غير متاح':String(rows.length)} metricLabel={error?'تعذر تحميل الخدمة':'آخر الأنشطة المتاحة'}
+   <PageMasthead dataSource="api" theme="audit" icon={ShieldCheck} eyebrow="ACTIVITY / 06" title="سجل أنشطة الشركات" description="نشاط الشركات المتاح من الخادم؛ ليس سجلاً أمنياً شاملاً لإجراءات Super Admin." metric={error?'غير متاح':formatCount(rows.length)} metricLabel={error?'تعذر تحميل الخدمة':'آخر الأنشطة المتاحة'}
      action={<button type="button" className="btn light" onClick={()=>setDemo(true)}><FlaskConical size={16} aria-hidden="true"/> فتح نموذج السجل الأمني التجريبي</button>}/>
    {!canView?<div className="kooma-live-disclaimer">تحتاج صلاحية viewPlatformStats لعرض أنشطة الشركات.</div>:
    <section className="panel admin-section-panel">
@@ -29,12 +30,12 @@ export function LiveActivity({token,canView}:{token:string;canView:boolean}){
      {filtered.length>0&&<ul className="sx-activity">{filtered.slice((current-1)*20,current*20).map(x=><li key={x.id} className="sx-activity-item">
        <span className="sx-activity-dot" aria-hidden="true"/>
        <div className="sx-activity-body">
-         <div className="sx-activity-head"><strong>{x.action}</strong><time dir="ltr">{x.date?x.date.slice(0,10):'—'}</time></div>
+         <div className="sx-activity-head"><strong>{x.action}</strong><DateText value={x.date}/></div>
          {x.detail&&<p>{x.detail}</p>}
-         <small>{x.actor} · {x.subject}{x.tenant_id&&<span dir="ltr" className="sx-activity-id"> · {x.tenant_id}</span>}</small>
+         <small>{x.actor} · {x.subject}{x.tenant_id&&<span className="sx-activity-id"> · <Ltr>{x.tenant_id}</Ltr></span>}</small>
        </div>
      </li>)}</ul>}
-     {pages>1&&<div className="sx-pager"><button type="button" className="btn light small" disabled={current<=1} onClick={()=>setPage(current-1)}><ChevronRight size={15} aria-hidden="true"/> السابق</button><span>صفحة {current} من {pages}</span><button type="button" className="btn light small" disabled={current>=pages} onClick={()=>setPage(current+1)}>التالي <ChevronLeft size={15} aria-hidden="true"/></button></div>}
+     {pages>1&&<div className="sx-pager"><button type="button" className="btn light small" disabled={current<=1} onClick={()=>setPage(current-1)}><ChevronRight size={15} aria-hidden="true"/> السابق</button><span>صفحة {formatCount(current)} من {formatCount(pages)}</span><button type="button" className="btn light small" disabled={current>=pages} onClick={()=>setPage(current+1)}>التالي <ChevronLeft size={15} aria-hidden="true"/></button></div>}
    </section>}
  </>;
 }

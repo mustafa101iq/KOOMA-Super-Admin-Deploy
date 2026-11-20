@@ -1,6 +1,8 @@
-/** KOOMA Backend stores integer IQD (never USD or floating point). */
+import {formatMoney} from '../shared/format/format';
+/** KOOMA Backend stores integer IQD (never USD or floating point).
+ * Kept for compatibility: delegates to the central formatting service. */
 export function formatIqd(value: number): string {
-  return `${Math.trunc(value).toLocaleString('en-US')} د.ع`;
+  return formatMoney(value);
 }
 export const isIraqiMobile = (s: string) => /^07\d{9}$/.test(s);
 export function toIsoLocalDate(date: Date): string {

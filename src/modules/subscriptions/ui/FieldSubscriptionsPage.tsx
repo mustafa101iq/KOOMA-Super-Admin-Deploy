@@ -4,6 +4,7 @@ import {Building2, CalendarClock, ChevronLeft, Gauge, Info, RadioTower, Search, 
 import {statusText} from '../../../shared/ui/Metric';
 import {SectionHero,StatTile} from '../../../shared/ui/SectionHero';
 import {initial,knownPlace,licenseHint,usageTone} from '../../../shared/ui/companyDisplay';
+import {DateText,Ratio,formatCount} from '../../../shared/format/index';
 import {type Company,planLabel} from '../../../mocks/data';
 
 type Filter = 'all' | Company['status'];
@@ -57,8 +58,8 @@ export function FieldSubscriptionsPage({ companies, onCompany }: { companies: Co
       title="الاشتراكات" accent="الميدانية"
       description="قراءة تشغيلية لسعة الشبكات: كم مشترك وبرج لدى كل شركة، وكم بقي من حدود ترخيصها."
       actions={<span className="sx-hero-note"><Info size={15} aria-hidden="true"/> أعداد مسجلة من Platform API، وليست اتصالاً حياً بالشبكة.</span>}
-      meter={{icon:Gauge,label:'استعمال السعة الإجمالية',value:`${subscribers.toLocaleString('en-US')} / ${capacity.toLocaleString('en-US')}`,caption:'مجموع المشتركين مقابل حدود باقات كل الشركات',percent:occupancy,
-        facts:[{label:'الأبراج المسجلة',value:towers.toLocaleString('en-US'),sub:`/ ${towerLimit.toLocaleString('en-US')}`},{label:'متوسط المشتركين لكل برج',value:avgPerTower.toLocaleString('en-US')}]}}
+      meter={{icon:Gauge,label:'استعمال السعة الإجمالية',value:<Ratio used={subscribers} total={capacity}/>,valueText:`${formatCount(subscribers)} من ${formatCount(capacity)}`,caption:'مجموع المشتركين مقابل حدود باقات كل الشركات',percent:occupancy,
+        facts:[{label:'الأبراج المسجلة',value:formatCount(towers),sub:`/ ${formatCount(towerLimit)}`},{label:'متوسط المشتركين لكل برج',value:formatCount(avgPerTower)}]}}
     />
 
     <div className="sx-tiles">
@@ -81,7 +82,7 @@ export function FieldSubscriptionsPage({ companies, onCompany }: { companies: Co
         </label>
         <div className="sx-segments" role="group" aria-label="تصفية حسب الحالة">
           {filters.map(f=><button key={f.value} type="button" aria-pressed={status===f.value} className={status===f.value?'is-active':''} onClick={()=>setStatus(f.value)}>
-            {f.label}<span className="sx-count">{counts[f.value].toLocaleString('en-US')}</span>
+            {f.label}<span className="sx-count">{formatCount(counts[f.value])}</span>
           </button>)}
         </div>
       </div>
@@ -94,14 +95,14 @@ export function FieldSubscriptionsPage({ companies, onCompany }: { companies: Co
             <span><strong>{c.name}</strong><small>{c.owner}{place&&` · ${place}`} · {planLabel(c.package)}</small></span>
           </button>
           <div className={`sx-usage sx-row-usage tone-${usageTone(pct)}`}>
-            <div className="sx-usage-top"><span><Users size={12} aria-hidden="true"/> المشتركون <span dir="ltr">{c.subscribers.toLocaleString('en-US')} / {c.limit.toLocaleString('en-US')}</span></span><b>{pct}%</b></div>
+            <div className="sx-usage-top"><span><Users size={12} aria-hidden="true"/> المشتركون <Ratio used={c.subscribers} total={c.limit}/></span><b>{pct}%</b></div>
             <div className="sx-bar" role="progressbar" aria-label={`استخدام سعة المشتركين في ${c.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><span style={{width:`${pct}%`}}/></div>
           </div>
           <div className={`sx-usage compact sx-row-towers tone-${usageTone(towerPct)}`}>
-            <div className="sx-usage-top"><span><RadioTower size={12} aria-hidden="true"/> <span dir="ltr">{c.towers} / {c.towerLimit}</span></span></div>
+            <div className="sx-usage-top"><span><RadioTower size={12} aria-hidden="true"/> <Ratio used={c.towers} total={c.towerLimit}/></span></div>
             <div className="sx-bar" aria-hidden="true"><span style={{width:`${towerPct}%`}}/></div>
           </div>
-          <div className="sx-row-license"><span className="sx-date" dir="ltr"><CalendarClock size={12} aria-hidden="true"/> {c.expiry||'—'}</span>{hint&&<small className={`sx-hint tone-${hint.tone}`}>{hint.text}</small>}</div>
+          <div className="sx-row-license"><span className="sx-date"><CalendarClock size={12} aria-hidden="true"/> <DateText value={c.expiry}/></span>{hint&&<small className={`sx-hint tone-${hint.tone}`}>{hint.text}</small>}</div>
           <span className={`status ${c.status} sx-row-status`}>{statusText[c.status]}</span>
           <button type="button" className="sx-link-btn sx-row-open" onClick={()=>onCompany(c)} aria-label={`عرض ملف ${c.name}`}>الملف <ChevronLeft size={14} aria-hidden="true"/></button>
         </li>;})}
@@ -115,7 +116,7 @@ export function FieldSubscriptionsPage({ companies, onCompany }: { companies: Co
       </div>}
 
       <div className="sx-footer" role="status">
-        <span>عرض <strong>{list.length.toLocaleString('en-US')}</strong> من <strong>{companies.length.toLocaleString('en-US')}</strong> شركة</span>
+        <span>عرض <strong>{formatCount(list.length)}</strong> من <strong>{formatCount(companies.length)}</strong> شركة</span>
         {hasFilters&&list.length>0?<button type="button" className="sx-text-btn" onClick={reset}>إعادة ضبط البحث والفلاتر</button>:<span>لا توجد حالياً مراقبة حية لاتصال الأبراج أو أجهزة MikroTik.</span>}
       </div>
     </article>

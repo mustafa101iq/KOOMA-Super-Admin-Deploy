@@ -11,7 +11,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import type { PlatformDashboard } from '../../../core/api/api.types';
-import { formatIqd } from '../../../core/money';
+import { Money } from '../../../shared/format/index';
 
 function formatPlanName(planId: string) {
   if (!planId) return 'غير محدد';
@@ -148,7 +148,7 @@ export function LiveDashboard({
                 <Wallet size={15} aria-hidden="true" />
                 MRR التقديري
               </span>
-              <strong>{formatIqd(data.estimated_mrr)}</strong>
+              <strong><Money value={data.estimated_mrr}/></strong>
               <small>اشتراكات فعّالة غير منتهية · ليس تحصيلاً فعلياً</small>
             </div>
             <div className="home-pulse-health">

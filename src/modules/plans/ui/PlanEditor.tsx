@@ -2,7 +2,7 @@ import {usePlanEditorController} from '../controllers/usePlanEditorController';
 
 import {ArrowRight,BadgeCheck,Check,ChevronLeft,CircleAlert,Hash,Info,Layers3,RadioTower,ShieldCheck,Sparkles,Users,Wallet} from 'lucide-react';
 import type {PlatformPlan} from '../../../core/api/api.types';
-import {formatIqd} from '../../../core/money';
+import {Ltr,Money,NumberInput,formatCount} from '../../../shared/format/index';
 
 import type {PlanDraft} from '../models/plan.form';
 export type {PlanDraft} from '../models/plan.form';
@@ -51,19 +51,19 @@ export function PlanEditor({
           <div className="kooma-form-section-head"><span className="kooma-step">02</span><div><h2>التسعير وحدود الاستخدام</h2><p>الحدود الرسمية تتبع حقول Backend Platform</p></div><Wallet size={21}/></div>
           <div className="kooma-fields-grid">
             <label className="kooma-form-field kooma-field-wide"><span>السعر الشهري (دينار عراقي) <b>*</b></span>
-              <div className="kooma-amount-input"><input name="monthly-price" type="number" inputMode="numeric" min={1} step={1} value={draft.monthly_price || ''} onChange={e=>update('monthly_price',Number(e.target.value))} placeholder="مثلاً 1500000" required/><span>د.ع</span></div>
+              <div className="kooma-amount-input"><NumberInput name="monthly-price" min={1} max={2147483647} maxDigits={10} zeroAsEmpty value={draft.monthly_price} onValueChange={v=>update('monthly_price',v??0)} placeholder="مثلاً 1,500,000" required/><span>د.ع</span></div>
               <small>العملة المعتمدة: IQD — بدون أسعار بالدولار أو خصومات غير معرّفة.</small></label>
             <label className="kooma-form-field"><span>الحد الأقصى للمشتركين <b>*</b></span>
-              <input name="subscriber-limit" type="number" inputMode="numeric" min={1} step={1} value={draft.subscriber_limit || ''} onChange={e=>update('subscriber_limit',Number(e.target.value))} placeholder="مثلاً 5000" required/></label>
+              <NumberInput name="subscriber-limit" min={1} max={2147483647} maxDigits={10} zeroAsEmpty value={draft.subscriber_limit} onValueChange={v=>update('subscriber_limit',v??0)} placeholder="مثلاً 5,000" required/></label>
             <label className="kooma-form-field"><span>الحد الأقصى للأبراج <b>*</b></span>
-              <input name="tower-limit" type="number" inputMode="numeric" min={1} step={1} value={draft.tower_limit || ''} onChange={e=>update('tower_limit',Number(e.target.value))} placeholder="مثلاً 50" required/></label>
+              <NumberInput name="tower-limit" min={1} max={2147483647} maxDigits={10} zeroAsEmpty value={draft.tower_limit} onValueChange={v=>update('tower_limit',v??0)} placeholder="مثلاً 50" required/></label>
           </div>
         </div>
         <div className="kooma-edit-section">
           <div className="kooma-form-section-head"><span className="kooma-step">03</span><div><h2>النشر والترتيب</h2><p>التحكم بظهور الباقة في الكتالوج</p></div><ShieldCheck size={21}/></div>
           <div className="kooma-status-row"><div><strong>حالة الباقة</strong><small>الباقة غير الفعّالة تبقى محفوظة، لكنها غير متاحة للاشتراكات الجديدة.</small></div>
             <label className="kooma-toggle-wrap"><input type="checkbox" checked={draft.active} onChange={e=>update('active',e.target.checked)}/><span>{draft.active ? 'فعّالة' : 'غير فعّالة'}</span></label></div>
-          <label className="kooma-form-field kooma-sort-field"><span>ترتيب الظهور</span><input type="number" min={0} step={1} value={draft.sort_order} onChange={e=>update('sort_order',Number(e.target.value))}/>{fieldErrors.sort_order?.length&&<small className="error" role="alert">{fieldErrors.sort_order.join(" ")}</small>}</label>
+          <label className="kooma-form-field kooma-sort-field"><span>ترتيب الظهور</span><NumberInput name="sort-order" min={0} maxDigits={6} value={draft.sort_order} onValueChange={v=>update('sort_order',v??0)}/>{fieldErrors.sort_order?.length&&<small className="error" role="alert">{fieldErrors.sort_order.join(" ")}</small>}</label>
         </div>
         {error && <div role="alert" className="kooma-plan-error"><CircleAlert size={18}/>{error}</div>}
         {serverError && <div role="alert" className="kooma-plan-error"><CircleAlert size={18}/>{serverError}</div>}
@@ -73,10 +73,10 @@ export function PlanEditor({
         <div className="kooma-preview-sticky"><div className="kooma-preview-label"><span><BadgeCheck size={16}/> معاينة مباشرة</span><small>تتحدث أثناء الكتابة</small></div>
           <div className="kooma-live-plan" aria-label="معاينة الباقة"><div className="kooma-live-top"><div className="kooma-live-emblem"><Layers3 size={23}/></div><span className={`kooma-live-status ${draft.active?'is-active':'is-inactive'}`}>{draft.active ? 'فعّالة' : 'غير فعّالة'}</span></div>
             <p className="kooma-live-caption">KOOMA · ISP OS</p><h2>{draft.name || 'اسم الباقة الجديدة'}</h2><p className="kooma-live-description">{draft.description?.trim() || 'هنا راح يظهر وصف مختصر يوضح مزايا هذه الباقة.'}</p>
-            <div className="kooma-live-price"><strong>{formatIqd(draft.monthly_price)}</strong><span>شهرياً</span></div>
+            <div className="kooma-live-price"><strong><Money value={draft.monthly_price}/></strong><span>شهرياً</span></div>
             <div className="kooma-live-divider"/>
-            <div className="kooma-live-capacity"><div><Users size={17}/><span>المشتركون</span><strong>{draft.subscriber_limit.toLocaleString('en-US')}</strong></div><div><RadioTower size={17}/><span>الأبراج</span><strong>{draft.tower_limit.toLocaleString('en-US')}</strong></div></div>
-            <div className="kooma-live-bottom"><Hash size={14}/><span dir="ltr">{draft.id || 'plan-id'}</span><span>ترتيب {draft.sort_order}</span></div>
+            <div className="kooma-live-capacity"><div><Users size={17}/><span>المشتركون</span><strong>{formatCount(draft.subscriber_limit)}</strong></div><div><RadioTower size={17}/><span>الأبراج</span><strong>{formatCount(draft.tower_limit)}</strong></div></div>
+            <div className="kooma-live-bottom"><Hash size={14}/><Ltr>{draft.id || 'plan-id'}</Ltr><span>ترتيب {formatCount(draft.sort_order)}</span></div>
           </div>
           <button type="button" className="kooma-preview-tip-head" aria-expanded={showTips} onClick={()=>setShowTips(v=>!v)}><Info size={17}/> قبل الحفظ <ChevronLeft size={16}/></button>
           {showTips && <div className="kooma-preview-tips"><p><Check size={15}/>{isLive ? 'سيُحفظ التغيير على خادم KOOMA عند نجاح الطلب.' : 'عرض تجريبي، لا يُنشئ باقة في السيرفر.'}</p><p><Check size={15}/> تعديل سعر باقة موجودة لا يغيّر اشتراكات الشركات الحالية تلقائياً.</p><p><Check size={15}/>{isLive ? 'الإضافة POST /plans والتعديل PATCH /plans/{id}.' : 'الحفظ محلي في جلسة المتصفح فقط.'}</p></div>}
