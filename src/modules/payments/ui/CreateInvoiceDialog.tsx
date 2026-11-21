@@ -19,7 +19,7 @@ export function CreateInvoiceDialog({draft, setDraft, confirmed, setConfirmed, c
       <div className="modal-body">
         <fieldset className="kooma-payment-form" disabled={busy}>
           <label className="admin-form-field">الشركة<select value={draft.tenantId} onChange={e => set({tenantId: e.target.value})} aria-invalid={!!fields.tenant_id?.length}>
-            <option value="">— اختاري الشركة —</option>
+            <option value="">— اختر الشركة —</option>
             {companies.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
           </select>{fieldError('tenant_id')}</label>
           <label className="admin-form-field">المبلغ (د.ع)<NumberInput value={draft.amount} onValueChange={v => set({amount: v})} maxDigits={10} max={2147483647} suffix="د.ع" placeholder="مثلاً 350,000" aria-invalid={!!fields.amount?.length}/>{fieldError('amount')}</label>

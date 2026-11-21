@@ -23,7 +23,7 @@ export function usePlatformStaffPanelController({token,ownId,canManage}:{token:s
   useEffect(()=>{if(canManage)void load();else setLoading(false);},[canManage,load]);
   async function create(){
     if(busy)return;
-    if(!form.name.trim()||!form.username.trim()||!form.phone.trim()||form.password.length<8){setError('أدخلي الاسم، اسم المستخدم، الهاتف وكلمة مرور من 8 أحرف على الأقل.');return;}
+    if(!form.name.trim()||!form.username.trim()||!form.phone.trim()||form.password.length<8){setError('أدخل الاسم، اسم المستخدم، الهاتف وكلمة مرور من 8 أحرف على الأقل.');return;}
     try{setBusy(true);setError('');setFieldErrors({});await operationsApi.createStaff(token,{...form,name:form.name.trim(),username:form.username.trim(),phone:form.phone.trim()});setShowCreate(false);setForm(empty);setMessage('تم إنشاء الموظف على الخادم.');await load();}
     catch(e){if(e instanceof PlatformApiError)setFieldErrors(validationFields(e.details));setError(e instanceof Error?e.message:'فشل إنشاء الموظف');}finally{setBusy(false);}
   }
@@ -35,7 +35,7 @@ export function usePlatformStaffPanelController({token,ownId,canManage}:{token:s
   }
   async function savePermissions(){
     if(!editing||busy)return;
-    if(editing.id===ownId){setError('لا تغيّرين صلاحيات حسابج من نفس الجلسة.');return;}
+    if(editing.id===ownId){setError('لا تغيّر صلاحيات حسابك من نفس الجلسة.');return;}
     try{setBusy(true);setError('');await operationsApi.setPermissions(token,editing.id,roles);setMessage('تم حفظ الصلاحيات في الخادم.');setEditing(null);await load();}
     catch(e){if(e instanceof PlatformApiError)setFieldErrors(validationFields(e.details));setError(e instanceof Error?e.message:'فشل تغيير الصلاحيات');}finally{setBusy(false);}
   }

@@ -14,15 +14,15 @@ export function LiveAnnouncements({token,canManage,companies=[]}:{token:string;c
   <PageMasthead dataSource="api" theme="announcements" icon={Megaphone} eyebrow="BROADCAST / 05" title="استوديو التعميمات"
    description="تعميمات داخل التطبيق لحسابات مالكي الشركات، مباشرة من الخادم؛ لا إرسال WhatsApp أو SMS أو إثبات Push."
    metric={loadError?'غير متاح':formatCount(items.length)} metricLabel={loadError?'تعذر تحميل الخدمة':'تعميمات محفوظة على الخادم'}/>
-  {!canManage?<div className="kf-service-state is-error" role="status"><strong>لا تملكين صلاحية</strong><span>تحتاج هذه الخدمة صلاحية manageTenants.</span></div>:<>
+  {!canManage?<div className="kf-service-state is-error" role="status"><strong>لا تملك صلاحية</strong><span>تحتاج هذه الخدمة صلاحية manageTenants.</span></div>:<>
   {loadError&&<ServiceState error={loadError} onRetry={()=>void load()} busy={loading}/>}
   {notice&&<p role="status" className="kooma-live-success">{notice}</p>}
   <div className="admin-editor-grid">
    <section className="panel admin-section-panel admin-compose" aria-labelledby="compose-title">
-    <div className="admin-panel-bar"><div><h2 id="compose-title">{editing?'تعديل التعميم':'إنشاء تعميم جديد'}</h2><p>{editing?'التعديل يغيّر النص للمستلمين السابقين؛ لا يعيد تحديد الجمهور.':'حددي العنوان والجمهور ثم أرسلي داخل التطبيق.'}</p></div><Megaphone size={22} aria-hidden="true"/></div>
+    <div className="admin-panel-bar"><div><h2 id="compose-title">{editing?'تعديل التعميم':'إنشاء تعميم جديد'}</h2><p>{editing?'التعديل يغيّر النص للمستلمين السابقين؛ لا يعيد تحديد الجمهور.':'حدد العنوان والجمهور ثم أرسل داخل التطبيق.'}</p></div><Megaphone size={22} aria-hidden="true"/></div>
     <label className="admin-form-field">عنوان التعميم<input disabled={busy} maxLength={200} value={draft.title} placeholder="مثال: تنبيه مهم بشأن التراخيص" onChange={e=>{setDraft({...draft,title:e.target.value});setFields({...fields,title:[]});}}/>{fields.title?.map(x=><small className="error" role="alert" key={x}>{x}</small>)}</label>
     <label className="admin-form-field">الجهات المستهدفة<select disabled={busy||!!editing} value={draft.audience} onChange={e=>setDraft({...draft,audience:e.target.value})}>{audiences.map(x=><option key={x} value={x}>{x} ({formatCount(audienceCount(x,companies))})</option>)}</select>{fields.audience?.map(x=><small className="error" role="alert" key={x}>{x}</small>)}</label>
-    <label className="admin-form-field">نص الرسالة<textarea disabled={busy} rows={6} maxLength={1200} value={draft.body} placeholder="اكتبي نص التعميم..." onChange={e=>{setDraft({...draft,body:e.target.value});setFields({...fields,body:[]});}}/>{fields.body?.map(x=><small className="error" role="alert" key={x}>{x}</small>)}</label>
+    <label className="admin-form-field">نص الرسالة<textarea disabled={busy} rows={6} maxLength={1200} value={draft.body} placeholder="اكتب نص التعميم..." onChange={e=>{setDraft({...draft,body:e.target.value});setFields({...fields,body:[]});}}/>{fields.body?.map(x=><small className="error" role="alert" key={x}>{x}</small>)}</label>
     <div className="admin-compose-footer"><small>{formatCount(draft.body.length)} / {formatCount(1200)} حرف</small><div>
      {editing&&<button type="button" className="btn light" disabled={busy} onClick={()=>{setEditing(null);setDraft(blank);setFields({});setError('');}}>إلغاء التعديل</button>}
      <button type="button" className="btn blue" disabled={busy} onClick={save}>{editing?<PencilLine size={16} aria-hidden="true"/>:<Send size={16} aria-hidden="true"/>}{busy&&!confirming?'جارٍ التنفيذ...':editing?'حفظ التعديل':'إرسال داخل التطبيق'}</button>

@@ -67,7 +67,7 @@ export function Companies({ user,companies,onNew,openCompany,onAction,globalQuer
 
     <article className="sx-panel">
       <div className="sx-panel-head">
-        <div><h2>قائمة الشركات</h2><p>اضغطي على اسم الشركة لفتح ملفها، أو صفّي حسب الحالة.</p></div>
+        <div><h2>قائمة الشركات</h2><p>اضغط على اسم الشركة لفتح ملفها، أو صفِّ حسب الحالة.</p></div>
       </div>
       <div className="sx-toolbar">
         <label className="sx-search">
@@ -116,7 +116,7 @@ export function Companies({ user,companies,onNew,openCompany,onAction,globalQuer
       {filtered.length===0&&<div className="sx-empty">
         <span className="sx-empty-icon" aria-hidden="true"><Search size={22}/></span>
         <h3>{companies.length===0?'لا توجد شركات مسجلة بعد':'لا توجد شركات تطابق البحث'}</h3>
-        <p>{companies.length===0?'أضيفي أول شركة لتظهر هنا.':'غيّري كلمة البحث أو اختاري حالة أخرى.'}</p>
+        <p>{companies.length===0?'أضف أول شركة لتظهر هنا.':'غيّر كلمة البحث أو اختر حالة أخرى.'}</p>
         {hasFilters&&<button type="button" className="sx-link-btn" onClick={reset}>إعادة ضبط البحث والفلاتر</button>}
       </div>}
 

@@ -77,9 +77,9 @@ export function CompanyActionDialog({ company, action, onClose, onConfirm }: {
     if (busy)return;
     setError('');
     if (action==='trial' && company.subscriptionStatus==='active'){setError('الشركة لديها اشتراك مدفوع فعال. ما نكدر نستبدله بتجربة مجانية.');return;}
-    if(action==='reset'&&!resetConfirmed){setError('لازم تؤكدين إعادة تعيين كلمة مرور المالك.');return;}
+    if(action==='reset'&&!resetConfirmed){setError('لازم تؤكد إعادة تعيين كلمة مرور المالك.');return;}
     if (action==='trial' && (!Number.isInteger(days)||days<1||days>90)) {setError('المدة لازم تكون من يوم واحد إلى 90 يوم.');return;}
-    if (action==='suspend' && reason.trim().length<5) {setError('اكتبي سبب الإيقاف (5 أحرف على الأقل) لسجل التدقيق.');return;}
+    if (action==='suspend' && reason.trim().length<5) {setError('اكتب سبب الإيقاف (5 أحرف على الأقل) لسجل التدقيق.');return;}
     setBusy(true);
     try{await onConfirm(days,reason.trim());}
     catch(cause){setError(cause instanceof Error?cause.message:'تعذر تنفيذ الإجراء.');}
@@ -90,16 +90,16 @@ export function CompanyActionDialog({ company, action, onClose, onConfirm }: {
       <div className="modal-header"><div><h2 id="company-access-title">{labels[action]}</h2><p>{company.name} · <Ltr>{company.id}</Ltr></p></div><button type="button" className="icon-btn" disabled={busy} aria-label="إغلاق" onClick={onClose}><X size={20}/></button></div>
       <div className="modal-body kooma-access-body">
         {action==='trial' && <>
-          <p>حددي مدة الفترة التجريبية. يبدأ احتسابها من تاريخ تنفيذ الطلب في النظام.</p>
+          <p>حدد مدة الفترة التجريبية. يبدأ احتسابها من تاريخ تنفيذ الطلب في النظام.</p>
           <label className="kooma-access-field">مدة التجربة بالأيام<NumberInput disabled={busy} min={1} max={90} maxDigits={2} value={days} onValueChange={v=>setDays(v??0)}/></label>
           <div className="kooma-day-buttons">{[3,7,14,30].map(n=><button type="button" key={n} disabled={busy} className={days===n?'selected':''} onClick={()=>setDays(n)}>{n} أيام</button>)}</div>
           {company.subscriptionStatus==='active'&&<p className="kooma-access-caution"><AlertTriangle size={17}/> تملك الشركة اشتراكاً مدفوعاً فعّالاً؛ لا يمكن استبداله بفترة تجريبية.</p>}
-          {company.status==='suspended'&&<p className="kooma-access-caution"><Info size={17}/> قد يؤدي بدء الفترة التجريبية إلى تغيير حالة الشركة واشتراكها الحالي. راجعي التفاصيل قبل التأكيد.</p>}
+          {company.status==='suspended'&&<p className="kooma-access-caution"><Info size={17}/> قد يؤدي بدء الفترة التجريبية إلى تغيير حالة الشركة واشتراكها الحالي. راجع التفاصيل قبل التأكيد.</p>}
         </>}
         {action==='suspend' && <><p>سيتم تعليق ترخيص الشركة في منصة KOOMA. هذا الإجراء لا يرسل أمراً مباشراً إلى أجهزة الشبكة لإيقاف الإنترنت.</p><label className="kooma-access-field">سبب الإيقاف<textarea disabled={busy} rows={3} value={reason} onChange={e=>setReason(e.target.value)} placeholder="مثلاً: تأخر تسديد الترخيص"/></label></>}
         {action==='resume' && <p>سيتم رفع الإيقاف الإداري عن الشركة. إعادة التفعيل لا تمدّد تاريخ انتهاء الترخيص.</p>}
-        {action==='reset' && <><div className="kooma-reset-ident"><UserRound size={21}/><span>مالك الشركة</span><strong>{company.owner}</strong></div><p>سيتم إنشاء كلمة مرور مؤقتة جديدة لحساب المالك، وتُعرض مرة واحدة بعد نجاح العملية. تحققي من هوية المالك وشاركيها معه بطريقة آمنة.</p></>}
-        {action==='reset'&&<label className="kooma-access-field"><input type="checkbox" checked={resetConfirmed} disabled={busy} onChange={e=>setResetConfirmed(e.target.checked)}/> أؤكد أني مخوّلة لإعادة تعيين كلمة مرور المالك</label>}
+        {action==='reset' && <><div className="kooma-reset-ident"><UserRound size={21}/><span>مالك الشركة</span><strong>{company.owner}</strong></div><p>سيتم إنشاء كلمة مرور مؤقتة جديدة لحساب المالك، وتُعرض مرة واحدة بعد نجاح العملية. تحقق من هوية المالك وشاركها معه بطريقة آمنة.</p></>}
+        {action==='reset'&&<label className="kooma-access-field"><input type="checkbox" checked={resetConfirmed} disabled={busy} onChange={e=>setResetConfirmed(e.target.checked)}/> أؤكد أني مخوّل لإعادة تعيين كلمة مرور المالك</label>}
         {error&&<p role="alert" className="kooma-access-error">{error}</p>}
         <div className="demo-warning"><Info size={17}/> تنبيه: تأكيد العملية سيُحدّث بيانات الشركة فعلياً على الخادم.</div>
       </div>

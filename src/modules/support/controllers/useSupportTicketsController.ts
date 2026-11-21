@@ -62,7 +62,7 @@ export function useSupportTicketsController({token}: {token: string}) {
   async function sendReply() {
     if (!selected || busy) return;
     const body = reply.trim();
-    if (body.length < 2) { setFormError('اكتبي نص الرد أولاً.'); return; }
+    if (body.length < 2) { setFormError('اكتب نص الرد أولاً.'); return; }
     if (body.length > 4000) { setFormError('الرد طويل جداً (الحد 4,000 حرف).'); return; }
     setBusy('reply'); setFormError(''); setFields({});
     try {

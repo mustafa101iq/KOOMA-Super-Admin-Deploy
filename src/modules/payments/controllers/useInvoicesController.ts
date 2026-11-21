@@ -74,12 +74,12 @@ export function useInvoicesController({token, canRecord, canCreate = canRecord}:
 
   async function submitPayment() {
     if (!selected || !draft || busy || !canRecord) return;
-    if (!draft.amount || draft.amount <= 0 || !Number.isSafeInteger(draft.amount)) { setFormError('أدخلي مبلغاً صحيحاً أكبر من صفر بالدينار العراقي.'); return; }
+    if (!draft.amount || draft.amount <= 0 || !Number.isSafeInteger(draft.amount)) { setFormError('أدخل مبلغاً صحيحاً أكبر من صفر بالدينار العراقي.'); return; }
     if (draft.amount > INT32_MAX) { setFormError('المبلغ أكبر من الحد الذي يقبله الخادم (2,147,483,647 د.ع).'); return; }
     if (selected.balance !== null && draft.amount > selected.balance && selected.balance > 0) { setFormError('المبلغ أكبر من الرصيد المتبقي على الفاتورة.'); return; }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(draft.paidAt)) { setFormError('اختاري تاريخ الدفع.'); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(draft.paidAt)) { setFormError('اختر تاريخ الدفع.'); return; }
     if (draft.paidAt > toIsoLocalDate(new Date())) { setFormError('تاريخ الدفع لا يمكن أن يكون في المستقبل.'); return; }
-    if (!draft.confirmed) { setFormError('أكّدي استلام المبلغ فعلياً قبل التسجيل.'); return; }
+    if (!draft.confirmed) { setFormError('أكّد استلام المبلغ فعلياً قبل التسجيل.'); return; }
     setBusy(true); setFormError(''); setFields({});
     try {
       await api.recordPayment(token, selected.id, {
@@ -110,7 +110,7 @@ export function useInvoicesController({token, canRecord, canCreate = canRecord}:
     if (!createDraft || busy || !canCreate) return;
     const built = buildCreateInvoiceRequest(createDraft);
     if (!built.ok) { setFormError(built.message); setFields({[built.field]: [built.message]}); return; }
-    if (!createConfirm) { setFormError('أكّدي إنشاء الفاتورة على الخادم أولاً.'); return; }
+    if (!createConfirm) { setFormError('أكّد إنشاء الفاتورة على الخادم أولاً.'); return; }
     setBusy(true); setFormError(''); setFields({});
     try {
       await api.create(token, built.request);

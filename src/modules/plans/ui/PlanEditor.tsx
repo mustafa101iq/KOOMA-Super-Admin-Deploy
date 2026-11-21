@@ -27,7 +27,7 @@ export function PlanEditor({
       <div className="kooma-editor-header"><button type="button" className="kooma-back-link" onClick={onCancel} disabled={saving}><ArrowRight size={17}/> العودة للباقات</button>
         <span className="kooma-eyebrow"><Sparkles size={14}/> إدارة الكتالوج</span>
         <h1 className="kooma-page-heading"><span className="kooma-heading-icon" aria-hidden="true"><Layers3 size={24} strokeWidth={1.9}/></span><span>{isEdit ? `تعديل ${initial?.name}` : 'إنشاء باقة جديدة'}</span></h1>
-        <p>حددي هوية الباقة وسعرها وحدودها، وشوفي شكلها المباشر قبل الحفظ.</p>
+        <p>حدد هوية الباقة وسعرها وحدودها، وشوف شكلها المباشر قبل الحفظ.</p>
       </div>
       <span className="kooma-mode-tag"><span className="kooma-mode-dot"/> {isLive ? 'متصل بـ Platform API' : 'معاينة محلية — بدون API'}</span>
     </div>

@@ -65,7 +65,7 @@ export function FieldSubscriptionsPage({ companies, onCompany }: { companies: Co
     <div className="sx-tiles">
       <StatTile icon={Building2} tone="blue" label="الشركات المسجلة" value={companies.length} hint="حسب Platform API"/>
       <StatTile icon={RadioTower} tone="mint" label="الأبراج المسجلة" value={towers} hint={`${usagePercent(towers,towerLimit)}% من الحد المسموح`} share={usagePercent(towers,towerLimit)}/>
-      <StatTile icon={Users} tone="amber" label="شركات قرب الحد" value={nearFull} hint="استخدام 90% أو أكثر — اضغطي للتصفية" share={companies.length?Math.round(nearFull/companies.length*100):0} active={nearOnly} onClick={()=>setNearOnly(v=>!v)}/>
+      <StatTile icon={Users} tone="amber" label="شركات قرب الحد" value={nearFull} hint="استخدام 90% أو أكثر — اضغط للتصفية" share={companies.length?Math.round(nearFull/companies.length*100):0} active={nearOnly} onClick={()=>setNearOnly(v=>!v)}/>
       <StatTile icon={Server} tone="rose" label="الاتصال الحي بالشبكة" value="غير مربوط" hint="بانتظار MikroTik / Telemetry API"/>
     </div>
 
@@ -77,7 +77,7 @@ export function FieldSubscriptionsPage({ companies, onCompany }: { companies: Co
       <div className="sx-toolbar">
         <label className="sx-search">
           <Search size={17} aria-hidden="true"/>
-          <input aria-label="ابحثي عن شركة" placeholder="ابحثي عن شركة، مالك أو محافظة" value={query} onChange={e=>setQuery(e.target.value)}/>
+          <input aria-label="ابحث عن شركة" placeholder="ابحث عن شركة، مالك أو محافظة" value={query} onChange={e=>setQuery(e.target.value)}/>
           {query&&<button type="button" className="sx-search-clear" aria-label="مسح البحث" onClick={()=>setQuery('')}><X size={15}/></button>}
         </label>
         <div className="sx-segments" role="group" aria-label="تصفية حسب الحالة">
@@ -111,7 +111,7 @@ export function FieldSubscriptionsPage({ companies, onCompany }: { companies: Co
       {list.length===0&&<div className="sx-empty">
         <span className="sx-empty-icon" aria-hidden="true"><Search size={22}/></span>
         <h3>{companies.length===0?'لا توجد شركات مسجلة بعد':'لا توجد شركات تطابق البحث'}</h3>
-        <p>{companies.length===0?'ستظهر الشركات هنا بعد تسجيلها.':'غيّري كلمة البحث أو اختاري حالة أخرى.'}</p>
+        <p>{companies.length===0?'ستظهر الشركات هنا بعد تسجيلها.':'غيّر كلمة البحث أو اختر حالة أخرى.'}</p>
         {hasFilters&&<button type="button" className="sx-link-btn" onClick={reset}>إعادة ضبط البحث والفلاتر</button>}
       </div>}
 

@@ -66,7 +66,7 @@ export function Plans({
     <section className="kooma-catalog-panel">
       <div className="kooma-catalog-title"><div><span className="kooma-eyebrow"><span className="kooma-green-dot"/> كتالوج المنصة</span><h2>الباقات المتاحة للإدارة</h2><p>{live?'إدارة الباقات مباشرة من قاعدة بيانات المنصة: إضافة، تعديل، تفعيل وتعطيل.':'عرض الخطط وتعديلها وإضافة خطط جديدة بنفس الحقول الرسمية.'}</p></div><span className="kooma-count-pill">{visible.length} من {rows.length} باقة</span></div>
       <div className="kooma-catalog-toolbar">
-        <label className="kooma-catalog-search"><Search size={19}/><input aria-label="البحث عن باقة" value={query} onChange={e=>setQuery(e.target.value)} placeholder="ابحثي باسم الباقة أو المعرّف..."/></label>
+        <label className="kooma-catalog-search"><Search size={19}/><input aria-label="البحث عن باقة" value={query} onChange={e=>setQuery(e.target.value)} placeholder="ابحث باسم الباقة أو المعرّف..."/></label>
         <div className="kooma-filter-wrap"><SlidersHorizontal size={17}/><div className="kooma-plan-filters" role="group" aria-label="تصفية الباقات">
           {([{id:'all',label:'كل الباقات'},{id:'active',label:'الفعّالة'},{id:'inactive',label:'غير الفعّالة'}] as const).map(item=><button type="button" key={item.id} onClick={()=>setFilter(item.id)} className={filter===item.id?'active':''} aria-pressed={filter===item.id}>{item.label}</button>)}
         </div></div>
@@ -89,7 +89,7 @@ export function Plans({
           <div className="kooma-plan-meta"><Ltr>{plan.id}</Ltr><span>ترتيب العرض: {plan.sort_order}</span></div>
         </article>)}
       </div>
-      {visible.length===0&&<div className="kooma-plan-empty"><Eye size={34}/><h3>ماكو باقات تطابق الفلاتر</h3><p>غيّري كلمات البحث أو اعرضي كل الحالات.</p><button type="button" className="btn light" onClick={()=>{setQuery('');setFilter('all');}}>إعادة ضبط البحث</button></div>}
+      {visible.length===0&&<div className="kooma-plan-empty"><Eye size={34}/><h3>ماكو باقات تطابق الفلاتر</h3><p>غيّر كلمات البحث أو اعرض كل الحالات.</p><button type="button" className="btn light" onClick={()=>{setQuery('');setFilter('all');}}>إعادة ضبط البحث</button></div>}
       <div className="kooma-catalog-footer"><CircleAlert size={17}/><p>{live?'بيانات الباقات والتعديلات متصلة بـ Platform API. يخضع الحفظ لصلاحيات الأدمن وقيود الخادم.':'نسخة الواجهات التجريبية: الإضافة والتعديل والتفعيل محفوظة داخل جلسة المتصفح فقط.'}</p></div>
     </section>
     <p className="kooma-plans-payment-note"><Wallet size={16} aria-hidden="true"/> فواتير تراخيص الباقات ودفعاتها الحقيقية موجودة في صفحة «المدفوعات والتحصيل» (مباشرة من الخادم).</p>

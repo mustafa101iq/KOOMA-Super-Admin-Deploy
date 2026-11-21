@@ -26,8 +26,8 @@ export function useSessionController(){
       if(loginEpoch!==sessionEpoch.current)return;
       setSession({...result,user:me.user,scope:crypto.randomUUID(),expiresAt:Date.now()+Math.max(0,result.expires_in)*1000});
     } catch (error) {
-      if (error instanceof TypeError) throw new Error('تعذر الوصول إلى API. تأكدي من الرابط والاتصال وإعدادات CORS لدى التيم.');
-      if (error instanceof PlatformApiError && error.status===401) throw new Error(verifyingSession ? 'نجح طلب الدخول لكن GET /auth/me رفض تأكيد الجلسة (HTTP 401). راجعي توجيه المسارين إلى Backend نفسه.' : 'بيانات الدخول غير صحيحة أو الحساب غير مخوّل (POST /auth/login، HTTP 401).');
+      if (error instanceof TypeError) throw new Error('تعذر الوصول إلى API. تأكد من الرابط والاتصال وإعدادات CORS لدى التيم.');
+      if (error instanceof PlatformApiError && error.status===401) throw new Error(verifyingSession ? 'نجح طلب الدخول لكن GET /auth/me رفض تأكيد الجلسة (HTTP 401). راجع توجيه المسارين إلى Backend نفسه.' : 'بيانات الدخول غير صحيحة أو الحساب غير مخوّل (POST /auth/login، HTTP 401).');
       throw error;
     }
   }
@@ -39,7 +39,7 @@ export function useSessionController(){
   };
   useEffect(()=>{
     if(!session)return;
-    const expire=()=>{clearSession();setAuthMessage('انتهت الجلسة؛ سجّلي الدخول مجدداً.');};
+    const expire=()=>{clearSession();setAuthMessage('انتهت الجلسة؛ سجّل الدخول مجدداً.');};
     const remaining=session.expiresAt-Date.now();
     if(remaining<=0){expire();return;}
     const timer=window.setTimeout(expire,remaining);
@@ -49,7 +49,7 @@ export function useSessionController(){
     const expire=(event:Event)=>{
       const token=(event as Event & {accessToken?:string}).accessToken;
       if(token&&token!==session?.access_token)return;
-      clearSession();setAuthMessage('انتهت الجلسة؛ سجّلي الدخول مجدداً.');
+      clearSession();setAuthMessage('انتهت الجلسة؛ سجّل الدخول مجدداً.');
     };
     window.addEventListener(sessionExpiredEvent,expire);
     return()=>window.removeEventListener(sessionExpiredEvent,expire);

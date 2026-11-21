@@ -30,7 +30,7 @@ export type BuiltRequest<T> = {ok: true; request: T} | {ok: false; message: stri
 export function buildCreateRequest(input: AnnouncementInput, companies: AudienceCompany[]): BuiltRequest<AnnouncementCreateRequest> {
   const ids = audienceTenantIds(input.audience, companies);
   if (ids === null) return {ok: true, request: {title: input.title, body: input.body, all_tenants: true, publish: true}};
-  if (ids.length === 0) return {ok: false, message: 'لا توجد شركات تطابق هذه الفئة حالياً، اختاري فئة أخرى.'};
+  if (ids.length === 0) return {ok: false, message: 'لا توجد شركات تطابق هذه الفئة حالياً، اختر فئة أخرى.'};
   return {ok: true, request: {title: input.title, body: input.body, all_tenants: false, tenant_ids: ids, publish: true}};
 }
 

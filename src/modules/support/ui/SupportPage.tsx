@@ -24,12 +24,12 @@ export function SupportPage({token}: {token: string; onInfo?: (m: string) => voi
       metric={c.error ? 'غير متاح' : formatCount(c.counts.open)} metricLabel={c.error ? 'تعذر تحميل الخدمة' : 'تذاكر مفتوحة'}/>
     {c.error ? <ServiceState error={c.error} onRetry={() => void c.load()} busy={c.loading}/> :
       <div className="sx-tiles">{lanes.map(l => <StatTile key={l.id} icon={l.icon} tone={l.tone} label={l.label} value={l.count}
-        hint={l.id === 'all' ? (c.truncated ? 'أول 1,000 تذكرة محمّلة' : 'حسب الخادم') : 'اضغطي للتصفية'}
+        hint={l.id === 'all' ? (c.truncated ? 'أول 1,000 تذكرة محمّلة' : 'حسب الخادم') : 'اضغط للتصفية'}
         share={c.counts.all ? Math.round(l.count / c.counts.all * 100) : 0}
         active={c.filter === l.id} onClick={() => c.setFilter(l.id === c.filter ? 'all' : l.id)}/>)}</div>}
     <section className="panel admin-section-panel" aria-busy={c.loading}>
       <div className="admin-panel-bar">
-        <div><h2>قائمة التذاكر</h2><p>اضغطي على أي تذكرة لعرض المحادثة وتحديث حالتها.</p></div>
+        <div><h2>قائمة التذاكر</h2><p>اضغط على أي تذكرة لعرض المحادثة وتحديث حالتها.</p></div>
         <div className="admin-toolbar">
           <SearchBox value={c.query} onChange={c.setQuery} placeholder="رقم التذكرة أو الشركة"/>
           <select aria-label="فلتر حالة الدعم" value={c.filter} onChange={e => c.setFilter(e.target.value as typeof c.filter)}>
@@ -59,7 +59,7 @@ export function SupportPage({token}: {token: string; onInfo?: (m: string) => voi
           {t.messages.length > 0 && <ol className="kooma-ticket-thread" aria-label="المحادثة">{t.messages.map(m => <li key={m.id} className={m.fromPlatform ? 'is-platform' : 'is-tenant'}>
             <div><strong>{m.fromPlatform ? `فريق KOOMA · ${m.author}` : m.author}</strong><DateText value={m.createdAt} withTime/></div><p>{m.body}</p></li>)}</ol>}
           {!c.detailLoading && !t.messages.length && !c.detailError && <p className="kooma-live-muted">لا توجد ردود بعد.</p>}
-          <label className="admin-form-field">الرد على الشركة<textarea rows={4} maxLength={4000} value={c.reply} disabled={!!c.busy} onChange={e => c.setReply(e.target.value)} placeholder="اكتبي ردك هنا..."/>{c.fields.body?.map(m => <small key={m} className="error" role="alert">{m}</small>)}</label>
+          <label className="admin-form-field">الرد على الشركة<textarea rows={4} maxLength={4000} value={c.reply} disabled={!!c.busy} onChange={e => c.setReply(e.target.value)} placeholder="اكتب ردك هنا..."/>{c.fields.body?.map(m => <small key={m} className="error" role="alert">{m}</small>)}</label>
           <div className="kooma-ticket-actions">
             <label className="admin-form-field">حالة التذكرة<select value={c.status} disabled={!!c.busy} onChange={e => c.setStatus(e.target.value as typeof c.status)}>
               {c.status === '' && <option value="">— غير معروفة —</option>}<option value="open">مفتوحة</option><option value="progress">قيد المتابعة</option><option value="closed">مغلقة</option></select>{c.fields.status?.map(m => <small key={m} className="error" role="alert">{m}</small>)}</label>

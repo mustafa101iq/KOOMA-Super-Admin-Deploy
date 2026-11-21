@@ -66,7 +66,7 @@ export function StatePill({ kind, label }: { kind: string; label: string }) {
   return <span className={`admin-state state-${kind}`}>{label}</span>;
 }
 export function Empty({ title = 'ماكو نتائج تطابق البحث' }: { title?: string }) {
-  return <div className="admin-empty"><Search size={24}/><strong>{title}</strong><small>غيّري الفلاتر حتى تظهر النتائج.</small></div>;
+  return <div className="admin-empty"><Search size={24}/><strong>{title}</strong><small>غيّر الفلاتر حتى تظهر النتائج.</small></div>;
 }
 export function downloadCsv(filename: string, headings: string[], rows: Array<Array<string | number>>) {
   const escape = (x: string | number) => `"${String(x).replaceAll('"', '""')}"`;

@@ -36,7 +36,7 @@ export function AddCompanyModal({ onClose, onCreate, plans }: {
                     <label>حالة الاشتراك<strong>{statusText[created.subscription_status]}</strong></label>
                     <label>انتهاء الاشتراك<strong><DateText value={created.ends_at}/></strong></label>
                 </div>
-                <label className="kooma-password-once">كلمة المرور اللي حددتيها للمالك
+                <label className="kooma-password-once">كلمة المرور اللي حددتها للمالك
                     <span className="kooma-password-inline"><input readOnly dir="ltr" type={revealPassword ? 'text' : 'password'} value={form.ownerPassword} aria-label="كلمة مرور المالك تظهر مرة واحدة" />
                         <button type="button" className="btn light" aria-label={revealPassword ? 'إخفاء كلمة المرور' : 'عرض كلمة المرور'} onClick={() => setRevealPassword(v => !v)}>{revealPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button>
                         <button type="button" className="btn light" onClick={() => { void copyValue(form.ownerPassword, 'كلمة المرور'); }}><Copy size={16} /> نسخ</button>
@@ -45,7 +45,7 @@ export function AddCompanyModal({ onClose, onCreate, plans }: {
                 <div className="kooma-created-company-actions"><button type="button" className="btn light" onClick={() => { void copyValue(`الشبكة: ${created.name}\nمعرّف الشبكة: ${created.slug}\nاسم المستخدم: ${owner?.username ?? ''}\nرقم الهاتف: ${owner?.phone ?? ''}`, 'معلومات الحساب بدون كلمة المرور'); }}><Copy size={16} /> نسخ بيانات المالك</button></div>
                 {copyFeedback && <p role="status">{copyFeedback}</p>}
                 {credentialsMismatch && <div role="alert" className="error" style={{display:'grid', gap:8}}>
-                    <strong><CircleAlert size={16}/> إنشاء الشركة نجح، لكن السيرفر غيّر {differentFields.length} من البيانات. راجعي القيم المحفوظة قبل تسليم الحساب.</strong>
+                    <strong><CircleAlert size={16}/> إنشاء الشركة نجح، لكن السيرفر غيّر {differentFields.length} من البيانات. راجع القيم المحفوظة قبل تسليم الحساب.</strong>
                     <div style={{display:'grid',gap:8}}>
                         {differentFields.map(field => <div key={field.label} style={{border:'1px solid currentColor',borderRadius:8,padding:10}}>
                             <strong>{field.label}</strong>
@@ -53,9 +53,9 @@ export function AddCompanyModal({ onClose, onCreate, plans }: {
                             <div>المحفوظ على السيرفر: <span dir="auto">{field.saved}</span></div>
                         </div>)}
                     </div>
-                    <span>هذا التغيير يحدث على الـBackend الخارجي، وليس من الموقع. لا تعيدي إنشاء نفس الشركة. يجب نشر تصحيح الـBackend حتى يُرفض التعارض بدل تغيير البيانات تلقائياً.</span>
+                    <span>هذا التغيير يحدث على الـBackend الخارجي، وليس من الموقع. لا تُعِد إنشاء نفس الشركة. يجب نشر تصحيح الـBackend حتى يُرفض التعارض بدل تغيير البيانات تلقائياً.</span>
                 </div>}
-                <p className="demo-warning"><CircleAlert size={17}/> اختبري تسجيل دخول المالك بالتطبيق عبر <b>اسم المستخدم أو رقم الهاتف + كلمة المرور</b>. إذا يطلب التطبيق معرّف الشبكة استخدمي الـslug الظاهر أعلاه. إغلاق النافذة يخفي كلمة المرور نهائياً من الواجهة.</p>
+                <p className="demo-warning"><CircleAlert size={17}/> اختبر تسجيل دخول المالك بالتطبيق عبر <b>اسم المستخدم أو رقم الهاتف + كلمة المرور</b>. إذا يطلب التطبيق معرّف الشبكة استخدم الـslug الظاهر أعلاه. إغلاق النافذة يخفي كلمة المرور نهائياً من الواجهة.</p>
             </div>
             <div className="modal-footer"><button type="button" className="btn blue" onClick={onClose}>تم، عرض الشركات</button></div>
         </section></div>;
@@ -67,7 +67,7 @@ export function AddCompanyModal({ onClose, onCreate, plans }: {
         <h3>3. باقة المنصة</h3>{fieldError("plan_id")}{fieldError("owner")}<div className="modal-plans">{availablePlans.map(p => <label key={p.id} className={form.package === p.id ? 'selected' : ''}><input disabled={busy} type="radio" name="plan" value={p.id} checked={form.package === p.id} onChange={() => update({ package: p.id })} /><span>{p.name}</span><small><Money value={p.monthly_price}/> / شهر</small></label>)}</div>
         {availablePlans.length === 0 && <p role="alert" className="error">ماكو باقات مفعّلة من السيرفر حالياً، لذلك الإضافة متوقفة.</p>}
         {error && <p role="alert" className="error"><CircleAlert size={15} />{error}</p>}
-        <div className="demo-warning"><CircleAlert size={17} /> هذا إجراء حقيقي، سينشئ الشركة وحساب مالكها. احتفظي بكلمة المرور بطريقة آمنة، ولا تخزّنيها بالمتصفح.</div>
+        <div className="demo-warning"><CircleAlert size={17} /> هذا إجراء حقيقي، سينشئ الشركة وحساب مالكها. احتفظ بكلمة المرور بطريقة آمنة، ولا تخزّنها بالمتصفح.</div>
     </div><div className="modal-footer"><button type="button" disabled={busy} className="btn light" onClick={onClose}>إلغاء</button><button type="button" disabled={busy || outcomeUnknown || availablePlans.length === 0} className="btn blue" onClick={() => { void save(); }}><CheckCircle2 size={16} />{busy ? 'جارٍ إنشاء الشركة...' : 'تأكيد إنشاء الشركة'}</button></div></section></div>;
 
 }

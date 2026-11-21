@@ -45,10 +45,10 @@ export function usePlanEditorController({initial,existingIds,onSave,saving,onCha
       setError('معرّف الباقة يجب أن يكون إنكليزي صغيراً، بلا مسافات، وبحد أقصى 20 حرفاً.');return;
     }
     if (!draft.name.trim() || draft.name.trim().length > 80) {
-      setError('أدخلي اسماً واضحاً للباقة (حتى 80 حرفاً).');return;
+      setError('أدخل اسماً واضحاً للباقة (حتى 80 حرفاً).');return;
     }
     if (!isEdit && existingIds.includes(id)) {
-      setError('معرّف الباقة مستخدم بالفعل. اختاري معرّفاً مختلفاً.');return;
+      setError('معرّف الباقة مستخدم بالفعل. اختر معرّفاً مختلفاً.');return;
     }
     const numeric = [draft.monthly_price, draft.subscriber_limit, draft.tower_limit];
     if (numeric.some(x => !Number.isSafeInteger(x) || x <= 0 || x > 2147483647)) {

@@ -23,18 +23,18 @@ export function useCompanyController(session:Session,companies:Company[],apiPlan
   function getActionError(error:unknown):string {
     if(error instanceof PlatformApiError) {
       if(error.status===403)return 'الحساب لا يملك صلاحية تنفيذ هذا الإجراء.';
-      if(error.status===401)return 'انتهت صلاحية الدخول؛ سجّلي الدخول مرة ثانية.';
+      if(error.status===401)return 'انتهت صلاحية الدخول؛ سجّل الدخول مرة ثانية.';
       return error.message || `تعذر تنفيذ الطلب (HTTP ${error.status}).`;
     }
-    if(error instanceof TypeError)return 'تعذر الاتصال بالـBackend. تأكدي أن السيرفر المحلي شغّال.';
+    if(error instanceof TypeError)return 'تعذر الاتصال بالـBackend. تأكد أن السيرفر المحلي شغّال.';
     return error instanceof Error ? error.message : 'حصل خطأ غير متوقع أثناء تنفيذ الطلب.';
   }
 
   async function createCompany(form:NewCompanyForm):Promise<PlatformTenant> {
-    if(!session)throw new Error('سجّلي الدخول مجدداً.');
+    if(!session)throw new Error('سجّل الدخول مجدداً.');
     if(!hasPermission(session.user,'manageTenants'))throw new Error('الحساب لا يملك صلاحية إضافة الشركات.');
     const plan=apiPlans?.find(p=>p.id===form.package&&p.active);
-    if(!plan)throw new Error('الباقة المختارة غير متاحة في الـBackend، حدّثي قائمة الباقات.');
+    if(!plan)throw new Error('الباقة المختارة غير متاحة في الـBackend، حدّث قائمة الباقات.');
     const payload:CompanyRequest={
       name:form.name.trim(),slug:form.slug.trim(),phone:form.phone,
       timezone:'Asia/Baghdad',plan_id:plan.id,trial_days:form.trialDays,
@@ -63,7 +63,7 @@ export function useCompanyController(session:Session,companies:Company[],apiPlan
   async function renewCompany(months:number):Promise<void> {
     if(!session||!renewCompanyId)throw new Error('تعذر تحديد الشركة أو الجلسة.');
     if(!hasPermission(session.user,'manageSubscriptions'))throw new Error('الحساب غير مخوّل.');
-    if(!Number.isInteger(months)||months<1||months>12)throw new Error('اختاري مدة تجديد صحيحة.');
+    if(!Number.isInteger(months)||months<1||months>12)throw new Error('اختر مدة تجديد صحيحة.');
     try {
       await companyService.renew(session.access_token,renewCompanyId,months);
       setRenewCompanyId(null);
@@ -81,7 +81,7 @@ export function useCompanyController(session:Session,companies:Company[],apiPlan
     try {
       const {kind,id}=companyAction;
       if(kind==='suspend') {
-        if(reason.trim().length<5)throw new Error('أدخلي سبب إيقاف واضح.');
+        if(reason.trim().length<5)throw new Error('أدخل سبب إيقاف واضح.');
         await companyService.suspend(session.access_token,id,reason.trim());
       } else if(kind==='resume') {
         await companyService.activate(session.access_token,id);
@@ -94,7 +94,7 @@ export function useCompanyController(session:Session,companies:Company[],apiPlan
         // Explicit null asks the Backend to generate a one-time password.
         // Do not place the returned password in a toast, URL or persistent storage.
         const response=await companyService.resetOwner(session.access_token,id);
-        if(!response.temporary_password)throw new Error('غيّر الخادم كلمة المرور، لكنه لم يرجع كلمة مرور مؤقتة. راجعي المسؤول التقني.');
+        if(!response.temporary_password)throw new Error('غيّر الخادم كلمة المرور، لكنه لم يرجع كلمة مرور مؤقتة. راجع المسؤول التقني.');
         if(actionEpoch!==sessionEpoch.current)return;
         setTemporaryPassword(response.temporary_password);
       }

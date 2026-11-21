@@ -34,7 +34,7 @@ export const blankInvoiceDraft = (today: string): InvoiceDraft => ({tenantId: ''
 export type BuildResult = {ok: true; request: CreateInvoiceRequest} | {ok: false; field: string; message: string};
 
 export function buildCreateInvoiceRequest(d: InvoiceDraft): BuildResult {
-  if (!UUID.test(d.tenantId.trim())) return {ok: false, field: 'tenant_id', message: 'اختاري الشركة.'};
+  if (!UUID.test(d.tenantId.trim())) return {ok: false, field: 'tenant_id', message: 'اختر الشركة.'};
   if (d.amount === null || !Number.isSafeInteger(d.amount) || d.amount < 1 || d.amount > INT32_MAX)
     return {ok: false, field: 'amount', message: `المبلغ يجب أن يكون عدداً صحيحاً من 1 إلى ${INT32_MAX.toLocaleString('en-US')} د.ع.`};
   for (const [field, value, label] of [['due_at', d.dueAt, 'تاريخ الاستحقاق'], ['period_start', d.periodStart, 'بداية الفترة'], ['period_end', d.periodEnd, 'نهاية الفترة']] as const)

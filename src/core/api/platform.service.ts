@@ -17,7 +17,7 @@ export const platformService={
       rows.push(...segment);
       if(segment.length<100)return rows;
     }
-    throw new Error('عدد الشركات تجاوز حد جلب القائمة. فعّلي التصفح الصفحي من الخادم.');
+    throw new Error('عدد الشركات تجاوز حد جلب القائمة. فعّل التصفح الصفحي من الخادم.');
   },
   dashboard:(token:string)=>requestPlatform<PlatformDashboard>('/dashboard',{accessToken:token}),
   tenantStats:(token:string,id:string)=>requestPlatform<PlatformTenantStats>(`/tenants/${encodeURIComponent(id)}/stats`,{accessToken:token}),

@@ -34,11 +34,11 @@ export function useAddCompanyModalController({onCreate,plans}: {
     const save = async () => {
         if (busy || created || outcomeUnknown) return;
         setError('');setFieldErrors({});
-        if ((form.name.trim().length < 2 || form.name.trim().length > 150) || form.slug.length > 80 || ! /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(form.slug)) { setError('أدخلي اسم الشركة وslug إنكليزي صحيح، مثل alnoor-net.'); return; }
+        if ((form.name.trim().length < 2 || form.name.trim().length > 150) || form.slug.length > 80 || ! /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(form.slug)) { setError('أدخل اسم الشركة وslug إنكليزي صحيح، مثل alnoor-net.'); return; }
         if (!/^\d{10,15}$/.test(form.phone) || !/^\d{10,15}$/.test(form.ownerPhone)) { setError('رقم الشركة ورقم المالك يجب أن يتكونا من 10 إلى 15 رقماً.'); return; }
-        if ((form.owner.trim().length < 2 || form.owner.trim().length > 150) || form.ownerUsername.trim().length < 3 || form.ownerUsername.trim().length > 80 || form.ownerPassword.length < 8) { setError('أدخلي اسم المالك واسم المستخدم وكلمة مرور من 8 أحرف على الأقل.'); return; }
+        if ((form.owner.trim().length < 2 || form.owner.trim().length > 150) || form.ownerUsername.trim().length < 3 || form.ownerUsername.trim().length > 80 || form.ownerPassword.length < 8) { setError('أدخل اسم المالك واسم المستخدم وكلمة مرور من 8 أحرف على الأقل.'); return; }
         if (!Number.isInteger(form.trialDays) || form.trialDays < 1 || form.trialDays > 90) { setError('عدد أيام التجربة لازم يكون من 1 إلى 90.'); return; }
-        if (!availablePlans.some(p => p.id === form.package)) { setError('اختاري باقة مفعّلة من الـBackend.'); return; }
+        if (!availablePlans.some(p => p.id === form.package)) { setError('اختر باقة مفعّلة من الـBackend.'); return; }
         setBusy(true);
         try { const tenant = await onCreate({ ...form, name: form.name.trim(), slug: form.slug.trim(), owner: form.owner.trim(), ownerUsername: form.ownerUsername.trim() }); setCreated(tenant); }
         catch (cause) { if(cause instanceof PlatformApiError)setFieldErrors(validationFields(cause.details)); if(cause instanceof CreationOutcomeUnknownError)setOutcomeUnknown(true); setError(cause instanceof Error ? cause.message : 'فشلت إضافة الشركة.'); }
@@ -46,7 +46,7 @@ export function useAddCompanyModalController({onCreate,plans}: {
     };
     const copyValue = async (value: string, what: string) => {
         try { await navigator.clipboard.writeText(value); setCopyFeedback(`تم نسخ ${what}.`); }
-        catch { setCopyFeedback(`تعذّر النسخ التلقائي لـ${what}. انسخيها يدوياً.`); }
+        catch { setCopyFeedback(`تعذّر النسخ التلقائي لـ${what}. انسخها يدوياً.`); }
     };
 
  return {availablePlans,form,error,fieldErrors,outcomeUnknown,busy,created,revealPassword,setRevealPassword,copyFeedback,update,save,copyValue};
