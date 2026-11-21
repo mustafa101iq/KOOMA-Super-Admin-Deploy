@@ -59,5 +59,25 @@ const strip=s=>s.replace(/[⁦-⁩]/g,'');
  const actCtl=load('modules/activity/controllers/useLiveActivityController.ts',{'../../../core/api/apiClient':load('core/api/apiClient.ts'),'../../../shared/hooks/useFeatureService':{useFeatureService:()=>({})},react:{useCallback:f=>f,useEffect:()=>{},useState:v=>[v,()=>{}]}});
  await test('activity reads all server pages, falls back if paging rejected',async()=>{const seen=[];const rows=await actCtl.loadAllActivity(async(p,n)=>{seen.push([p,n]);return {data:Array.from({length:p===1?100:30},(_,i)=>({id:`${p}-${i}`,title:'x'}))};},async()=>{throw new Error('no');});assert.equal(rows.length,130);assert.deepEqual(seen,[[1,100],[2,100]]);
   const {PlatformApiError:E}=load('core/api/apiClient.ts');const fb=await actCtl.loadAllActivity(async()=>{throw new E(422,'validation_failed','bad');},async()=>[{id:'only',title:'t'}]);assert.equal(fb.length,1);});
+ const ir=load('modules/payments/models/invoice.request.ts');const swagger=require('../docs/swagger-platform.snapshot.json');const schema=swagger.components.schemas.CreatePlatformInvoiceRequest;
+ await test('invoice create body is FLAT CreatePlatformInvoiceRequest (no "request" wrapper)',async()=>{
+  const tenant='3f1c2b7e-0d4a-4c1e-9b2a-1234567890ab';
+  const r=ir.buildCreateInvoiceRequest({tenantId:tenant,amount:1000,dueAt:'2026-11-24',periodStart:'2026-11-21',periodEnd:'2026-11-24',note:' Integration test ',issue:true});
+  assert(r.ok);assert(!('request' in r.request));
+  for(const k of Object.keys(r.request))assert(k in schema.properties,'unknown field '+k);
+  for(const k of schema.required)assert(k in r.request,'missing required '+k);
+  assert.equal(typeof r.request.amount,'number');assert(r.request.amount>=schema.properties.amount.minimum&&r.request.amount<=schema.properties.amount.maximum);
+  assert.deepEqual(r.request,{tenant_id:tenant,amount:1000,issue:true,due_at:'2026-11-24',period_start:'2026-11-21',period_end:'2026-11-24',note:'Integration test'});
+  const minimal=ir.buildCreateInvoiceRequest({tenantId:tenant,amount:5,dueAt:'',periodStart:'',periodEnd:'',note:'',issue:false});assert.deepEqual(minimal.request,{tenant_id:tenant,amount:5,issue:false});
+  for(const bad of [{amount:0},{amount:null},{amount:2147483648},{tenantId:'PUT_REAL_TENANT_UUID_HERE'},{periodStart:'2026-11-24',periodEnd:'2026-11-21'},{note:'x'.repeat(501)}]){const v=ir.buildCreateInvoiceRequest({tenantId:tenant,amount:1000,dueAt:'',periodStart:'',periodEnd:'',note:'',issue:true,...bad});assert(!v.ok,'should reject '+JSON.stringify(bad).slice(0,60));}
+  await live.invoicesApi.create('t',r.request);const sent=[calls.at(-1)];
+  assert.equal(sent[0][0],'/invoices');assert.equal(sent[0][1].method,'POST');const body=JSON.parse(sent[0][1].body);assert(!('request' in body));assert.equal(body.amount,1000);assert.equal(body.tenant_id,tenant);});
+ await test('payment: Idempotency-Key header, backend methods, no future paid_at, clear 5xx',async()=>{
+  await live.invoicesApi.recordPayment('t','inv9',{amount:100000,method:'cash',reference:'44',paid_at:'2026-11-22T09:00:00.000Z',idempotency_key:'key-1'});const last=calls.at(-1);
+  assert.equal(last[1].headers['Idempotency-Key'],'key-1');assert.equal(JSON.parse(last[1].body).idempotency_key,'key-1');
+  const ctl=load('modules/payments/controllers/useInvoicesController.ts',{'../../../core/api/apiClient':load('core/api/apiClient.ts'),'../../../shared/hooks/useFeatureService':{useFeatureService:()=>({})},react:{useCallback:f=>f,useEffect:()=>{},useMemo:f=>f(),useRef:v=>({current:v}),useState:v=>[v,()=>{}]}});
+  assert.deepEqual(Object.keys(ctl.paymentMethodLabel).sort(),['bank_card','cash','zain_cash']);
+  const now=new Date('2026-11-22T08:30:00');assert.equal(ctl.paidAtIso('2026-11-22',now),now.toISOString());assert.equal(ctl.paidAtIso('2026-11-30',now),now.toISOString());assert.equal(ctl.paidAtIso('2026-11-20',now),new Date('2026-11-20T12:00:00').toISOString());
+  const {PlatformApiError:E}=load('core/api/apiClient.ts');const v=er.describeApiError(new E(500,'server_error','حدث خطأ غير متوقع'));assert.match(v.title,/HTTP 500/);assert.match(v.message,/server_error/);});
  console.log('TOTAL '+n+' PASSED');
 })().catch(e=>{console.error(e);process.exitCode=1;});

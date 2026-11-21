@@ -15,7 +15,8 @@ export function describeApiError(error: unknown, feature = 'هذه الخدمة'
     if (status === 409) return {kind: 'conflict', status, title: 'تعارض في البيانات', message: error.message || 'تغيّرت البيانات على الخادم؛ حدّثي الصفحة ثم أعيدي المحاولة.'};
     if (status === 422 || status === 400) return {kind: 'validation', status, title: 'بيانات غير مقبولة', message: error.message || 'راجعي الحقول المطلوبة.'};
     if (status === 0) return {kind: 'network', status, title: 'تعذر الاتصال', message: error.message};
-    return {kind: 'other', status, title: 'تعذر إكمال الطلب', message: error.message || `HTTP ${status}`};
+    if (status >= 500) return {kind: 'other', status, title: `خطأ داخلي في الخادم (HTTP ${status})`, message: `تعطّل الخادم أثناء تنفيذ الطلب (${error.code || 'server_error'}): ${error.message || 'بدون تفاصيل'}. المشكلة في Backend وليست في البيانات المدخلة؛ راجعي سجل الخادم.`};
+    return {kind: 'other', status, title: 'تعذر إكمال الطلب', message: `${error.message || 'خطأ غير معروف'} (HTTP ${status})`};
   }
   return {kind: 'other', title: 'تعذر إكمال الطلب', message: error instanceof Error ? error.message : 'خطأ غير متوقع'};
 }

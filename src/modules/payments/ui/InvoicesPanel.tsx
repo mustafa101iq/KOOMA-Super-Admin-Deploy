@@ -1,4 +1,5 @@
-import {AlertTriangle, ArrowDownToLine, BadgeCheck, Check, CreditCard, FileText, RefreshCcw, Wallet, X} from 'lucide-react';
+import {AlertTriangle, ArrowDownToLine, BadgeCheck, Check, CreditCard, FilePlus2, FileText, RefreshCcw, Wallet, X} from 'lucide-react';
+import {CreateInvoiceDialog, type InvoiceCompanyOption} from './CreateInvoiceDialog';
 import {useInvoicesController, paymentMethodLabel, type PaymentMethod} from '../controllers/useInvoicesController';
 import {invoiceStatusLabel, type Invoice, type InvoiceStatus} from '../models/invoice.normalize';
 import {StatTile} from '../../../shared/ui/SectionHero';
@@ -9,8 +10,8 @@ import {Count, DateText, Ltr, Money, NumberInput, formatDate} from '../../../sha
 const stateKind = (s: InvoiceStatus) => s === 'partial' ? 'pending' : s === 'cancelled' ? 'rejected' : s;
 
 /** Platform licence invoices (KOOMA SaaS) — live from GET /invoices. */
-export function InvoicesPanel({token, canRecord}: {token: string; canRecord: boolean}) {
-  const c = useInvoicesController({token, canRecord});
+export function InvoicesPanel({token, canRecord, canCreate = canRecord, companies = []}: {token: string; canRecord: boolean; canCreate?: boolean; companies?: InvoiceCompanyOption[]}) {
+  const c = useInvoicesController({token, canRecord, canCreate});
   const {selected, draft} = c;
   const exportRows = () => downloadCsv('kooma-platform-invoices.csv',
     ['Invoice', 'Company', 'Plan', 'Amount IQD', 'Paid IQD', 'Balance IQD', 'Issued', 'Due', 'Status'],
@@ -37,6 +38,7 @@ export function InvoicesPanel({token, canRecord}: {token: string; canRecord: boo
           </select>
           <button type="button" className="btn light small" disabled={c.loading} onClick={() => void c.load()}><RefreshCcw size={15} aria-hidden="true"/> تحديث</button>
           <button type="button" className="btn light small" disabled={!c.filtered.length} onClick={exportRows}><ArrowDownToLine size={15} aria-hidden="true"/> CSV</button>
+          {canCreate && <button type="button" className="btn blue small" disabled={c.loading} onClick={c.openCreate}><FilePlus2 size={15} aria-hidden="true"/> إنشاء فاتورة</button>}
         </div>
       </div>
       {c.notice && <p role="status" className="kooma-live-success">{c.notice}</p>}
@@ -68,6 +70,7 @@ export function InvoicesPanel({token, canRecord}: {token: string; canRecord: boo
       </>}
     </section>
 
+    {c.createDraft && <CreateInvoiceDialog draft={c.createDraft} setDraft={c.setCreateDraft} confirmed={c.createConfirm} setConfirmed={c.setCreateConfirm} companies={companies} busy={c.busy} error={c.formError} fields={c.fields} onClose={c.closeCreate} onSubmit={() => void c.submitCreate()}/>}
     {selected && <div className="modal-backdrop" dir="rtl" onMouseDown={e => { if (e.target === e.currentTarget) c.close(); }}>
       <section className="modal compact-modal kooma-invoice-dialog" role="dialog" aria-modal="true" aria-labelledby="invoice-title">
         <div className="modal-header"><div><h2 id="invoice-title"><CreditCard size={19} aria-hidden="true"/> فاتورة <Ltr>{selected.number || selected.id.slice(0, 8)}</Ltr></h2><p>{selected.tenantName}{selected.planName ? ` · ${selected.planName}` : ''}</p></div><button type="button" className="icon-btn" disabled={c.busy} aria-label="إغلاق" onClick={c.close}><X size={18}/></button></div>
@@ -84,7 +87,7 @@ export function InvoicesPanel({token, canRecord}: {token: string; canRecord: boo
             <label className="admin-form-field">المبلغ المستلم (د.ع)<NumberInput value={draft.amount} onValueChange={v => c.setDraft({...draft, amount: v})} maxDigits={12} suffix="د.ع" aria-invalid={!!c.fields.amount?.length}/>{c.fields.amount?.map(m => <small key={m} className="error" role="alert">{m}</small>)}</label>
             <label className="admin-form-field">طريقة الدفع<select value={draft.method} onChange={e => c.setDraft({...draft, method: e.target.value as PaymentMethod})}>{(Object.keys(paymentMethodLabel) as PaymentMethod[]).map(m => <option key={m} value={m}>{paymentMethodLabel[m]}</option>)}</select>{c.fields.method?.map(m => <small key={m} className="error" role="alert">{m}</small>)}</label>
             <label className="admin-form-field">رقم المرجع / الوصل (اختياري)<input dir="ltr" maxLength={120} value={draft.reference} onChange={e => c.setDraft({...draft, reference: e.target.value})}/>{c.fields.reference?.map(m => <small key={m} className="error" role="alert">{m}</small>)}</label>
-            <label className="admin-form-field">تاريخ الدفع<input type="date" dir="ltr" value={draft.paidAt} onChange={e => c.setDraft({...draft, paidAt: e.target.value})}/>{c.fields.paid_at?.map(m => <small key={m} className="error" role="alert">{m}</small>)}</label>
+            <label className="admin-form-field">تاريخ الدفع<input type="date" dir="ltr" max={new Date().toLocaleDateString('en-CA')} value={draft.paidAt} onChange={e => c.setDraft({...draft, paidAt: e.target.value})}/>{c.fields.paid_at?.map(m => <small key={m} className="error" role="alert">{m}</small>)}</label>
             <label className="kooma-payment-confirm"><input type="checkbox" checked={draft.confirmed} onChange={e => c.setDraft({...draft, confirmed: e.target.checked})}/> أؤكد أن المبلغ <Money value={draft.amount}/> استُلم فعلياً</label>
           </fieldset>}
           {c.formError && <p role="alert" className="kooma-live-error">{c.formError}</p>}

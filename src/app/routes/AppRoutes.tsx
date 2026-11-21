@@ -40,7 +40,7 @@ export function AppRoutes({state}:{state:AdminController}){
               )}
 
               {page === 'field' && <FieldSubscriptionsPage companies={companies} onCompany={showCompany}/>}
-      {page==='payments'&&<PaymentsWorkspace token={session.access_token} user={session.user} onInfo={setMessage} onRefresh={()=>setRefreshIndex(i=>i+1)}/>}
+      {page==='payments'&&<PaymentsWorkspace token={session.access_token} user={session.user} onInfo={setMessage} onRefresh={()=>setRefreshIndex(i=>i+1)} companies={companies}/>}
       {page==='support'&&<SupportPage token={session.access_token}/>}
       {page==='announcements'&&<LiveAnnouncements token={session.access_token} canManage={hasPermission(session.user,'manageTenants')} companies={companies}/>}
       {page==='audit'&&<LiveActivity token={session.access_token} canView={hasPermission(session.user,'viewPlatformStats')}/>}

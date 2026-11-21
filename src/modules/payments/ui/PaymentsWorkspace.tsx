@@ -9,9 +9,11 @@ import type {PlatformUser} from '../../../core/api/api.types';
 import '../../../shared/theme/operations-live.css';
 
 /** Recording a payment is a financial write: allowed for billing/subscription managers; the server still enforces 403. */
-export const canRecordInvoicePayments = (user: PlatformUser) => has(user, 'manageBilling') || has(user, 'manageSubscriptions');
+export const canRecordInvoicePayments = (user: PlatformUser) => has(user, 'managePlatformBilling') || has(user, 'manageBilling') || has(user, 'manageSubscriptions');
+/** Creating invoices: the deployed role grants managePlatformBilling. */
+export const canCreateInvoices = (user: PlatformUser) => has(user, 'managePlatformBilling') || has(user, 'manageBilling');
 
-export function PaymentsWorkspace({token,user,onRefresh}:{token:string;user:PlatformUser;onInfo?:(m:string)=>void;onRefresh:()=>void}) {
+export function PaymentsWorkspace({token,user,onRefresh,companies=[]}:{token:string;user:PlatformUser;onInfo?:(m:string)=>void;onRefresh:()=>void;companies?:{id:string;name:string}[]}) {
   return <div className="kooma-ops-stack">
     <SectionHero
       icon={Wallet}
@@ -19,7 +21,7 @@ export function PaymentsWorkspace({token,user,onRefresh}:{token:string;user:Plat
       title="المدفوعات" accent="والتحصيل"
       description="فواتير تراخيص الشركات على منصة KOOMA وطلبات ترقية اشتراكاتها — مباشرة من الخادم، بعيداً عن جباية المشتركين."
     />
-    <InvoicesPanel token={token} canRecord={canRecordInvoicePayments(user)}/>
+    <InvoicesPanel token={token} canRecord={canRecordInvoicePayments(user)} canCreate={canCreateInvoices(user)} companies={companies.map(c=>({id:c.id,name:c.name}))}/>
     <PlatformUpgradeRequestsPanel token={token} canReview={has(user,'reviewUpgradeRequests')} onChange={onRefresh}/>
   </div>;
 }

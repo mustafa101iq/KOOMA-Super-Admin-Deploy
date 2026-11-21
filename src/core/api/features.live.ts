@@ -41,8 +41,12 @@ export interface SupportTicketPatch { status?: string; priority?: string; assign
 export const invoicesApi = {
   list: (token: string, page = 1, perPage = 50) => requestPlatform<unknown>(`/invoices${query({page, per_page: perPage})}`, {accessToken: token}),
   get: (token: string, invoiceId: string) => requestPlatform<unknown>(`/invoices/${id(invoiceId)}`, {accessToken: token}),
+  /** Flat CreatePlatformInvoiceRequest body — never wrapped in {"request": ...}. */
+  create: (token: string, input: {tenant_id: string; amount: number; due_at?: string; period_start?: string; period_end?: string; note?: string; issue: boolean}) =>
+    requestPlatform<unknown>('/invoices', {method: 'POST', accessToken: token, body: JSON.stringify(input)}),
   recordPayment: (token: string, invoiceId: string, input: RecordInvoicePaymentInput) =>
-    requestPlatform<unknown>(`/invoices/${id(invoiceId)}/payments`, {method: 'POST', accessToken: token, body: JSON.stringify(input)}),
+    // Swagger also declares an `Idempotency-Key` header on this endpoint; send the same key in both places.
+    requestPlatform<unknown>(`/invoices/${id(invoiceId)}/payments`, {method: 'POST', accessToken: token, headers: {'Idempotency-Key': input.idempotency_key}, body: JSON.stringify(input)}),
 };
 
 export const notificationsApi = {
