@@ -8,8 +8,8 @@ import {SectionHero} from '../../../shared/ui/SectionHero';
 import type {PlatformUser} from '../../../core/api/api.types';
 import '../../../shared/theme/operations-live.css';
 
-/** Recording a payment is a financial write: allowed for billing/subscription managers; the server still enforces 403. */
-export const canRecordInvoicePayments = (user: PlatformUser) => has(user, 'managePlatformBilling') || has(user, 'manageBilling') || has(user, 'manageSubscriptions');
+/** Paying and issuing invoices require managePlatformBilling only (backend a568ef8); the server still enforces 403. */
+export const canRecordInvoicePayments = (user: PlatformUser) => has(user, 'managePlatformBilling');
 /** Creating invoices: the deployed role grants managePlatformBilling. */
 export const canCreateInvoices = (user: PlatformUser) => has(user, 'managePlatformBilling') || has(user, 'manageBilling');
 

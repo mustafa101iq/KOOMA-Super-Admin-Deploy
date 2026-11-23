@@ -8,3 +8,6 @@ dist/
 .DS_Store
 Thumbs.db
 .vscode/
+
+test-results/
+playwright-report/

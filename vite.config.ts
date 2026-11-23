@@ -19,7 +19,10 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       watch: { ignored: ['**/.vs/**'] },
       // Preserve /api/v1/platform/... unchanged for login AND auth/me.
-      proxy: { '/api': {
+      proxy: {
+      // SignalR hubs live at {origin}/hubs/... (not under /api); WebSockets must be proxied too.
+      '/hubs': { target: target.origin, changeOrigin: true, ws: true },
+      '/api': {
         target: target.origin,
         changeOrigin: true,
         configure(proxy) {

@@ -3,6 +3,7 @@ import {Settings2} from 'lucide-react';
 import {SelfRegistrationSettings} from './SelfRegistrationSettings';
 
 import {SettingsPage} from './SettingsPage';
+import {AppVersionPanel} from './AppVersionPanel';
 
 import {PlatformStaffPanel} from '../../staff/ui/PlatformStaffPanel';
 import {SectionHero} from '../../../shared/ui/SectionHero';
@@ -19,6 +20,7 @@ export function SettingsWorkspace({token,user,onInfo}:{token:string;user:Platfor
     />
     <SelfRegistrationSettings token={token} canReadPlans={canReadPlans(user)}/>
     <PlatformStaffPanel token={token} ownId={user.id} canManage={has(user,'managePlatformStaff')}/>
+    <AppVersionPanel token={token}/>
     <div className="kooma-live-disclaimer">الخيارات العامة أدناه إعدادات عرض محلية فقط؛ لا تغيّر سياسات الأمان الفعلية أو إعدادات الخادم.</div>
     <SettingsPage onInfo={onInfo} embedded/>
   </div>;

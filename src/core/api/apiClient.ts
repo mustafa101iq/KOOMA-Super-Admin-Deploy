@@ -1,11 +1,16 @@
 import type { ApiEnvelope, ApiFailure } from './api.types';
-/** API client is isolated from Demo UI. DO NOT put access tokens in localStorage. */
+/** API client is isolated from Demo UI. Access tokens stay in memory only and are passed per call;
+ * only the refresh token may be persisted (core/auth/tokenStore, "تذكرني"). */
 import {platformApiBaseUrl as baseUrl} from '../config/env';
+/** Set by AuthProvider: refreshes the session and returns the new access token (or null when it cannot). */
+type AuthRefresher=(staleAccessToken:string)=>Promise<string|null>;
+let authRefresher:AuthRefresher|null=null;
+export function setAuthRefresher(fn:AuthRefresher|null){authRefresher=fn;}
 export class PlatformApiError extends Error {
   constructor(public readonly status:number, public readonly code:string, message:string, public readonly details?:unknown){super(message);this.name='PlatformApiError';}
 }
-export async function requestPlatform<T>(path:string, options:RequestInit & {accessToken?:string}={}):Promise<T>{
-  const {accessToken,headers, ...rest}=options;
+export async function requestPlatform<T>(path:string, options:RequestInit & {accessToken?:string;retriedAfterRefresh?:boolean}={}):Promise<T>{
+  const {accessToken,headers,retriedAfterRefresh, ...rest}=options;
   const requestHeaders=new Headers(headers);
   requestHeaders.set('Accept','application/json');
   if(rest.body)requestHeaders.set('Content-Type','application/json');
@@ -17,6 +22,12 @@ export async function requestPlatform<T>(path:string, options:RequestInit & {acc
   } catch (cause) {
     if (rest.signal?.aborted) throw cause;
     throw new PlatformApiError(0, 'network_error', `تعذر الاتصال بالشبكة عند ${endpoint}. افحص اتصال Backend وإعداد Vite Proxy أوCORS وHTTPS عند الاتصال المباشر.`);
+  }
+  // 401 with a token: try ONE refresh and retry the request once; a second 401 ends the session.
+  if(accessToken&&result.status===401&&authRefresher&&!retriedAfterRefresh){
+    let fresh:string|null=null;
+    try{fresh=await authRefresher(accessToken);}catch{fresh=null;}
+    if(fresh)return requestPlatform<T>(path,{...options,accessToken:fresh,retriedAfterRefresh:true});
   }
   if(accessToken&&result.status===401)window.dispatchEvent(Object.assign(new Event('kooma-session-expired'),{accessToken}));
   const contentType = result.headers.get('content-type') || 'غير محدد';

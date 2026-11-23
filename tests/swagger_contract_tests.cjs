@@ -76,12 +76,12 @@ function checkBody(op, body, label) {
   const features = load('core/api/features.live.ts');
   const settings = load('core/api/platform.settings.ts').settingsApi;
   const company = load('modules/companies/services/company.service.ts').companyService;
-  const { invoicesApi, notificationsApi, supportApi } = features;
+  const { invoicesApi, notificationsApi, supportApi, auditApi, appVersionApi, tenantExtrasApi, platformStatsApi } = features;
   const { operationsApi, contentApi } = ops;
   const T = 'token';
 
   // Exercise every API function with realistic inputs.
-  await platform.me(T); await platform.logout(T, 'refresh'); await platform.login('user', 'pass'); await platform.plans(T);
+  await platform.me(T); await platform.logout(T, 'refresh'); await platform.refresh('rt-1'); await platform.login('user', 'pass1234', false); await platform.login('user', 'pass'); await platform.plans(T);
   await platform.createPlan(T, { id: 'gold', name: 'Gold', monthly_price: 500000, subscriber_limit: 2000, tower_limit: 10, description: null, active: true, sort_order: 4 });
   await platform.updatePlan(T, 'gold', { name: 'Gold+', monthly_price: 550000, active: false });
   await platform.disablePlan(T, 'gold'); await platform.tenants(T); await platform.dashboard(T); await platform.tenantStats(T, U); await platform.tenantNetwork(T, U);
@@ -94,11 +94,11 @@ function checkBody(op, body, label) {
   await settings.read(T); await settings.update(T, { default_trial_days: 5, self_registration_enabled: false });
   await contentApi.activity(T);
   await contentApi.announcements(T); await contentApi.edit(T, U, { title: 'New title', body: 'Body text here' }); await contentApi.remove(T, U);
-  await invoicesApi.list(T); await invoicesApi.get(T, U);
-  await invoicesApi.recordPayment(T, U, { amount: 250000, method: 'cash', reference: null, paid_at: new Date().toISOString(), idempotency_key: 'k-1' });
+  await invoicesApi.list(T); await invoicesApi.get(T, U); await auditApi.list(T); await tenantExtrasApi.subscription(T, U); await tenantExtrasApi.updateSubscription(T, U, { plan_id: 'pro', ends_at: '2026-12-31', status: 'active', note: 'x' }); await tenantExtrasApi.stats(T, U); await tenantExtrasApi.tenant(T, U); await tenantExtrasApi.updateTenant(T, U, { name: 'شبكة', phone: '07701234567', timezone: 'Asia/Baghdad' }); await platformStatsApi.tenants(T, 'month'); await platformStatsApi.tenants(T, 'custom', '2026-10-01', '2026-10-31'); await supportApi.create(T, { tenant_id: U, subject: 'موضوع', body: 'نص', priority: 'high' }); await invoicesApi.update(T, U, { amount: 5000, due_at: '2026-12-01', period_start: '2026-11-01', period_end: '2026-11-30', note: 'n' }); await invoicesApi.update(T, U, { status: 'void' }); await auditApi.list(T, 2, 100, { q: 'x', from: '2026-11-01', to: '2026-11-23' }); await appVersionApi.list(T); await appVersionApi.get(T, 'android'); await appVersionApi.update(T, 'android', { latest_version: '1.4.2', min_supported_version: '1.2.0', store_url: 'https://play.google.com/store/apps/details?id=x', title: null, message: null, android_in_app_update: true, soft_force_days_remaining: 7, changelog: ['fix'] });
+  await invoicesApi.recordPayment(T, U, { amount: 250000, method: 'cash', reference: null, paid_at: new Date().toISOString(), idempotency_key: 'k-1' }); await invoicesApi.recordPayment(T, U, { amount: 1, method: 'zain_cash', reference: 'R-1', idempotency_key: 'k-2' }); await invoicesApi.update(T, U, { status: 'issued' }); await invoicesApi.create(T, { tenant_id: U, amount: 1000, issue: true });
   await notificationsApi.list(T); await notificationsApi.summary(T); await notificationsApi.markRead(T, U); await notificationsApi.markAllRead(T);
   await supportApi.list(T); await supportApi.summary(T); await supportApi.get(T, U);
-  await supportApi.update(T, U, { status: 'closed' }); await supportApi.update(T, U, { assigned_to_platform_user_id: U }); await supportApi.update(T, U, { clear_assignee: true });
+  await supportApi.update(T, U, { status: 'closed' }); for (const s of ['open', 'in_progress', 'waiting_tenant', 'resolved']) await supportApi.update(T, U, { status: s }); await supportApi.update(T, U, { priority: 'urgent' }); await supportApi.update(T, U, { assigned_to_platform_user_id: U }); await supportApi.update(T, U, { clear_assignee: true });
   await supportApi.reply(T, U, 'hello');
 
   // Announcement requests go through the real builder.

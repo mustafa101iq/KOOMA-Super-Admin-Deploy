@@ -6,16 +6,10 @@ import {collectPages} from '../../../shared/api/collectPages';
 import {describeApiError, type ApiErrorView} from '../../../shared/api/errors';
 import {PlatformApiError, validationFields} from '../../../core/api/apiClient';
 import {toIsoLocalDate} from '../../../core/money';
-import {blankInvoiceDraft, buildCreateInvoiceRequest, type InvoiceDraft} from '../models/invoice.request';
+import {IdempotencyKeys, bodySignature, describePaymentError, isIssuable, isPayable, paidAtFor, type PaymentMethod} from '../models/payment.rules';
+import {blankInvoiceDraft, buildCreateInvoiceRequest, buildUpdateInvoiceRequest, isEditableInvoice, VOID_STATUS, type InvoiceDraft, type InvoiceEditDraft} from '../models/invoice.request';
 
-/** Backend payment-method vocabulary (FinanceConstants.PaymentMethods): cash, zain_cash, bank_card. */
-export type PaymentMethod = 'cash' | 'zain_cash' | 'bank_card';
-export const paymentMethodLabel: Record<PaymentMethod, string> = {cash: 'نقدي', zain_cash: 'زين كاش', bank_card: 'بطاقة مصرفية'};
-/** paid_at must never be in the future: today → now; a past date → noon of that day. */
-export function paidAtIso(date: string, now = new Date()): string {
-  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  return date >= today ? now.toISOString() : new Date(`${date}T12:00:00`).toISOString();
-}
+export {paymentMethodLabel, type PaymentMethod} from '../models/payment.rules';
 export interface PaymentDraft {amount: number | null; method: PaymentMethod; reference: string; paidAt: string; confirmed: boolean}
 
 /** Swagger: CreatePlatformInvoicePaymentRequest.amount is integer<int32>, min 1. */
@@ -24,6 +18,8 @@ const newKey = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? 
 
 export function useInvoicesController({token, canRecord, canCreate = canRecord}: {token: string; canRecord: boolean; canCreate?: boolean}) {
   const api = useFeatureService(invoicesService, 'invoices', ['list', 'get']);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const reread = useCallback(async (invoiceId: string) => { try { const full = normalizeInvoice(await api.get(token, invoiceId)); if (full) setSelected(prev => prev && prev.id === invoiceId ? {...prev, ...full, tenantName: full.tenantName !== '—' ? full.tenantName : prev.tenantName} : prev); } catch { /* keep the shown error */ } }, [token]);
   const [items, setItems] = useState<Invoice[]>([]);
   const [truncated, setTruncated] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -39,9 +35,12 @@ export function useInvoicesController({token, canRecord, canCreate = canRecord}:
   const [fields, setFields] = useState<Record<string, string[]>>({});
   const [notice, setNotice] = useState('');
   const generation = useRef(0);
-  const idempotency = useRef('');
+  const keys = useRef(new IdempotencyKeys(newKey));
   const [createDraft, setCreateDraft] = useState<InvoiceDraft | null>(null);
   const [createConfirm, setCreateConfirm] = useState(false);
+  const [editDraft, setEditDraft] = useState<InvoiceEditDraft | null>(null);
+  const [editConfirm, setEditConfirm] = useState(false);
+  const [voidConfirm, setVoidConfirm] = useState(false);
 
   const load = useCallback(async () => {
     const current = ++generation.current;
@@ -63,43 +62,96 @@ export function useInvoicesController({token, canRecord, canCreate = canRecord}:
     } catch (e) { setDetailError(describeApiError(e, 'تفاصيل الفاتورة')); }
     finally { setDetailLoading(false); }
   }
-  function close() { if (!busy) { setSelected(null); setDraft(null); } }
+  function close() { if (!busy) { setSelected(null); setDraft(null); setEditDraft(null); setEditConfirm(false); setVoidConfirm(false); } }
 
   function startPayment() {
-    if (!selected || !canRecord) return;
-    idempotency.current = newKey();
+    if (!selected || !canRecord || !isPayable(selected.rawStatus)) return;
+    keys.current.reset();
     setDraft({amount: selected.balance ?? selected.amount ?? null, method: 'cash', reference: '', paidAt: toIsoLocalDate(new Date()), confirmed: false});
     setFormError(''); setFields({});
   }
 
+  /** Draft → issued (PATCH /invoices/{id} {"status":"issued"}); a real write, only on the user's click. */
+  async function issueSelected() {
+    if (!selected || busy || !canRecord || !isIssuable(selected.rawStatus)) return;
+    setBusy(true); setFormError('');
+    try {
+      await api.update(token, selected.id, {status: 'issued'});
+      setNotice(`أُصدرت الفاتورة ${selected.number || selected.id}؛ يمكنك تسجيل الدفعة الآن.`);
+      await reread(selected.id);
+      void load();
+    } catch (e) { const v = describeApiError(e, 'إصدار الفواتير'); setFormError(`${v.title}: ${v.message}`); }
+    finally { setBusy(false); }
+  }
+
   async function submitPayment() {
     if (!selected || !draft || busy || !canRecord) return;
+    if (!isPayable(selected.rawStatus)) { setFormError('الفاتورة ليست في حالة تسمح بالدفع (يجب أن تكون مُصدرة أو مسددة جزئياً).'); return; }
     if (!draft.amount || draft.amount <= 0 || !Number.isSafeInteger(draft.amount)) { setFormError('أدخل مبلغاً صحيحاً أكبر من صفر بالدينار العراقي.'); return; }
     if (draft.amount > INT32_MAX) { setFormError('المبلغ أكبر من الحد الذي يقبله الخادم (2,147,483,647 د.ع).'); return; }
-    if (selected.balance !== null && draft.amount > selected.balance && selected.balance > 0) { setFormError('المبلغ أكبر من الرصيد المتبقي على الفاتورة.'); return; }
+    if (selected.balance !== null && selected.balance > 0 && draft.amount > selected.balance) { setFormError(`المبلغ أكبر من الرصيد المتبقي (${selected.balance.toLocaleString('en-US')} د.ع).`); return; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(draft.paidAt)) { setFormError('اختر تاريخ الدفع.'); return; }
     if (draft.paidAt > toIsoLocalDate(new Date())) { setFormError('تاريخ الدفع لا يمكن أن يكون في المستقبل.'); return; }
+    if (draft.reference.trim().length > 120) { setFormError('رقم المرجع بحد أقصى 120 حرفاً.'); return; }
     if (!draft.confirmed) { setFormError('أكّد استلام المبلغ فعلياً قبل التسجيل.'); return; }
+    const paid_at = paidAtFor(draft.paidAt);
+    const body = {amount: draft.amount, method: draft.method, reference: draft.reference.trim() || null, ...(paid_at ? {paid_at} : {})};
+    const idempotency_key = keys.current.keyFor(bodySignature(body));
     setBusy(true); setFormError(''); setFields({});
     try {
-      await api.recordPayment(token, selected.id, {
-        amount: draft.amount, method: draft.method, reference: draft.reference.trim() || null,
-        paid_at: paidAtIso(draft.paidAt), idempotency_key: idempotency.current,
-      });
+      await api.recordPayment(token, selected.id, {...body, idempotency_key});
       setNotice(`سُجّلت دفعة للفاتورة ${selected.number || selected.id} على الخادم.`);
       setDraft(null);
-      setSelected(null);
-      await load();
+      await reread(selected.id);
+      void load();
     } catch (e) {
-      const view = describeApiError(e, 'تسجيل الدفعات');
-      // A 5xx may still have stored the payment: re-read the invoice. Retrying keeps the same idempotency key, so it cannot double-charge.
-      const serverFailure = e instanceof PlatformApiError && e.status >= 500;
-      setFormError(`${view.title}: ${view.message}${serverFailure ? ' أُعيدت قراءة الفاتورة للتأكد هل سُجّلت الدفعة؛ إعادة المحاولة من نفس النافذة آمنة (نفس مفتاح منع التكرار).' : ''}`);
-      if (e instanceof PlatformApiError) setFields(validationFields(e.details));
-      if (serverFailure && selected) {
-        try { const full = normalizeInvoice(await api.get(token, selected.id)); if (full) setSelected(prev => prev && prev.id === selected.id ? {...prev, ...full, tenantName: full.tenantName !== '—' ? full.tenantName : prev.tenantName} : prev); } catch { /* keep the original error */ }
+      const known = describePaymentError(e);
+      const serverFailure = e instanceof PlatformApiError && (e.status >= 500 || e.status === 0);
+      if (known) {
+        setFormError(known.message);
+        if (known.action === 'rotate-key') keys.current.rotate();
+        if (known.action === 'reload') { await reread(selected.id); if (e instanceof PlatformApiError && e.code !== 'amount_exceeds_balance') setDraft(null); }
+        if (known.action === 'issue-first') { await reread(selected.id); setDraft(null); }
+      } else {
+        const view = describeApiError(e, 'تسجيل الدفعات');
+        // A 5xx/network failure may still have stored the payment. A retry from this window reuses the same key and body, so it cannot double-charge.
+        setFormError(`${view.title}: ${view.message}${serverFailure ? ' أُعيدت قراءة الفاتورة للتأكد هل سُجّلت الدفعة؛ إعادة المحاولة بنفس البيانات آمنة (نفس مفتاح منع التكرار).' : ''}`);
+        if (serverFailure) await reread(selected.id);
       }
+      if (e instanceof PlatformApiError) setFields(validationFields(e.details));
     } finally { setBusy(false); }
+  }
+
+  /** Edit amount/dates/note of a draft or issued invoice without payments (PATCH /invoices/{id}). */
+  function startEdit() {
+    if (!selected || !canCreate || !isEditableInvoice(selected)) return;
+    setEditDraft({amount: selected.amount, dueAt: selected.dueAt.slice(0, 10), periodStart: selected.periodStart.slice(0, 10), periodEnd: selected.periodEnd.slice(0, 10), note: selected.note});
+    setEditConfirm(false); setVoidConfirm(false); setDraft(null); setFormError(''); setFields({});
+  }
+  async function submitEdit() {
+    if (!selected || !editDraft || busy || !canCreate) return;
+    const built = buildUpdateInvoiceRequest(editDraft, selected);
+    if (!built.ok) { setFormError(built.message); if (built.field) setFields({[built.field]: [built.message]}); return; }
+    if (!editConfirm) { setFormError('أكّد تعديل الفاتورة على الخادم أولاً.'); return; }
+    setBusy(true); setFormError(''); setFields({});
+    try {
+      await api.update(token, selected.id, built.request);
+      setNotice(`عُدّلت الفاتورة ${selected.number || selected.id}.`); setEditDraft(null); setEditConfirm(false);
+      await reread(selected.id); void load();
+    } catch (e) { const v = describeApiError(e, 'تعديل الفواتير'); setFormError(`${v.title}: ${v.message}`); if (e instanceof PlatformApiError) setFields(validationFields(e.details)); }
+    finally { setBusy(false); }
+  }
+  /** Cancel = PATCH {"status":"void"}; only for drafts/issued invoices with no payment. */
+  async function voidSelected() {
+    if (!selected || busy || !canCreate || !isEditableInvoice(selected)) return;
+    if (!voidConfirm) { setVoidConfirm(true); setFormError(''); return; }
+    setBusy(true); setFormError('');
+    try {
+      await api.update(token, selected.id, {status: VOID_STATUS});
+      setNotice(`أُلغيت الفاتورة ${selected.number || selected.id}.`); setVoidConfirm(false); setEditDraft(null);
+      await reread(selected.id); void load();
+    } catch (e) { const v = describeApiError(e, 'إلغاء الفواتير'); setFormError(`${v.title}: ${v.message}`); setVoidConfirm(false); }
+    finally { setBusy(false); }
   }
 
   function openCreate() { if (!canCreate) return; setCreateDraft(blankInvoiceDraft(toIsoLocalDate(new Date()))); setCreateConfirm(false); setFormError(''); setFields({}); }
@@ -131,6 +183,7 @@ export function useInvoicesController({token, canRecord, canCreate = canRecord}:
   const totals = useMemo(() => invoiceTotals(items), [items]);
 
   return {items, filtered, totals, truncated, loading, error, load, query, setQuery, filter, setFilter,
-    selected, open, close, detailLoading, detailError, draft, setDraft, startPayment, submitPayment, busy, formError, fields, notice, setNotice,
-    createDraft, setCreateDraft, createConfirm, setCreateConfirm, openCreate, closeCreate, submitCreate};
+    selected, open, close, detailLoading, detailError, draft, setDraft, startPayment, submitPayment, issueSelected, busy, formError, fields, notice, setNotice,
+    createDraft, setCreateDraft, createConfirm, setCreateConfirm, openCreate, closeCreate, submitCreate,
+    editDraft, setEditDraft, editConfirm, setEditConfirm, startEdit, submitEdit, voidConfirm, setVoidConfirm, voidSelected};
 }

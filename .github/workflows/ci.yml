@@ -1,0 +1,39 @@
+# Typecheck, unit/contract tests, build, and visual E2E on every push and pull request.
+# E2E runs against the local mock API only (e2e/mock-api.cjs) — never the real backend.
+# windows-latest: the screenshot baselines were recorded on Windows (fonts/rendering must match).
+name: CI
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit + contract tests
+        run: npm run test:unit
+      - name: Build
+        run: npm run build
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium
+      - name: Visual E2E (mock API)
+        run: npm run test:e2e
+        env:
+          CI: 'true'
+      - name: Upload E2E report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: test-results/
+          retention-days: 7

@@ -4,7 +4,9 @@ import type { PlatformPlan, PlatformTenant, PlatformLoginSuccess, PlatformDashbo
 export const platformService={
   me:(token:string)=>requestPlatform<{user: import('./api.types').PlatformUser}>('/auth/me',{accessToken:token}),
   logout:(token:string,refreshToken:string)=>requestPlatform<{logged_out:boolean}>('/auth/logout',{method:'POST',accessToken:token,body:JSON.stringify({refresh_token:refreshToken})}),
-  login:(identifier:string,password:string)=>requestPlatform<PlatformLoginSuccess>('/auth/login',{method:'POST',body:JSON.stringify({identifier,password,device:typeof navigator!=='undefined'?navigator.userAgent.slice(0,120):'web',platform:'web',remember_me:true})}),
+  login:(identifier:string,password:string,rememberMe=true)=>requestPlatform<PlatformLoginSuccess>('/auth/login',{method:'POST',body:JSON.stringify({identifier,password,device:typeof navigator!=='undefined'?navigator.userAgent.slice(0,120):'web',platform:'web',remember_me:rememberMe})}),
+  /** POST /auth/refresh — returns tokens only (no user). The old refresh token is invalid immediately (rotation). */
+  refresh:(refreshToken:string)=>requestPlatform<{access_token:string;refresh_token:string;token_type?:string;expires_in:number}>('/auth/refresh',{method:'POST',body:JSON.stringify({refresh_token:refreshToken})}),
   plans:(token:string)=>requestPlatform<PlatformPlan[]>('/plans',{accessToken:token}),
   createPlan:(token:string,payload:Omit<PlatformPlan,'tenants_count'>)=>requestPlatform<PlatformPlan>('/plans',{method:'POST',accessToken:token,body:JSON.stringify(payload)}),
   updatePlan:(token:string,id:string,payload:Partial<Omit<PlatformPlan,'id'|'tenants_count'>>)=>requestPlatform<PlatformPlan>(`/plans/${encodeURIComponent(id)}`,{method:'PATCH',accessToken:token,body:JSON.stringify(payload)}),

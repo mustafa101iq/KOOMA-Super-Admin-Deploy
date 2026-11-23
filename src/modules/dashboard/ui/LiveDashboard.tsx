@@ -11,7 +11,10 @@ import {
   Wallet,
 } from 'lucide-react';
 import type { PlatformDashboard } from '../../../core/api/api.types';
-import { Money } from '../../../shared/format/index';
+import { Money, formatDate } from '../../../shared/format/index';
+import { TenantGrowthPanel } from './TenantGrowthPanel';
+import { ActionItemsPanel } from './ActionItemsPanel';
+import type { ActionInputs, ActionPage } from '../models/actionItems';
 
 function formatPlanName(planId: string) {
   if (!planId) return 'غير محدد';
@@ -19,15 +22,8 @@ function formatPlanName(planId: string) {
 }
 
 function formatJoinedAt(iso: string) {
-  try {
-    return new Date(iso).toLocaleDateString('ar-IQ', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  } catch {
-    return iso;
-  }
+  // Central formatter: Latin digits, YYYY-MM-DD (ar-IQ produced Arabic-Indic digits).
+  return formatDate(iso, iso || '—');
 }
 
 function HealthRing({ percent }: { percent: number }) {
@@ -61,10 +57,17 @@ export function LiveDashboard({
   data,
   onRefresh,
   onCompanies,
+  token,
+  companies = [],
+  onNavigate,
 }: {
   data: PlatformDashboard;
   onRefresh: () => void;
   onCompanies: () => void;
+  /** When present, the "يحتاج إجراء" and growth cards are shown. */
+  token?: string;
+  companies?: ActionInputs['companies'];
+  onNavigate?: (page: ActionPage) => void;
 }) {
   const total = data.tenants.total || 0;
   const active = data.tenants.active || 0;
@@ -279,6 +282,9 @@ export function LiveDashboard({
           )}
         </article>
       </div>
+
+      {token && <ActionItemsPanel token={token} companies={companies} pendingUpgrades={data.pending_upgrade_requests ?? null} onNavigate={onNavigate} />}
+      {token && <TenantGrowthPanel token={token} />}
     </section>
   );
 }

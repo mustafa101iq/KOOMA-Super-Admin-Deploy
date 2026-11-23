@@ -103,3 +103,33 @@
 - تعديلات الواجهة لإزالة أي سبب محتمل من جهتنا: إرسال ترويسة `Idempotency-Key` المعرّفة في Swagger إضافة للحقل في الجسم، وحصر `method` بقيم Backend (`cash`, `zain_cash`, `bank_card`)، ومنع `paid_at` المستقبلي.
 - **مطلوب من فريق الخادم** إذا تكرر 500 بعد هذه التعديلات: سجل الاستثناء (stack trace) لهذا الطلب، وتحويل الخطأ إلى 4xx واضح إن كان سببه بيانات.
 - ملاحظة: مثال Swagger UI لـ`POST /invoices` يغلّف الحقول بـ`{"request": {...}}` وهذا خطأ في التوثيق؛ العقد الفعلي (`CreatePlatformInvoiceRequest`) مسطّح، والتغليف يسبب 422 على `amount`.
+## 6. تحديث 2026-11-23 — المراحل A/B/C/D/E
+
+### ما رُبط الآن
+| الميزة | المسار | الحالة |
+|---|---|---|
+| دفع الفواتير | `POST /invoices/{id}/payments` + ترويسة `Idempotency-Key` | الدفع فقط لحالة الخادم `issued`/`partially_paid`؛ مفتاح جديد عند تغيّر بيانات الدفعة بعد محاولة؛ رسائل لـ `invoice_not_payable`, `invoice_already_paid`, `invoice_cancelled`, `amount_exceeds_balance`, `idempotency_conflict`, `invalid_payment_method`. الصلاحية: `managePlatformBilling` فقط |
+| إصدار المسودة | `PATCH /invoices/{id}` `{"status":"issued"}` | زر «إصدار الفاتورة» للمسودات |
+| الجلسة الدائمة | `POST /auth/refresh` `{refresh_token}` | تجديد قبل الانتهاء بدقيقة، تجديد واحد + إعادة الطلب عند 401، قفل بين التبويبات (Web Locks) لأن الخادم يدوّر الرمز |
+| الدعم اللحظي | SignalR `/hubs/support-tickets` (`JoinTicket`/`LeaveTicket`، حدث `support.message.created`) | المسار موجود على الخادم (401 بدون رمز). الحالات الخمس والأولويات الأربع |
+| سجل التدقيق | `GET /audit-logs?q&from&to&page&per_page` | يستبدل «السجل الأمني التجريبي»؛ صلاحية `viewPlatformAudit` |
+| إصدار تطبيق الوكيل | `GET /app-version`، `PUT /app-version/{platform}` | عرض + تعديل بعد تأكيد (لم يُختبر PUT على الخادم) |
+
+### موجود في العقد لكن غير مربوط بعد
+- `GET /stats/tenants?period&from&to` — إحصاءات زمنية؛ مكانها الطبيعي الرئيسية، وتعديلها خارج نطاق «لا إعادة تصميم للرئيسية».
+- `GET/PATCH /tenants/{id}/subscription` — تفاصيل/تعديل اشتراك شركة؛ الواجهة تعرض الاشتراك من قائمة الشركات وتستخدم renew/start-trial فقط.
+- `GET /tenants/{id}/stats` — معرّف في `platform.service` لكن غير مستخدم في الواجهة.
+
+### لا يوجد في العقد (تبقى محلية وموسومة بوضوح)
+- إعدادات مساحة العمل في صفحة الإعدادات: اسم المنصة، بريد التواصل، الدولة، المنطقة الزمنية، التحقق بخطوتين، سجل عمليات الإدارة، وضع الصيانة، قنوات WhatsApp/البريد/Push. المطلوب: `GET/PATCH /api/v1/platform/settings` يتضمن `platform_name, contact_email, country, timezone, require_2fa, maintenance_mode, notification_channels{whatsapp,email,push}`.
+- مراقبة شبكة الشركة: `GET /tenants/{id}/network` غير موجود في العقد (اللوحة معطّلة بقرار الفريق).
+- قائمة/ملخص التذاكر اللحظي والإشعارات اللحظية: الـHub يبث رسائل التذكرة المفتوحة فقط.
+- شكل الاستجابات: Swagger ما زال يعرّف كل الاستجابات بـ«OK» بلا schema؛ كل القراءات تمر على normalizers دفاعية.
+## 7. تحديث 2026-11-23 (ب) — ميزات منتج جديدة على مسارات موجودة
+| الميزة | المسار | ملاحظة |
+|---|---|---|
+| إسناد التذكرة وتغيير أولويتها | `PATCH /support/tickets/{id}` (`assigned_to_platform_user_id` / `clear_assignee` / `priority`) + `GET /staff` لقائمة المسؤولين | لم يُجرَّب حياً (كتابة) |
+| «يحتاج إجراء» في الرئيسية | قراءة فقط: `/invoices`، `/support/tickets/summary`، بيانات `/dashboard` والشركات | — |
+| تقرير التحصيل وأعمار الديون | محسوب في الواجهة من `/invoices` | لا يوجد مسار تقارير مالية على الخادم؛ إن أضيف `GET /reports/collections` يُستبدل الحساب المحلي |
+| تعديل بيانات الشركة | `GET/PATCH /tenants/{id}` (name, phone, timezone) | لم يُجرَّب حياً (كتابة) |
+| الإعدادات المحلية | — | خيارات التحقق بخطوتين ووضع الصيانة والتذكيرات معطّلة بوسم «غير متاح على الخادم». المطلوب لتفعيلها: `GET/PATCH /settings` بحقول `require_2fa`, `maintenance_mode`, `expiry_reminders{enabled,days_before,channels}` |

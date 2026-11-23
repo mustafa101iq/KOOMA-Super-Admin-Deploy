@@ -4,13 +4,14 @@ import '../../../shared/theme/login-screen.css';
 
 /** Authenticates against the Platform API. Never provides a Demo bypass. */
 export function LoginPage({ onLogin, message }: {
-  onLogin: (identifier: string, password: string) => Promise<void>;
+  onLogin: (identifier: string, password: string, remember: boolean) => Promise<void>;
   message?: string;
 }) {
   const {
     identifier, setIdentifier,
     password, setPassword,
     showPassword, setShowPassword,
+    remember, setRemember,
     busy, error, handleLogin,
   } = useLoginController(onLogin);
 
@@ -97,6 +98,11 @@ export function LoginPage({ onLogin, message }: {
                   {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </span>
+            </label>
+
+            <label className="auth-gate-remember" style={{display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer'}}>
+              <input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} disabled={busy} />
+              <span>تذكرني على هذا الجهاز</span>
             </label>
 
             <button type="submit" className="auth-gate-submit" disabled={busy}>

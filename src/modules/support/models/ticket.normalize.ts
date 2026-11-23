@@ -2,16 +2,30 @@ import {bool, code, isObj, num, pick, text, toList, toObject, type Raw} from '..
 
 export type TicketStatus = 'open' | 'progress' | 'closed' | 'unknown';
 export type TicketPriority = 'high' | 'medium' | 'low' | 'unknown';
+/** The five real server statuses; PATCH accepts all of them. */
+export type TicketState = 'open' | 'in_progress' | 'waiting_tenant' | 'resolved' | 'closed';
+export const TICKET_STATES: TicketState[] = ['open', 'in_progress', 'waiting_tenant', 'resolved', 'closed'];
+export const ticketStateLabel: Record<TicketState, string> = {open: 'مفتوحة', in_progress: 'قيد المعالجة', waiting_tenant: 'بانتظار رد الشركة', resolved: 'محلولة', closed: 'مغلقة'};
+/** Real priorities: low, normal, high, urgent. */
+export type TicketPriorityLevel = 'low' | 'normal' | 'high' | 'urgent';
+export const ticketPriorityLevelLabel: Record<TicketPriorityLevel, string> = {low: 'منخفضة', normal: 'عادية', high: 'عالية', urgent: 'عاجلة'};
+/** Agents cannot reply on resolved/closed tickets. */
+export const canReplyInState = (state: TicketState | null) => state !== 'resolved' && state !== 'closed';
 export interface TicketMessage { id: string; author: string; body: string; createdAt: string; fromPlatform: boolean }
 export interface SupportTicket {
   id: string; number: string; subject: string; body: string;
   tenantId: string; tenantName: string;
   status: TicketStatus; rawStatus: string;
-  priority: TicketPriority; category: string; assignee: string;
+  /** Exact server status (null when the server sent something unknown). */
+  state: TicketState | null;
+  priority: TicketPriority;
+  priorityLevel: TicketPriorityLevel | null; category: string; assignee: string;
+  /** assigned_to_platform_user_id (empty when unassigned). */
+  assigneeId: string;
   createdAt: string; updatedAt: string;
   messages: TicketMessage[];
 }
-export interface TicketSummary { total: number | null; open: number | null; progress: number | null; closed: number | null }
+export interface TicketSummary { total: number | null; open: number | null; progress: number | null; closed: number | null; byState?: Partial<Record<TicketState, number>> }
 
 export const ticketStatusLabel: Record<TicketStatus, string> = {open: 'مفتوحة', progress: 'قيد المتابعة', closed: 'مغلقة', unknown: 'غير معروفة'};
 /** Exact server statuses (live, 2026-11-20): open, in_progress, waiting_tenant, resolved, closed. */
@@ -26,6 +40,15 @@ const STATUS: Record<string, TicketStatus> = {
   in_progress: 'progress', progress: 'progress', waiting_tenant: 'progress', waiting_customer: 'progress', assigned: 'progress', working: 'progress', on_hold: 'progress', answered: 'progress',
   resolved: 'closed', closed: 'closed', done: 'closed', cancelled: 'closed', canceled: 'closed',
 };
+const STATE: Record<string, TicketState> = {
+  open: 'open', new: 'open', reopened: 'open',
+  in_progress: 'in_progress', progress: 'in_progress', assigned: 'in_progress', working: 'in_progress',
+  waiting_tenant: 'waiting_tenant', waiting_customer: 'waiting_tenant', waiting: 'waiting_tenant', pending: 'waiting_tenant', on_hold: 'waiting_tenant', answered: 'waiting_tenant',
+  resolved: 'resolved', done: 'resolved',
+  closed: 'closed', cancelled: 'closed', canceled: 'closed',
+};
+export const toTicketState = (raw: unknown): TicketState | null => STATE[code(raw)] ?? null;
+const LEVEL: Record<string, TicketPriorityLevel> = {low: 'low', normal: 'normal', medium: 'normal', high: 'high', urgent: 'urgent', critical: 'urgent'};
 const PRIORITY: Record<string, TicketPriority> = {high: 'high', urgent: 'high', critical: 'high', medium: 'medium', normal: 'medium', low: 'low'};
 
 function message(x: Raw, i: number): TicketMessage {
@@ -55,9 +78,12 @@ export function normalizeTicket(raw: unknown, i = 0): SupportTicket | null {
     tenantId: text(pick(x, 'tenant_id', 'company_id')) || text(tenant?.id),
     tenantName: text(pick(x, 'tenant_name', 'company_name')) || text(tenant?.name) || '—',
     status: STATUS[rawStatus] ?? (rawStatus ? 'unknown' : 'open'), rawStatus,
+    state: rawStatus ? toTicketState(rawStatus) : 'open',
     priority: PRIORITY[rawPriority] ?? 'unknown',
+    priorityLevel: LEVEL[rawPriority] ?? null,
     category: text(pick(x, 'category', 'type', 'topic')),
-    assignee: text(pick(x, 'assignee_name', 'assigned_to_name')) || text(assignee?.name ?? assignee?.username) || '',
+    assignee: text(pick(x, 'assignee_name', 'assigned_to_name', 'assigned_to_platform_user_name')) || text(assignee?.name ?? assignee?.username) || '',
+    assigneeId: text(pick(x, 'assigned_to_platform_user_id', 'assignee_id')) || text(assignee?.id),
     createdAt: text(pick(x, 'created_at', 'opened_at', 'date')),
     updatedAt: text(pick(x, 'updated_at', 'last_activity_at', 'last_message_at', 'created_at')),
     messages: toList(pick(x, 'messages', 'replies', 'comments', 'thread') ?? []).filter(isObj).map(message),
@@ -75,6 +101,8 @@ export function normalizeTicketSummary(raw: unknown): TicketSummary {
     if (n === null) return;
     const s = STATUS[code(status)];
     if (s && s !== 'unknown') out[s] = (out[s] ?? 0) + n;
+    const st = STATE[code(status)];
+    if (st) out.byState = {...out.byState, [st]: (out.byState?.[st] ?? 0) + n};
   };
   if (Array.isArray(raw)) { for (const r of raw) if (isObj(r)) add(text(pick(r, 'status', 'state')), num(pick(r, 'count', 'total'))); }
   else if (isObj(raw)) {
@@ -84,4 +112,24 @@ export function normalizeTicketSummary(raw: unknown): TicketSummary {
   }
   if (out.total === null && [out.open, out.progress, out.closed].some(v => v !== null)) out.total = (out.open ?? 0) + (out.progress ?? 0) + (out.closed ?? 0);
   return out;
+}
+
+/** Hub event "support.message.created" (snake_case payload). Returns null when malformed. */
+export interface TicketMessageEvent { ticketId: string; state: TicketState | null; rawStatus: string; updatedAt: string; message: TicketMessage }
+export function normalizeMessageEvent(raw: unknown): TicketMessageEvent | null {
+  if (!isObj(raw)) return null;
+  const ticketId = text(pick(raw, 'ticket_id', 'ticketId'));
+  const m = isObj(raw.message) ? raw.message : null;
+  if (!ticketId || !m || !text(pick(m, 'id'))) return null;
+  const rawStatus = code(pick(raw, 'ticket_status', 'ticketStatus'));
+  return {ticketId, rawStatus, state: rawStatus ? toTicketState(rawStatus) : null, updatedAt: text(pick(raw, 'ticket_updated_at', 'ticketUpdatedAt')), message: message(m, 0)};
+}
+/** REST result of POST /support/tickets/{id}/messages → the created message when it can be read. */
+export function normalizeCreatedMessage(raw: unknown): TicketMessage | null {
+  const m = isObj(raw) && isObj(raw.message) ? raw.message : raw;
+  return isObj(m) && text(pick(m, 'id')) ? message(m, 0) : null;
+}
+/** Appends a message unless its id is already present (REST result and hub echo share the id). */
+export function appendMessage(list: TicketMessage[], m: TicketMessage): TicketMessage[] {
+  return list.some(x => x.id === m.id) ? list : [...list, m];
 }

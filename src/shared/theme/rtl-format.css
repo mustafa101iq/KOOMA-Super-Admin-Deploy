@@ -116,7 +116,7 @@ input.kf-number-input { font-variant-numeric: tabular-nums; }
 .kooma-plans-payment-note { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; padding: 12px 16px; border-radius: 12px; background: #eef4ff; color: #1c5db5; font-weight: 700; }
 
 /* ---- support thread ---- */
-.kooma-ticket-thread { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; max-height: 320px; overflow: auto; }
+.kooma-ticket-thread { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; max-height: 320px; overflow: auto; flex-shrink: 0; /* the modal body is a flex column: never squeeze the conversation */ }
 .kooma-ticket-thread li { padding: 10px 12px; border-radius: 14px; background: #f5f8fc; border: 1px solid #e1e7f0; max-width: 92%; }
 .kooma-ticket-thread li.is-platform { margin-inline-start: auto; background: #ebf1ff; border-color: #d3e0fd; }
 .kooma-ticket-thread li > div { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: #66778f; }
@@ -137,3 +137,39 @@ input.kf-number-input { font-variant-numeric: tabular-nums; }
 .kf-notifications-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 12px; color: #66778f; }
 .kooma-invoice-period { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
 
+
+/* ---- support realtime indicator + 6 lanes ---- */
+.kooma-hub-state { display: inline-flex; align-items: center; gap: 5px; margin-inline-start: auto; margin-inline-end: 8px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap; align-self: center; }
+.kooma-hub-state.is-on { background: #e8f6ef; color: #067a48; }
+.kooma-hub-state.is-wait { background: #fff6e5; color: #8a5300; }
+.kooma-hub-state.is-off { background: #f1f3f6; color: #4b5567; }
+.app-shell .v8-page:not(.v8-page-dashboard) .sx-tiles.kooma-support-lanes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 760px) { .app-shell .v8-page:not(.v8-page-dashboard) .sx-tiles.kooma-support-lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* ---- home: growth card (same home-panel look; full width below the existing grid) ---- */
+.kooma-growth-panel { margin-top: 16px; }
+.kooma-growth-panel .home-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.kooma-growth-panel select { min-width: 140px; }
+/* ---- home: growth card (same home-panel look; full width below the existing grid) ---- */
+.kooma-growth-panel { margin-top: 16px; }
+.kooma-growth-panel .home-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.kooma-growth-panel select { min-width: 140px; }
+/* ---- home: "يحتاج إجراء" card (home-panel look) ---- */
+.kooma-todo-panel { margin-top: 16px; }
+.kooma-todo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.kooma-todo-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #e1e7f0; border-radius: 12px; background: #fff; text-align: right; font: inherit; color: inherit; cursor: pointer; }
+.kooma-todo-row:hover:not(:disabled) { background: #f5f8fc; }
+.kooma-todo-count { min-width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.kooma-todo-row.tone-rose .kooma-todo-count { background: #fdeef0; color: #bb2234; }
+.kooma-todo-row.tone-amber .kooma-todo-count { background: #fff6e5; color: #8a5300; }
+.kooma-todo-row.tone-blue .kooma-todo-count { background: #eaf2fd; color: #1c5db5; }
+.kooma-todo-copy { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.kooma-todo-copy small { color: #66778f; }
+/* ---- payments: collection report ---- */
+.kooma-aging-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.kooma-aging-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+.kooma-aging-top em { font-style: normal; color: #66778f; font-weight: 700; }
+.kooma-aging-track { height: 8px; border-radius: 999px; background: #edf1f7; overflow: hidden; margin-top: 4px; }
+.kooma-aging-track > span { display: block; height: 100%; border-radius: inherit; background: #4c86ff; }
+.aging-d1_30 .kooma-aging-track > span { background: #e0a23b; }
+.aging-d31_60 .kooma-aging-track > span, .aging-d61_90 .kooma-aging-track > span { background: #e07a3b; }
+.aging-d90_plus .kooma-aging-track > span { background: #bb2234; }

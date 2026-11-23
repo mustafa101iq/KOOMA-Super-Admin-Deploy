@@ -1129,3 +1129,23 @@
   .app-shell .v8-page:not(.v8-page-dashboard) *,
   .app-shell .modal-backdrop * { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Settings page spacing fix (2026-11-23) ----------------------
+   1) .admin-settings-body is also an .admin-section-panel, so the shared
+      "padding: 0 !important" removed its own 20px/24px padding while its
+      children are forced to margin 0 → text sat on the card edges.
+   2) The "last child gets 20px bottom margin" rule was less specific than the
+      generic child-margin rule, so the last row (buttons/records) touched the
+      bottom edge in every live panel. Same selector chain + :last-child wins. */
+.app-shell .v8-page:not(.v8-page-dashboard) {
+  & .admin-section-panel.admin-settings-body { padding: 20px 24px !important; }
+  & :is(.kooma-live-panel, .admin-section-panel) > :last-child:not(.kooma-live-heading):not(.admin-panel-bar):not(.admin-table-scroller):not(.table-scroll):not(.modal-backdrop) { margin-bottom: 20px; }
+  & .admin-settings-tabs { padding: 8px; }
+}
+@media (max-width: 760px) {
+  .app-shell .v8-page:not(.v8-page-dashboard) .admin-section-panel.admin-settings-body { padding: 16px !important; }
+  .app-shell .v8-page:not(.v8-page-dashboard) .kooma-live-panel > .kooma-live-actions { flex-wrap: wrap; }
+  /* Direct children carry 16px side margins on mobile; an older width:100% made them overflow the card. */
+  .app-shell .v8-page:not(.v8-page-dashboard) :is(.kooma-live-panel, .admin-section-panel) > :is(.kooma-live-actions, .admin-toolbar) { width: auto !important; min-width: 0; }
+  .app-shell .v8-page:not(.v8-page-dashboard) .kooma-live-panel > .kooma-live-actions > .btn { flex: 1 1 auto; max-width: 100%; white-space: normal; }
+}

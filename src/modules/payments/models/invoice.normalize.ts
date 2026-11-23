@@ -5,7 +5,7 @@ export interface InvoicePayment { id: string; amount: number | null; method: str
 export interface Invoice {
   id: string; number: string;
   tenantId: string; tenantName: string;
-  planId: string; planName: string; period: string;
+  planId: string; planName: string; period: string; periodStart: string; periodEnd: string; note: string;
   amount: number | null; paidAmount: number | null; balance: number | null; currency: string;
   status: InvoiceStatus; rawStatus: string;
   issuedAt: string; dueAt: string; paidAt: string;
@@ -61,6 +61,7 @@ export function normalizeInvoice(raw: unknown, i = 0, now = Date.now()): Invoice
     planId: text(pick(x, 'plan_id')) || text(plan?.id),
     planName: text(pick(x, 'plan_name')) || text(plan?.name) || text(pick(x, 'plan_id')),
     period: text(pick(x, 'period', 'billing_period')) || (start || end ? `${start.slice(0, 10)} → ${end.slice(0, 10)}` : ''),
+    periodStart: start, periodEnd: end, note: text(pick(x, 'note', 'notes')),
     amount, paidAmount, balance,
     currency: text(pick(x, 'currency')) || 'IQD',
     status, rawStatus,

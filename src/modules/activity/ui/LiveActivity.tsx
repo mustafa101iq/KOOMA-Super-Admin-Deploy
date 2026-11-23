@@ -1,19 +1,19 @@
 import {useLiveActivityController} from '../controllers/useLiveActivityController';
 
-import {ArrowRight, ChevronLeft, ChevronRight, FlaskConical, RefreshCcw, ShieldCheck} from 'lucide-react';
+import {ArrowRight, ChevronLeft, ChevronRight, LockKeyhole, RefreshCcw, ShieldCheck} from 'lucide-react';
 
 import {PageMasthead,Empty,SearchBox} from '../../../shared/ui/platformSections';
-import {AuditPage} from './AuditPage';
+import {AuditLogsPanel} from './AuditLogsPanel';
 import {DateText,Ltr,formatCount} from '../../../shared/format/index';
-export function LiveActivity({token,canView}:{token:string;canView:boolean}){
+export function LiveActivity({token,canView,canAudit=false}:{token:string;canView:boolean;canAudit?:boolean}){
  const {rows,loading,error,query,setQuery,actor,setActor,setPage,demo,setDemo,load,filtered,pages,current}=useLiveActivityController({token,canView});
  if(demo) return <>
    <div className="sx-backbar"><button type="button" className="btn light" onClick={()=>setDemo(false)}><ArrowRight size={16} aria-hidden="true"/> العودة إلى أنشطة الشركات</button></div>
-   <AuditPage/>
+   <AuditLogsPanel token={token} canView={canAudit}/>
  </>;
  return <>
    <PageMasthead dataSource="api" theme="audit" icon={ShieldCheck} eyebrow="ACTIVITY / 06" title="سجل أنشطة الشركات" description="نشاط الشركات المتاح من الخادم؛ ليس سجلاً أمنياً شاملاً لإجراءات Super Admin." metric={error?'غير متاح':formatCount(rows.length)} metricLabel={error?'تعذر تحميل الخدمة':'آخر الأنشطة المتاحة'}
-     action={<button type="button" className="btn light" onClick={()=>setDemo(true)}><FlaskConical size={16} aria-hidden="true"/> فتح نموذج السجل الأمني التجريبي</button>}/>
+     action={<button type="button" className="btn light" onClick={()=>setDemo(true)}><LockKeyhole size={16} aria-hidden="true"/> سجل تدقيق المنصة</button>}/>
    {!canView?<div className="kooma-live-disclaimer">تحتاج صلاحية viewPlatformStats لعرض أنشطة الشركات.</div>:
    <section className="panel admin-section-panel">
      <div className="admin-panel-bar">

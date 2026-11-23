@@ -1,5 +1,8 @@
 import {AlertTriangle, ArrowDownToLine, BadgeCheck, Check, CreditCard, FilePlus2, FileText, RefreshCcw, Wallet, X} from 'lucide-react';
 import {CreateInvoiceDialog, type InvoiceCompanyOption} from './CreateInvoiceDialog';
+import {isIssuable, isPayable} from '../models/payment.rules';
+import {isEditableInvoice} from '../models/invoice.request';
+import {CollectionReport} from './CollectionReport';
 import {useInvoicesController, paymentMethodLabel, type PaymentMethod} from '../controllers/useInvoicesController';
 import {invoiceStatusLabel, type Invoice, type InvoiceStatus} from '../models/invoice.normalize';
 import {StatTile} from '../../../shared/ui/SectionHero';
@@ -27,6 +30,7 @@ export function InvoicesPanel({token, canRecord, canCreate = canRecord, companie
         <StatTile icon={AlertTriangle} tone="rose" label="فواتير متأخرة" value={c.totals.overdue} hint={c.totals.overdue ? <>بقيمة <Money value={c.totals.overdueAmount}/></> : 'لا توجد متأخرات'} share={share(c.totals.overdue)} active={c.filter === 'overdue'} onClick={() => c.setFilter(c.filter === 'overdue' ? 'all' : 'overdue')}/>
       </div>
     </>}
+    {!c.error && !c.loading && c.items.length > 0 && <CollectionReport invoices={c.items}/>}
     <section className="panel admin-section-panel" aria-busy={c.loading}>
       <div className="admin-panel-bar">
         <div><h2>سجل فواتير تراخيص المنصة</h2><p>مباشرة من الخادم (GET /invoices) — فواتير اشتراك الشركات في KOOMA، وليست جباية مشتركي الإنترنت.</p></div>
@@ -90,12 +94,28 @@ export function InvoicesPanel({token, canRecord, canCreate = canRecord, companie
             <label className="admin-form-field">تاريخ الدفع<input type="date" dir="ltr" max={new Date().toLocaleDateString('en-CA')} value={draft.paidAt} onChange={e => c.setDraft({...draft, paidAt: e.target.value})}/>{c.fields.paid_at?.map(m => <small key={m} className="error" role="alert">{m}</small>)}</label>
             <label className="kooma-payment-confirm"><input type="checkbox" checked={draft.confirmed} onChange={e => c.setDraft({...draft, confirmed: e.target.checked})}/> أؤكد أن المبلغ <Money value={draft.amount}/> استُلم فعلياً</label>
           </fieldset>}
+          {c.editDraft && <fieldset className="kooma-payment-form" disabled={c.busy}>
+            <legend>تعديل الفاتورة</legend>
+            <label className="admin-form-field">المبلغ (د.ع)<NumberInput value={c.editDraft.amount} maxDigits={10} max={2147483647} suffix="د.ع" onValueChange={v => { c.setEditDraft({...c.editDraft!, amount: v}); c.setEditConfirm(false); }}/>{c.fields.amount?.map(m => <small key={m} className="error" role="alert">{m}</small>)}</label>
+            <label className="admin-form-field">تاريخ الاستحقاق<input type="date" dir="ltr" value={c.editDraft.dueAt} onChange={e => { c.setEditDraft({...c.editDraft!, dueAt: e.target.value}); c.setEditConfirm(false); }}/>{c.fields.due_at?.map(m => <small key={m} className="error" role="alert">{m}</small>)}</label>
+            <div className="kooma-invoice-period">
+              <label className="admin-form-field">بداية الفترة<input type="date" dir="ltr" value={c.editDraft.periodStart} onChange={e => { c.setEditDraft({...c.editDraft!, periodStart: e.target.value}); c.setEditConfirm(false); }}/></label>
+              <label className="admin-form-field">نهاية الفترة<input type="date" dir="ltr" value={c.editDraft.periodEnd} min={c.editDraft.periodStart || undefined} onChange={e => { c.setEditDraft({...c.editDraft!, periodEnd: e.target.value}); c.setEditConfirm(false); }}/>{c.fields.period_end?.map(m => <small key={m} className="error" role="alert">{m}</small>)}</label>
+            </div>
+            <label className="admin-form-field">ملاحظة<textarea rows={2} maxLength={500} value={c.editDraft.note} onChange={e => { c.setEditDraft({...c.editDraft!, note: e.target.value}); c.setEditConfirm(false); }}/></label>
+            <label className="kooma-payment-confirm"><input type="checkbox" checked={c.editConfirm} onChange={e => c.setEditConfirm(e.target.checked)}/> أؤكد تعديل الفاتورة على الخادم</label>
+          </fieldset>}
+          {c.voidConfirm && <p className="demo-warning"><AlertTriangle size={16} aria-hidden="true"/> سيتم إلغاء الفاتورة على الخادم (الحالة void) ولا يمكن الدفع عليها بعد ذلك. اضغط «تأكيد الإلغاء» للمتابعة.</p>}
           {c.formError && <p role="alert" className="kooma-live-error">{c.formError}</p>}
           {draft && <p className="demo-warning"><AlertTriangle size={16} aria-hidden="true"/> هذا قيد مالي حقيقي على الخادم (POST /invoices/{'{id}'}/payments) ويُرسل مع مفتاح منع التكرار.</p>}
         </div>
         <div className="modal-footer">
-          <button type="button" className="btn light" disabled={c.busy} onClick={draft ? () => c.setDraft(null) : c.close}>{draft ? 'إلغاء الدفعة' : 'إغلاق'}</button>
-          {canRecord && !draft && selected.status !== 'paid' && selected.status !== 'cancelled' && <button type="button" className="btn blue" onClick={c.startPayment}><Wallet size={16} aria-hidden="true"/> تسجيل دفعة</button>}
+          <button type="button" className="btn light" disabled={c.busy} onClick={draft ? () => c.setDraft(null) : c.editDraft ? () => c.setEditDraft(null) : c.close}>{draft ? 'إلغاء الدفعة' : c.editDraft ? 'إلغاء التعديل' : 'إغلاق'}</button>
+          {canCreate && !draft && !c.editDraft && isEditableInvoice(selected) && <button type="button" className="btn light" disabled={c.busy} onClick={c.startEdit}>تعديل</button>}
+          {canCreate && !draft && !c.editDraft && isEditableInvoice(selected) && <button type="button" className="btn kooma-danger-button" disabled={c.busy} onClick={() => void c.voidSelected()}>{c.voidConfirm ? 'تأكيد الإلغاء' : 'إلغاء الفاتورة'}</button>}
+          {c.editDraft && <button type="button" className="btn blue" disabled={c.busy || !c.editConfirm} onClick={() => void c.submitEdit()}><Check size={16} aria-hidden="true"/>{c.busy ? 'جارٍ الحفظ...' : 'حفظ التعديل'}</button>}
+          {canRecord && !draft && !c.editDraft && isIssuable(selected.rawStatus) && <button type="button" className="btn blue" disabled={c.busy} onClick={() => void c.issueSelected()}><Check size={16} aria-hidden="true"/>{c.busy ? 'جارٍ الإصدار...' : 'إصدار الفاتورة'}</button>}
+          {canRecord && !draft && !c.editDraft && isPayable(selected.rawStatus) && <button type="button" className="btn blue" onClick={c.startPayment}><Wallet size={16} aria-hidden="true"/> تسجيل دفعة</button>}
           {draft && <button type="button" className="btn blue" disabled={c.busy || !draft.confirmed} onClick={() => void c.submitPayment()}><Check size={16} aria-hidden="true"/>{c.busy ? 'جارٍ التسجيل...' : 'تأكيد تسجيل الدفعة'}</button>}
         </div>
       </section>

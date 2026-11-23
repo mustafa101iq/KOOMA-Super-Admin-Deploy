@@ -3,20 +3,8 @@ import {useEffect,useState,type ReactNode} from 'react';
 import {Info, Search, Users, type LucideIcon} from 'lucide-react';
 import {formatMoney} from '../format/index';
 import {SectionHero} from './SectionHero';
-// Only auditSeed below is mock data (clearly labelled demo audit view). Payments, support and announcements are live.
+// No mock data remains here: payments, support, announcements and the audit log are live.
 export type Notice = (message: string) => void;
-export type AuditRow = {
-  id: string; actor: string; action: string; subject: string;
-  result: 'success' | 'rejected' | 'warning'; date: string; source: string;
-};
-
-export const auditSeed: AuditRow[] = [
-  { id: 'LOG-DEMO-8001', actor: 'Super Admin تجريبي', action: 'تسجيل دخول', subject: 'حساب الإدارة', result: 'success', date: '2026-10-20 09:42', source: 'بوابة الإدارة' },
-  { id: 'LOG-DEMO-8002', actor: 'فريق الفوترة', action: 'تغيير حالة فاتورة', subject: 'INV-DEMO-1041', result: 'success', date: '2026-10-19 16:14', source: 'نظام الفوترة' },
-  { id: 'LOG-DEMO-8003', actor: 'مستخدم تجريبي', action: 'محاولة وصول مرفوضة', subject: 'إعدادات الترخيص', result: 'rejected', date: '2026-10-19 11:30', source: 'الصلاحيات' },
-  { id: 'LOG-DEMO-8004', actor: 'مهمة النظام', action: 'تنبيه انتهاء ترخيص', subject: 'KMA-10257', result: 'warning', date: '2026-10-18 08:00', source: 'التراخيص' },
-  { id: 'LOG-DEMO-8005', actor: 'Super Admin تجريبي', action: 'تعديل باقة', subject: 'KMA-10255', result: 'success', date: '2026-10-17 10:05', source: 'إدارة الشركات' },
-];
 
 // Persist harmless mock UI changes across tab switches/reloads. Never store real secrets here.
 export function useDemoState<T>(key: string, fallback: T) {

@@ -19,13 +19,13 @@ console.log('PASS mutation invalidation refetches only current user scope');unsu
 // Execute the real auth hook with deterministic hooks and real QueryClient cache.
 let state=[],cursor=0,effects=[],refs=[],refCursor=0,logoutCalls=0;
 const listeners=new Map(),timers=[];global.window={addEventListener:(n,f)=>listeners.set(n,f),removeEventListener:n=>listeners.delete(n),setTimeout:f=>{timers.push(f);return timers.length;},clearTimeout(){}};
-const React={createContext:()=>({}),useState:v=>{const i=cursor++;if(!(i in state))state[i]=v;return[state[i],v=>state[i]=v];},useRef:v=>refs[refCursor++]??(refs[refCursor-1]={current:v}),useCallback:f=>f,useEffect:f=>effects.push(f)};
-const auth=load('core/auth/AuthProvider.tsx',{'react':React,'@tanstack/react-query':{useQueryClient:()=>client},'../api/platform.service':{platformService:{logout:async()=>{logoutCalls++;throw Error('offline');}}},'../../shared/hooks/unsavedChanges':{allowNavigation:()=>true}});
+const React={createContext:()=>({}),useState:v=>{const i=cursor++;if(!(i in state))state[i]=v;return[state[i],v=>state[i]=v];},useRef:v=>refs[refCursor++]??(refs[refCursor-1]={current:v}),useCallback:f=>f,useMemo:f=>f(),useEffect:f=>effects.push(f)};
+const auth=load('core/auth/AuthProvider.tsx',{'react':React,'@tanstack/react-query':{useQueryClient:()=>client},'../api/platform.service':{platformService:{logout:async()=>{logoutCalls++;throw Error('offline');},refresh:async()=>{throw Error('refresh rejected');}}},'../../shared/hooks/unsavedChanges':{allowNavigation:()=>true}});
 function render(initial){if(initial!==undefined){state=[initial];refs=[];}cursor=0;refCursor=0;effects=[];const result=auth.useSessionController();effects.forEach(f=>f());return result;}
 let controller=render(s);client.setQueryData(keys.companies(s),['private']);await controller.signOut();assert.equal(state[0],null);assert.equal(client.getQueryCache().getAll().length,0);assert.equal(logoutCalls,1);
-controller=render(s);client.setQueryData(keys.companies(s),['private']);timers.at(-1)();assert.equal(state[0],null);assert.equal(client.getQueryCache().getAll().length,0);
+controller=render(s);client.setQueryData(keys.companies(s),['private']);timers.at(-1)();await new Promise(setImmediate);assert.equal(state[0],null);assert.equal(client.getQueryCache().getAll().length,0);
 controller=render(s);listeners.get('kooma-session-expired')({accessToken:'old-token'});assert.equal(state[0],s);listeners.get('kooma-session-expired')({accessToken:'fixture'});assert.equal(state[0],null);
-console.log('PASS logout, timer expiry, cache removal and stale 401 isolation');
+console.log('PASS logout, timer refresh-failure expiry, cache removal and stale 401 isolation');
 // Real reset action cannot expose a late password after the feature owner unmounts.
 const source=fs.readFileSync(path.join(__dirname,'../src/modules/companies/controllers/useCompanyController.ts'),'utf8');const start=source.indexOf('  async function confirmCompanyAction('),end=source.indexOf(' const create=useMutation',start);const js=ts.transpileModule(source.slice(start,end),{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
 let resolve,password=null;const pending=new Promise(r=>resolve=r),epoch={current:0};const has=load('core/auth/permissions.ts').hasPermission;

@@ -49,3 +49,29 @@ export function buildCreateInvoiceRequest(d: InvoiceDraft): BuildResult {
   if (note) request.note = note;
   return {ok: true, request};
 }
+
+/* ---------- Edit / cancel: PATCH /invoices/{id} (UpdatePlatformInvoiceRequest) ---------- */
+export interface InvoiceEditDraft { amount: number | null; dueAt: string; periodStart: string; periodEnd: string; note: string }
+export interface EditableInvoice { amount: number | null; dueAt: string; period: string; rawStatus: string; paidAmount: number | null; payments: unknown[] }
+/** Only drafts and issued invoices with no payment can be edited or cancelled. */
+export const isEditableInvoice = (x: Pick<EditableInvoice, 'rawStatus' | 'paidAmount' | 'payments'>) =>
+  (x.rawStatus === 'draft' || x.rawStatus === 'issued') && !(x.paidAmount ?? 0) && !x.payments.length;
+export const VOID_STATUS = 'void';
+
+export function buildUpdateInvoiceRequest(d: InvoiceEditDraft, x: {amount: number | null; dueAt: string; periodStart?: string; periodEnd?: string; note?: string}):
+  {ok: true; request: Record<string, string | number>} | {ok: false; field: string; message: string} {
+  const req: Record<string, string | number> = {};
+  if (d.amount !== x.amount) {
+    if (d.amount === null || !Number.isSafeInteger(d.amount) || d.amount < 1 || d.amount > INT32_MAX) return {ok: false, field: 'amount', message: 'المبلغ يجب أن يكون عدداً صحيحاً من 1 فأكثر.'};
+    req.amount = d.amount;
+  }
+  for (const [key, field, value, prev] of [['due_at', 'due_at', d.dueAt, x.dueAt], ['period_start', 'period_start', d.periodStart, x.periodStart ?? ''], ['period_end', 'period_end', d.periodEnd, x.periodEnd ?? '']] as const) {
+    if (value && value !== (prev || '').slice(0, 10)) { if (!DATE.test(value)) return {ok: false, field, message: 'تاريخ غير صالح.'}; req[key] = value; }
+  }
+  if (d.periodStart && d.periodEnd && d.periodEnd < d.periodStart) return {ok: false, field: 'period_end', message: 'نهاية الفترة يجب أن تكون بعد بدايتها.'};
+  const note = d.note.trim();
+  if (note.length > 500) return {ok: false, field: 'note', message: 'الملاحظة بحد أقصى 500 حرف.'};
+  if (note !== (x.note ?? '').trim()) req.note = note;
+  if (!Object.keys(req).length) return {ok: false, field: '', message: 'لم تغيّر أي حقل.'};
+  return {ok: true, request: req};
+}
