@@ -174,3 +174,62 @@ export function formatInputValue(value: number | null | undefined, zeroAsEmpty =
   if (zeroAsEmpty && value === 0) return '';
   return groupDigits(String(Math.trunc(Math.abs(value))));
 }
+
+/* ---------- Phones (Iraqi local format, as the backend expects) ----------
+ * Backend (PhoneNormalizer) keeps digits only; the contract examples use the local
+ * 11-digit form 07XXXXXXXXX. The site always sends that form and shows 07XX XXX XXXX.
+ */
+export const PHONE_MAX_DIGITS = 11;
+// Example number isolated LTR (LRI…PDI) so it does not reorder inside the Arabic sentence.
+export const PHONE_ERROR = 'رقم الهاتف يجب أن يتكون من 11 رقماً ويبدأ بـ 07، مثل ⁦0770 123 4567⁩.';
+
+/**
+ * Digits only (Arabic-Indic converted). International forms +964 / 00964 / 964 are turned
+ * into the local 0-prefixed form, then capped at 11 digits.
+ */
+export function normalizePhone(raw: unknown): string {
+  let d = toLatinDigits(stripBidi(String(raw ?? ''))).replace(/\D/g, '');
+  // Local Iraqi numbers never start with 9, so "9647…" is always the international form.
+  if (d.startsWith('009647')) d = '0' + d.slice(5);
+  else if (d.startsWith('9647')) d = '0' + d.slice(3);
+  return d.slice(0, PHONE_MAX_DIGITS);
+}
+
+/** Valid Iraqi mobile: exactly 11 digits starting with 07. */
+export const isValidPhone = (raw: unknown) => /^07\d{9}$/.test(normalizePhone(raw));
+/** Arabic error message, or null when valid. */
+export const phoneError = (raw: unknown): string | null => (isValidPhone(raw) ? null : PHONE_ERROR);
+
+/** "07701234567" → "0770 123 4567" (groups as the digits are typed). */
+export function groupPhone(digits: string): string {
+  const d = digits.replace(/\D/g, '');
+  return [d.slice(0, 4), d.slice(4, 7), d.slice(7, 11)].filter(Boolean).join(' ');
+}
+
+/** Display: valid numbers grouped; anything else shown as digits; empty → fallback. */
+export function formatPhone(raw: unknown, fallback = FALLBACK): string {
+  const d = normalizePhone(raw);
+  if (!d) return fallback;
+  return /^07\d{9}$/.test(d) ? groupPhone(d) : d;
+}
+
+/** tel: link (international form so it dials from any country). */
+export function telHref(raw: unknown): string | null {
+  const d = normalizePhone(raw);
+  return /^07\d{9}$/.test(d) ? `tel:+964${d.slice(1)}` : d.length >= 7 ? `tel:${d}` : null;
+}
+
+/** WhatsApp chat link (wa.me needs the international number without +). */
+export function whatsappHref(raw: unknown): string | null {
+  const d = normalizePhone(raw);
+  return /^07\d{9}$/.test(d) ? `https://wa.me/964${d.slice(1)}` : null;
+}
+
+/**
+ * Login identifier: usernames are kept as typed; a phone-looking value (digits, spaces,
+ * dashes, +, Arabic-Indic digits) is normalized to the local form the backend stores.
+ */
+export function normalizeLoginIdentifier(raw: string): string {
+  const latin = toLatinDigits(stripBidi(raw));
+  return /^[+\d\s\-()]+$/.test(latin) && /\d/.test(latin) ? normalizePhone(latin) : raw;
+}

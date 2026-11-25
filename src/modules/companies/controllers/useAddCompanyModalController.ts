@@ -4,6 +4,7 @@ import {CreationOutcomeUnknownError,PlatformApiError,validationFields} from '../
 
 import type {NewCompanyForm} from '../models/company.form';
 import type {PlatformPlan,PlatformTenant} from '../../../core/api/api.types';
+import {isValidPhone,normalizePhone,PHONE_ERROR} from '../../../shared/format/format';
 
 
 export function useAddCompanyModalController({onCreate,plans}: {
@@ -35,12 +36,15 @@ export function useAddCompanyModalController({onCreate,plans}: {
         if (busy || created || outcomeUnknown) return;
         setError('');setFieldErrors({});
         if ((form.name.trim().length < 2 || form.name.trim().length > 150) || form.slug.length > 80 || ! /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(form.slug)) { setError('أدخل اسم الشركة وslug إنكليزي صحيح، مثل alnoor-net.'); return; }
-        if (!/^\d{10,15}$/.test(form.phone) || !/^\d{10,15}$/.test(form.ownerPhone)) { setError('رقم الشركة ورقم المالك يجب أن يتكونا من 10 إلى 15 رقماً.'); return; }
+        const phoneErrors: Record<string, string[]> = {};
+        if (!isValidPhone(form.phone)) phoneErrors.phone = [PHONE_ERROR];
+        if (!isValidPhone(form.ownerPhone)) phoneErrors['owner.phone'] = [PHONE_ERROR];
+        if (Object.keys(phoneErrors).length) { setFieldErrors(phoneErrors); setError('صحّح رقم هاتف الشركة أو المالك: 11 رقماً يبدأ بـ 07.'); return; }
         if ((form.owner.trim().length < 2 || form.owner.trim().length > 150) || form.ownerUsername.trim().length < 3 || form.ownerUsername.trim().length > 80 || form.ownerPassword.length < 8) { setError('أدخل اسم المالك واسم المستخدم وكلمة مرور من 8 أحرف على الأقل.'); return; }
         if (!Number.isInteger(form.trialDays) || form.trialDays < 1 || form.trialDays > 90) { setError('عدد أيام التجربة لازم يكون من 1 إلى 90.'); return; }
         if (!availablePlans.some(p => p.id === form.package)) { setError('اختر باقة مفعّلة من الـBackend.'); return; }
         setBusy(true);
-        try { const tenant = await onCreate({ ...form, name: form.name.trim(), slug: form.slug.trim(), owner: form.owner.trim(), ownerUsername: form.ownerUsername.trim() }); setCreated(tenant); }
+        try { const tenant = await onCreate({ ...form, phone: normalizePhone(form.phone), ownerPhone: normalizePhone(form.ownerPhone), name: form.name.trim(), slug: form.slug.trim(), owner: form.owner.trim(), ownerUsername: form.ownerUsername.trim() }); setCreated(tenant); }
         catch (cause) { if(cause instanceof PlatformApiError)setFieldErrors(validationFields(cause.details)); if(cause instanceof CreationOutcomeUnknownError)setOutcomeUnknown(true); setError(cause instanceof Error ? cause.message : 'فشلت إضافة الشركة.'); }
         finally { setBusy(false); }
     };

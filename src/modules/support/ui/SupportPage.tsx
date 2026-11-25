@@ -4,7 +4,8 @@ import {TICKET_STATES, type TicketPriorityLevel, ticketPriorityLevelLabel, ticke
 import {PageMasthead, SearchBox, StatePill, Empty} from '../../../shared/ui/platformSections';
 import {StatTile} from '../../../shared/ui/SectionHero';
 import {ServiceState} from '../../../shared/ui/ServiceState';
-import {DateText, Ltr, formatCount} from '../../../shared/format/index';
+import {DateText, Ltr, Phone, PhoneLinks, formatCount} from '../../../shared/format/index';
+import type {TicketContact} from '../models/ticket.contact';
 import {hasPermission} from '../../../core/auth/permissions';
 import type {PlatformUser} from '../../../core/api/api.types';
 
@@ -22,6 +23,22 @@ function HubIndicator({state}: {state: RealtimeState}) {
   return <span className={`kooma-hub-state ${l.tone}`} role="status" title={state === 'disconnected' ? 'التحديث اللحظي غير متاح؛ الصفحة تعمل عبر REST' : undefined}>
     {state === 'connected' ? <Wifi size={13} aria-hidden="true"/> : <WifiOff size={13} aria-hidden="true"/>} {l.text}
   </span>;
+}
+
+/** Company contact for the open ticket (GET /tenants/{id}): phones as tel: + WhatsApp links, owner, assignee. */
+function TicketContactCard({ticket, contact, state, onRetry, assigneePhone}: {ticket: SupportTicket; contact: TicketContact | null; state: 'idle' | 'loading' | 'error'; onRetry: () => void; assigneePhone: string}) {
+  if (!ticket.tenantId) return null;
+  const phoneRow = (label: string, value: string, who: string) => <div><span>{label}</span><strong>{value ? <><Phone value={value} link/><PhoneLinks value={value} label={who}/></> : <span className="muted">غير مسجّل</span>}</strong></div>;
+  return <section className="kooma-ticket-contact" aria-label="بيانات التواصل مع الشركة">
+    {state === 'loading' && <p role="status" className="kooma-live-muted">جارٍ تحميل بيانات التواصل...</p>}
+    {state === 'error' && <p className="kooma-live-muted">تعذّر تحميل بيانات التواصل. <button type="button" className="btn light small" onClick={onRetry}>إعادة المحاولة</button></p>}
+    {contact && <>
+      {phoneRow('هاتف الشركة', contact.companyPhone, contact.companyName || ticket.tenantName)}
+      <div><span>المالك</span><strong>{contact.ownerName || <span className="muted">غير مسجّل</span>}{contact.ownerUsername && <span className="muted"> · <Ltr>{contact.ownerUsername}</Ltr></span>}</strong></div>
+      {phoneRow('هاتف المالك', contact.ownerPhone, contact.ownerName || 'المالك')}
+    </>}
+    {ticket.assignee && <div><span>المسؤول من فريق KOOMA</span><strong>{ticket.assignee}{assigneePhone && <> · <Phone value={assigneePhone} link/></>}</strong></div>}
+  </section>;
 }
 
 /** Central support desk for tenant companies — REST /support/tickets + realtime hub for the open ticket. */
@@ -87,6 +104,7 @@ export function SupportPage({token, user, companies = []}: {token: string; user?
         <div className="modal-header"><div><h2 id="ticket-title">{t.subject}</h2><p>{t.tenantName}{t.number && <> · <Ltr>{t.number}</Ltr></>} · <DateText value={t.createdAt}/></p></div><HubIndicator state={c.hubState}/><button type="button" className="icon-btn" aria-label="إغلاق" disabled={!!c.busy} onClick={c.close}><X size={18}/></button></div>
         <div className="modal-body">
           <div className="admin-ticket-details">{pillFor(t)}{priorityPill(t)}{t.category && <span className="muted-pill">{t.category}</span>}{t.assignee && <span className="muted-pill">المسؤول: {t.assignee}</span>}</div>
+          <TicketContactCard ticket={t} contact={c.contact} state={c.contactState} onRetry={c.retryContact} assigneePhone={c.assigneePhone}/>
           {c.detailLoading && <p role="status" className="kooma-live-muted">جارٍ تحميل المحادثة...</p>}
           {c.detailError && <ServiceState error={c.detailError}/>}
           {t.body && <p className="admin-ticket-description">{t.body}</p>}

@@ -133,3 +133,19 @@
 | تقرير التحصيل وأعمار الديون | محسوب في الواجهة من `/invoices` | لا يوجد مسار تقارير مالية على الخادم؛ إن أضيف `GET /reports/collections` يُستبدل الحساب المحلي |
 | تعديل بيانات الشركة | `GET/PATCH /tenants/{id}` (name, phone, timezone) | لم يُجرَّب حياً (كتابة) |
 | الإعدادات المحلية | — | خيارات التحقق بخطوتين ووضع الصيانة والتذكيرات معطّلة بوسم «غير متاح على الخادم». المطلوب لتفعيلها: `GET/PATCH /settings` بحقول `require_2fa`, `maintenance_mode`, `expiry_reminders{enabled,days_before,channels}` |
+## 8. تحديث 2026-11-25 — بيانات التواصل في الدعم وتنسيق أرقام الهواتف
+**ما يرجعه الخادم فعلاً (مستخدم الآن في نافذة التذكرة):**
+- من التذكرة: `tenant_id`, `tenant_name`, المسؤول (`assigned_to_platform_user_id` + الاسم)، و`author_name` لكل رسالة.
+- من `GET /tenants/{id}` (قراءة فقط، مخزّن مؤقتاً لكل شركة): `name`, `phone`, `owner{name, username, phone}`.
+- من `GET /staff`: `phone` الموظف المسؤول.
+- زر واتساب = رابط `https://wa.me/964…` مشتق من رقم الهاتف نفسه، وليس حقلاً من الخادم.
+
+**غير موجود في العقد (لم يُخترع في الواجهة):**
+| الحقل المطلوب | أين | السبب |
+|---|---|---|
+| `email` | `PlatformTenant` و`owner` (و`CreatePlatformTenantRequest`/`UpdatePlatformTenantRequest`) | لا يوجد بريد للشركة أو المالك، فلا زر `mailto:` |
+| `whatsapp_phone` (اختياري) | `PlatformTenant` | إذا كان رقم واتساب الشركة يختلف عن رقم الهاتف؛ الآن نستخدم `phone` |
+| `contact_phone` / `phone` لمنشئ التذكرة | `GET /support/tickets/{id}` (`created_by`) | التذكرة ترجع `created_by_id` فقط بلا اسم أو رقم لمستخدم الشركة الذي فتحها |
+| `address` / `governorate` | `PlatformTenant` | المحافظة في الواجهة تأتي من بيانات تجريبية فقط |
+
+**أرقام الهواتف:** الواجهة ترسل دائماً الصيغة المحلية `07XXXXXXXXX` (11 رقماً) كما في أمثلة العقد. مقترح للخادم: التحقق من نفس القاعدة في `PhoneNormalizer` (الآن يقبل أي أرقام بطول ≥10).

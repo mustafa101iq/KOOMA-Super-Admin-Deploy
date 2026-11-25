@@ -76,3 +76,29 @@ test('main dialogs render as before', async ({page}) => {
   await clickFirst(page, '.admin-ticket-dialog .modal-footer .btn.light');
   await clickFirst(page, 'button.top-create'); await shot(page, '22-add-company-dialog');
 });
+
+test('phone inputs: digits only, max 11, +964 and Arabic digits, Arabic error', async ({page}) => {
+  await login(page);
+  await clickFirst(page, 'button.top-create');
+  const [company, owner] = [page.locator('.modal input.kf-phone-input').nth(0), page.locator('.modal input.kf-phone-input').nth(1)];
+  await company.pressSequentially('0770-123-4567 89');
+  await expect(company).toHaveValue('0770 123 4567');
+  await owner.fill('+964 780 000 0001');
+  await expect(owner).toHaveValue('0780 000 0001');
+  await company.fill('');
+  await company.pressSequentially('٠٧٧٠١٢٣');
+  await expect(company).toHaveValue('0770 123');
+  await company.blur();
+  await expect(page.locator('.modal .error[role=alert]').first()).toContainText('11 رقماً');
+  await shot(page, '23-add-company-phone-error');
+  // Ticket dialog: company contact with tel: and WhatsApp links (read-only GET /tenants/{id}).
+  await clickFirst(page, '.modal-header .icon-btn');
+  await go(page, 'الدعم الفني للشركات');
+  await clickFirst(page, '.admin-ticket');
+  const card = page.locator('.kooma-ticket-contact');
+  await expect(card.locator('a[href="tel:+9647701234560"]').first()).toBeVisible();
+  await expect(card.locator('a[href="https://wa.me/9647800000000"]')).toBeVisible();
+  await expect(card).toContainText('0770 123 4560');
+  await expect(card).toContainText('سارة الدعم');
+  await shot(page, '24-ticket-contact');
+});

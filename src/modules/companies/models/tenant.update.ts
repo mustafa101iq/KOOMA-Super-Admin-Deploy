@@ -1,5 +1,5 @@
 import {pick, text, toObject} from '../../../shared/api/normalize';
-import {toLatinDigits} from '../../../shared/format/format';
+import {isValidPhone, normalizePhone, PHONE_ERROR} from '../../../shared/format/format';
 
 /** Company identity fields editable from the platform (PATCH /tenants/{id}). Status changes stay in suspend/activate. */
 export interface TenantIdentity { name: string; phone: string; timezone: string }
@@ -19,9 +19,9 @@ export function buildTenantPatch(d: TenantIdentity, original: TenantIdentity): {
     if (name.length < 3 || name.length > 120) return {ok: false, field: 'name', message: 'اسم الشركة من 3 إلى 120 حرفاً.'};
     patch.name = name;
   }
-  const phone = toLatinDigits(d.phone).replace(/\D/g, '');
-  if (phone !== original.phone) {
-    if (!/^0\d{9,13}$/.test(phone)) return {ok: false, field: 'phone', message: 'رقم الهاتف يبدأ بـ 0 ومن 10 إلى 14 رقماً (مثل 07701234567).'};
+  const phone = normalizePhone(d.phone);
+  if (phone !== normalizePhone(original.phone)) {
+    if (!isValidPhone(phone)) return {ok: false, field: 'phone', message: PHONE_ERROR};
     patch.phone = phone;
   }
   if (d.timezone && d.timezone !== original.timezone) patch.timezone = d.timezone;

@@ -10,6 +10,7 @@ import type {TicketPriorityLevel} from '../models/ticket.normalize';
 import {blankTicketDraft, buildCreateTicketRequest, type TicketCreateDraft} from '../models/ticket.request';
 import {describeApiError, type ApiErrorView} from '../../../shared/api/errors';
 import {PlatformApiError, validationFields} from '../../../core/api/apiClient';
+import {normalizeTicketContact, type TicketContact} from '../models/ticket.contact';
 
 export type {RealtimeState} from '../services/supportRealtime';
 const GROUP: Record<TicketState, SupportTicket['status']> = {open: 'open', in_progress: 'progress', waiting_tenant: 'progress', resolved: 'closed', closed: 'closed'};
@@ -40,7 +41,11 @@ export function useSupportTicketsController({token, canManage = false}: {token: 
   const [createDraft, setCreateDraft] = useState<TicketCreateDraft | null>(null);
   const [createConfirm, setCreateConfirm] = useState(false);
   // Assignment + priority (PATCH assigned_to_platform_user_id / clear_assignee / priority).
-  const [agents, setAgents] = useState<{id: string; name: string}[]>([]);
+  const [agents, setAgents] = useState<{id: string; name: string; phone: string}[]>([]);
+  // Company contact for the open ticket: GET /tenants/{id}, read-only, cached per tenant id.
+  const [contact, setContact] = useState<TicketContact | null>(null);
+  const [contactState, setContactState] = useState<'idle' | 'loading' | 'error'>('idle');
+  const contactCache = useRef(new Map<string, TicketContact>());
   const [assignee, setAssignee] = useState('');
   const [priority, setPriority] = useState<TicketPriorityLevel | ''>('');
   const generation = useRef(0);
@@ -106,7 +111,7 @@ export function useSupportTicketsController({token, canManage = false}: {token: 
   useEffect(() => {
     if (!canManage) return;
     let alive = true;
-    api.staff(tokenRef.current).then(list => { if (alive) setAgents((list as {id: string; name: string; active?: boolean}[]).filter(s => s.active !== false).map(s => ({id: s.id, name: s.name}))); }).catch(() => { /* picker stays empty; PATCH still guarded */ });
+    api.staff(tokenRef.current).then(list => { if (alive) setAgents((list as {id: string; name: string; phone?: string; active?: boolean}[]).filter(s => s.active !== false).map(s => ({id: s.id, name: s.name, phone: s.phone ?? ''}))); }).catch(() => { /* picker stays empty; PATCH still guarded */ });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canManage]);
@@ -116,6 +121,20 @@ export function useSupportTicketsController({token, canManage = false}: {token: 
     setStatus(ticket.state ?? '');
     setAssignee(ticket.assigneeId); setPriority(ticket.priorityLevel ?? '');
     void refreshDetail(ticket);
+    void loadContact(ticket.tenantId);
+  }
+
+  /** Company phone/owner for the ticket. Cached: reopening a ticket of the same company makes no request. */
+  async function loadContact(tenantId: string) {
+    if (!tenantId) { setContact(null); setContactState('idle'); return; }
+    const cached = contactCache.current.get(tenantId);
+    if (cached) { setContact(cached); setContactState('idle'); return; }
+    setContact(null); setContactState('loading');
+    try {
+      const c = normalizeTicketContact(await api.tenant(tokenRef.current, tenantId), tenantId);
+      if (c) contactCache.current.set(tenantId, c);
+      if (selectedRef.current?.tenantId === tenantId) { setContact(c); setContactState(c ? 'idle' : 'error'); }
+    } catch { if (selectedRef.current?.tenantId === tenantId) setContactState('error'); }
   }
   function close() { if (!busy) { setSelected(null); selectedRef.current = null; void realtime.current?.watch(null); } }
 
@@ -208,6 +227,7 @@ export function useSupportTicketsController({token, canManage = false}: {token: 
 
   return {items, filtered, counts, truncated, loading, error, load, query, setQuery, filter, setFilter,
     selected, open, close, detailLoading, detailError, reply, setReply, status, setStatus, busy, sendReply, saveStatus, formError, fields, notice,
-    hubState, canManage, agents, assignee, setAssignee, priority, setPriority, saveAssignment,
+    hubState, canManage, agents, contact, contactState, retryContact: () => { if (selected) void loadContact(selected.tenantId); },
+    assigneePhone: (selected && agents.find(a => a.id === selected.assigneeId)?.phone) || '', assignee, setAssignee, priority, setPriority, saveAssignment,
     assignmentChanged: !!selected && ((!!priority && priority !== selected.priorityLevel) || assignee !== selected.assigneeId), createDraft, setCreateDraft, createConfirm, setCreateConfirm, openCreate, closeCreate, submitCreate, canReply: !!selected && canManage && canReplyInState(selected.state), toTicketState};
 }

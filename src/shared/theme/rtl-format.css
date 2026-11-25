@@ -173,3 +173,19 @@ input.kf-number-input { font-variant-numeric: tabular-nums; }
 .aging-d1_30 .kooma-aging-track > span { background: #e0a23b; }
 .aging-d31_60 .kooma-aging-track > span, .aging-d61_90 .kooma-aging-track > span { background: #e07a3b; }
 .aging-d90_plus .kooma-aging-track > span { background: #bb2234; }
+/* ---- phones: 0770 123 4567, LTR, tel/WhatsApp links ---- */
+input.kf-phone-input { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.kf-phone { font-variant-numeric: tabular-nums; white-space: nowrap; }
+a.kf-phone { color: inherit; text-decoration: none; border-bottom: 1px dashed currentColor; }
+a.kf-phone:hover { color: var(--blue, #2563eb); }
+.kf-phone-links { display: inline-flex; gap: 6px; vertical-align: middle; margin-inline-start: 6px; }
+.kf-phone-link { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line, #e2e8f0); color: var(--blue, #2563eb); background: var(--surface, #fff); }
+.kf-phone-link.is-wa { color: #16a34a; }
+.kf-phone-link:hover { background: var(--soft, #f1f5f9); }
+
+/* ---- support ticket: company contact card ---- */
+.kooma-ticket-contact { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; padding: 12px; border: 1px solid var(--line, #e2e8f0); border-radius: 12px; background: var(--soft, #f8fafc); flex-shrink: 0; }
+.kooma-ticket-contact > div { display: grid; gap: 3px; min-width: 0; }
+.kooma-ticket-contact span { font-size: 12px; color: var(--muted, #64748b); }
+.kooma-ticket-contact strong { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 14px; min-width: 0; }
+.kooma-ticket-contact .muted { color: var(--muted, #64748b); font-weight: 400; }

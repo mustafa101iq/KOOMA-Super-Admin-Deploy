@@ -2,3 +2,5 @@
 export * from './format';
 export {Num, Count, Money, Ratio, Percent, DateText, Ltr} from './components';
 export {NumberInput, type NumberInputProps} from './NumberInput';
+export {PhoneInput, type PhoneInputProps} from './PhoneInput';
+export {Phone, PhoneLinks} from './phone';

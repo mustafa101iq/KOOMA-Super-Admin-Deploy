@@ -28,7 +28,7 @@ const invoices = [
   {id: g(104), tenant_id: g(4), tenant_name: 'برج الفرات لخدمات النت', number: 'INV-202610-0004', amount: 180000, paid_amount: 0, currency: 'IQD', status: 'issued', due_at: '2026-09-20', period_start: '2026-09-01', period_end: '2026-09-30', note: '', created_at: '2026-09-01T09:00:00Z', updated_at: '2026-09-01T09:00:00Z', payments: []},
 ];
 const tickets = [
-  {id: g(201), tenant_id: g(1), tenant_name: 'شبكة النور للاتصالات', code: 'PS-202611-0001', subject: 'استفسار عن تحديث حدود الباقة', status: 'open', priority: 'high', created_by_type: 'tenant_user', created_by_id: g(100), created_at: '2026-11-18T08:00:00Z', updated_at: '2026-11-19T10:30:00Z',
+  {id: g(201), tenant_id: g(1), tenant_name: 'شبكة النور للاتصالات', code: 'PS-202611-0001', subject: 'استفسار عن تحديث حدود الباقة', status: 'open', priority: 'high', created_by_type: 'tenant_user', created_by_id: g(100), created_at: '2026-11-18T08:00:00Z', updated_at: '2026-11-19T10:30:00Z', assigned_to_platform_user_id: g(901), assigned_to_name: 'سارة الدعم',
     messages: [{id: 'm1', author_type: 'tenant_user', author_id: g(100), author_name: 'مالك 1', body: 'نريد التأكد من عدد الأبراج المتاح بعد الترقية.', created_at: '2026-11-18T08:00:00Z'},
       {id: 'm2', author_type: 'platform_user', author_id: g(900), author_name: 'فريق الدعم', body: 'الحد بعد الترقية 120 برجاً.', created_at: '2026-11-19T10:30:00Z'}]},
   {id: g(202), tenant_id: g(3), tenant_name: 'منظومة دجلة للإنترنت', code: 'PS-202611-0002', subject: 'صعوبة في تسجيل الدخول', status: 'waiting_tenant', priority: 'normal', created_by_type: 'tenant_user', created_by_id: g(102), created_at: '2026-11-17T08:00:00Z', updated_at: '2026-11-18T09:00:00Z', messages: []},

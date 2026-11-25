@@ -1,5 +1,6 @@
 import {Eye, EyeOff, LockKeyhole, UserRound, ArrowLeft, Info} from 'lucide-react';
 import {useLoginController} from '../controllers/useLoginController';
+import {normalizeLoginIdentifier} from '../../../shared/format/format';
 import '../../../shared/theme/login-screen.css';
 
 /** Authenticates against the Platform API. Never provides a Demo bypass. */
@@ -63,7 +64,7 @@ export function LoginPage({ onLogin, message }: {
                 <input
                   autoComplete="username"
                   value={identifier}
-                  onChange={e => setIdentifier(e.target.value)}
+                  onChange={e => setIdentifier(normalizeLoginIdentifier(e.target.value))}
                   placeholder="أدخل المعرّف"
                   dir="rtl"
                   required

@@ -6,6 +6,7 @@ import {useCallback,useEffect,useState} from 'react';
 import {type PlatformStaff} from '../../../core/api/operations.live';
 
 import {empty} from '../models/staff.form';
+import {isValidPhone,normalizePhone,PHONE_ERROR} from '../../../shared/format/format';
 export function usePlatformStaffPanelController({token,ownId,canManage}:{token:string;ownId:string;canManage:boolean}) {
  const operationsApi=useFeatureService(staffService,'staff',['staff']);
 
@@ -24,7 +25,8 @@ export function usePlatformStaffPanelController({token,ownId,canManage}:{token:s
   async function create(){
     if(busy)return;
     if(!form.name.trim()||!form.username.trim()||!form.phone.trim()||form.password.length<8){setError('أدخل الاسم، اسم المستخدم، الهاتف وكلمة مرور من 8 أحرف على الأقل.');return;}
-    try{setBusy(true);setError('');setFieldErrors({});await operationsApi.createStaff(token,{...form,name:form.name.trim(),username:form.username.trim(),phone:form.phone.trim()});setShowCreate(false);setForm(empty);setMessage('تم إنشاء الموظف على الخادم.');await load();}
+    if(!isValidPhone(form.phone)){setFieldErrors({phone:[PHONE_ERROR]});setError(PHONE_ERROR);return;}
+    try{setBusy(true);setError('');setFieldErrors({});await operationsApi.createStaff(token,{...form,name:form.name.trim(),username:form.username.trim(),phone:normalizePhone(form.phone)});setShowCreate(false);setForm(empty);setMessage('تم إنشاء الموظف على الخادم.');await load();}
     catch(e){if(e instanceof PlatformApiError)setFieldErrors(validationFields(e.details));setError(e instanceof Error?e.message:'فشل إنشاء الموظف');}finally{setBusy(false);}
   }
   const [pendingToggle,setPendingToggle]=useState<PlatformStaff|null>(null);

@@ -2,7 +2,7 @@ import {AlertTriangle, Building2, PencilLine} from 'lucide-react';
 import {useTenantIdentityController} from '../controllers/useTenantIdentityController';
 import {TIMEZONES} from '../models/tenant.update';
 import {ServiceState} from '../../../shared/ui/ServiceState';
-import {Ltr} from '../../../shared/format/index';
+import {Ltr, Phone, PhoneInput} from '../../../shared/format/index';
 
 /** Company name / phone / time zone — GET and PATCH /tenants/{id}. Suspend/activate stay in the actions menu. */
 export function CompanyIdentityPanel({token, companyId, canManage, onChanged}: {token: string; companyId: string; canManage: boolean; onChanged?: () => void}) {
@@ -17,12 +17,12 @@ export function CompanyIdentityPanel({token, companyId, canManage, onChanged}: {
     {c.notice && <p role="status" className="kooma-live-success">{c.notice}</p>}
     {t && !d && <div className="admin-fact-grid">
       <div><span>الاسم</span><strong>{t.name || '—'}</strong></div>
-      <div><span>رقم التواصل</span><strong><Ltr>{t.phone || '—'}</Ltr></strong></div>
+      <div><span>رقم التواصل</span><strong><Phone value={t.phone} link/></strong></div>
       <div><span>المنطقة الزمنية</span><strong><Ltr>{t.timezone}</Ltr></strong></div>
     </div>}
     {d && <div className="kooma-live-form">
       <label>اسم الشركة<input maxLength={120} value={d.name} onChange={e => set({name: e.target.value})}/>{err('name')}</label>
-      <label>رقم التواصل<input dir="ltr" inputMode="tel" maxLength={16} value={d.phone} onChange={e => set({phone: e.target.value})}/>{err('phone')}</label>
+      <label>رقم التواصل<PhoneInput showError={false} value={d.phone} onValueChange={phone => set({phone})}/>{err('phone')}</label>
       <label>المنطقة الزمنية<select dir="ltr" value={d.timezone} onChange={e => set({timezone: e.target.value})}>{!TIMEZONES.includes(d.timezone) && <option value={d.timezone}>{d.timezone}</option>}{TIMEZONES.map(z => <option key={z} value={z}>{z}</option>)}</select>{err('timezone')}</label>
       {c.formError && <p role="alert" className="kooma-live-error">{c.formError}</p>}
       {c.confirming && <p className="demo-warning"><AlertTriangle size={16} aria-hidden="true"/> سيتغير الاسم أو الرقم أو التوقيت لدى الشركة وتطبيقها فوراً (PATCH).</p>}
