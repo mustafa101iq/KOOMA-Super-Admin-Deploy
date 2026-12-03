@@ -14,7 +14,9 @@ $env:KOOMA_DEV_API_TARGET = 'https://YOUR-APPROVED-BACKEND'
 npm.cmd run dev
 ```
 
-الواجهة تستعمل `/api/v1/platform`. يوجه Vite طلبات `/api` في التطوير فقط إلى KOOMA_DEV_API_TARGET، أوlocalhost:8000 إذا لم يُحدد. لا تضع tokens أوكلمات مرور في متغيرات VITE؛ فهي مرئية للمتصفح. استخدم .env.example مرجعاً عاماً فقط. يحتاج الإنتاج reverse proxy معتمداً إلىBackend؛ هذا المستودع لا يربط أي خدمة نشر.
+الواجهة تستعمل `/api/v1/platform`. يوجه Vite طلبات `/api` في التطوير فقط إلى KOOMA_DEV_API_TARGET، أوlocalhost:8000 إذا لم يُحدد. لا تضع tokens أوكلمات مرور في متغيرات VITE؛ فهي مرئية للمتصفح. استخدم .env.example مرجعاً عاماً فقط.
+
+للإنتاج/Staging على Coolify: راجع `DEPLOYMENT.md` — Dockerfile + nginx يخدمان `dist` ويعملان reverse proxy لـ `/api` و`/hubs` عبر متغير runtime‏ `API_UPSTREAM`.
 
 تسجيل الدخول حقيقي. العمليات المدعومة مثل إنشاء الشركة وتعديل الإعدادات قد تكتب على السيرفر عند تشغيلها ضدAPI حقيقي؛ لا تستخدمها للاختبار دون بيئة معزولة وإذن. بوابة القراءة وMock المستخدمة في التدقيق أدوات منفصلة وليستا حماية مضمّنة في تطبيق الإنتاج.
 
