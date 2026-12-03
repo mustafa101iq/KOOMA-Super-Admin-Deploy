@@ -20,7 +20,11 @@ ENV VITE_PLATFORM_API_BASE_URL=$VITE_PLATFORM_API_BASE_URL
 RUN npm run build
 
 FROM nginx:1.27-alpine AS final
-RUN apk add --no-cache curl gettext \
+RUN for attempt in 1 2 3 4 5; do \
+    apk add --no-cache curl gettext && break; \
+    if [ "$attempt" -eq 5 ]; then exit 1; fi; \
+    sleep $((attempt * 5)); \
+  done \
   && rm -f /etc/nginx/conf.d/default.conf
 
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
