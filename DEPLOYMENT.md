@@ -2,6 +2,15 @@
 
 React/Vite SPA تُبنى إلى `dist` وتُخدم عبر nginx. الطلبات النسبية `/api` و`/hubs` تُمرَّر إلى Backend عبر `API_UPSTREAM`.
 
+## Base URLs
+
+| البيئة | Origin (`API_UPSTREAM`) | API |
+|--------|-------------------------|-----|
+| **Production** | `https://api.altaif.app` | `https://api.altaif.app/api/v1` |
+| **Test / Staging** | `https://test-api.altaif.app` | `https://test-api.altaif.app/api/v1` |
+
+لوحة Super Admin تستدعي `/api/v1/platform`. فحص الصحة: `{origin}/health/live`.
+
 ## متطلبات
 
 | بند | قيمة |
@@ -13,10 +22,16 @@ React/Vite SPA تُبنى إلى `dist` وتُخدم عبر nginx. الطلبا�
 | Build Arg | `VITE_PLATFORM_API_BASE_URL=/api/v1/platform` |
 | Runtime Env | `API_UPSTREAM=https://<backend-origin>` بدون مسار `/api` |
 
-`API_UPSTREAM` أصل فقط (مثال Staging الحالي):
+`API_UPSTREAM` أصل فقط (Staging):
 
 ```bash
-API_UPSTREAM=https://wybuhhnyickcjqgxkkohbgur.169.58.78.126.sslip.io
+API_UPSTREAM=https://test-api.altaif.app
+```
+
+للإنتاج:
+
+```bash
+API_UPSTREAM=https://api.altaif.app
 ```
 
 لا تضع tokens في متغيرات `VITE_*`.
@@ -32,7 +47,7 @@ API_UPSTREAM=https://wybuhhnyickcjqgxkkohbgur.169.58.78.126.sslip.io
 7. Environment Variables:
 
 ```bash
-API_UPSTREAM=https://wybuhhnyickcjqgxkkohbgur.169.58.78.126.sslip.io
+API_UPSTREAM=https://test-api.altaif.app
 ```
 
 8. Build Arguments (إن وُجد الحقل):
@@ -54,17 +69,24 @@ Cors__AllowedOrigins__0=https://<admin-staging-domain>
 - `https://<admin-domain>/health` → `ok`
 - تسجيل الدخول يصل إلى `/api/v1/platform/...` عبر نفس الدومين
 - SignalR عبر `/hubs/...` إن لزم
+- Backend health: `https://test-api.altaif.app/health/live` (أو production المقابل)
 
 ## Production
 
-لا تُنشئ تطبيق production ولا تغيّر الدومين الحي إلا بموافقة صريحة. عند الموافقة: `API_UPSTREAM` لمصدر API الإنتاج + CORS مطابق.
+لا تُنشئ تطبيق production ولا تغيّر الدومين الحي إلا بموافقة صريحة. عند الموافقة:
+
+```bash
+API_UPSTREAM=https://api.altaif.app
+```
+
+مع CORS مطابق لدومين الأدمن الحي.
 
 ## بناء محلي (اختياري)
 
 ```bash
 docker build -t kooma-super-admin .
 docker run --rm -p 8088:80 \
-  -e API_UPSTREAM=https://wybuhhnyickcjqgxkkohbgur.169.58.78.126.sslip.io \
+  -e API_UPSTREAM=https://test-api.altaif.app \
   kooma-super-admin
 ```
 

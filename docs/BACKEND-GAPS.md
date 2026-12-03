@@ -1,6 +1,6 @@
 # KOOMA — فجوات Backend للفواتير والإشعارات والدعم والتعميمات
 
-تاريخ الفحص: 2026-11-20. الخادم: `https://wybuhhnyickcjqgxkkohbgur.169.58.78.126.sslip.io/api/v1/platform`.
+تاريخ الفحص: 2026-11-20. الخادم آنذاك: sslip.io (قديم). الحالي: Test `https://test-api.altaif.app/api/v1/platform` · Production `https://api.altaif.app/api/v1/platform`.
 
 طريقة الفحص (قراءة فقط، بدون جلسة وبدون أي كتابة):
 - `GET` بلا توكن: المسار الموجود يرجع `401 unauthenticated`، والمفقود يرجع `404`.

@@ -1,5 +1,6 @@
 # Coolify: Dockerfile Location = /Dockerfile | Build Context = /
-# Runtime env: API_UPSTREAM=https://your-backend-origin (no /api path)
+# Runtime env: API_UPSTREAM origin only (no /api path)
+# Test: https://test-api.altaif.app · Production: https://api.altaif.app
 
 FROM node:24-alpine AS build
 WORKDIR /app

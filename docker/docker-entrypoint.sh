@@ -4,7 +4,7 @@ set -eu
 API_UPSTREAM="${API_UPSTREAM:-}"
 
 if [ -z "$API_UPSTREAM" ]; then
-  echo "API_UPSTREAM is required (origin only, e.g. https://staging-api.example.com)" >&2
+  echo "API_UPSTREAM is required (origin only, e.g. https://test-api.altaif.app)" >&2
   exit 1
 fi
 
