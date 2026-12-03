@@ -14,7 +14,7 @@ export function useLoginController(onLogin:(identifier:string,password:string,re
   async function handleLogin(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if(busy)return;
-    if(identifier.trim().length<3||password.length<8){setError('اسم الدخول 3 أحرف على الأقل وكلمة المرور 8 أحرف على الأقل.');return;}
+    if(identifier.trim().length<2||password.length<6){setError('اسم الدخول حرفان على الأقل وكلمة المرور 6 أحرف على الأقل.');return;}
     setBusy(true);setError('');
     try{await onLogin(identifier.trim(),password,remember);}
     catch(cause){setError(cause instanceof Error?cause.message:'تعذر تسجيل الدخول.');}
